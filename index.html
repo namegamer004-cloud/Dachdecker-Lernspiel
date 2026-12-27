@@ -238,7 +238,7 @@
                             <span class="tile-name">Dach-Detective</span>
                             <span class="hs-badge" id="hub-hs-detective">Best: –</span>
                         </div>
-                        <p class="tile-desc">1.000 Fälle (Schiefer, Fenster, Details, Flachdach, Fassade) mit Verlaufssperre.</p>
+                        <p class="tile-desc">1.000 Fälle mit Themen- &amp; Verlaufssperre gegen doppelte Muster.</p>
                     </div>
                 </button>
 
@@ -655,78 +655,56 @@
               explain: "Bauteilfugen und Anschlussprofile trennen unterschiedliche Bewegungen sauber." }
         ];
 
-        const DD_TEMPLATES = [
+        const DD_SCENARIOS = [
             {
-                cat: "Flachdach", title: "Blasenbildung / Feuchteeinschluss", reward: 2100, penalty: 2400, repLoss: 15, repGain: 5,
-                areas: ["Garagendach", "Anbau-Flachdach", "Pausenhalle", "Carport-Dach"],
-                layers: ["Bitumen-Oberlage", "PVC-Bahn", "FPO-Abdichtung", "EPDM-Bahn"],
-                make(area, layer, n) {
-                    return {
-                        id: `dd-gen-${n}`, cat: this.cat, title: `${this.title} (${area})`,
-                        reward: this.reward, penalty: this.penalty, repLoss: this.repLoss, repGain: this.repGain,
-                        desc: `„Auf dem ${area} wirft die ${layer} nach Hitze Blasen. Der Bauherr fordert Nachbesserung.“`,
-                        options: [
-                            { text: "Eingeschlossene Restfeuchte/Dampfdruck – Untergrund & Dampfsperre prüfen.", ok: true },
-                            { text: "Zu viel UV-Reflexion durch die Oberseite – einfach überstreichen.", ok: false },
-                            { text: "Die Randprofile sind zu schwer – einfach weglassen.", ok: false }
-                        ],
-                        explain: "Feuchte unter der Abdichtung dehnt sich bei Wärme aus. Untergrund, Dampfsperre und Anschlüsse prüfen."
-                    };
-                }
+                cat: "Flachdach", title: "Blasenbildung unter Hitze", reward: 2100, penalty: 2400, repLoss: 15, repGain: 5,
+                areas: ["Garagendach", "Anbau-Flachdach", "Pausenhalle"],
+                layers: ["Bitumen-Oberlage", "PVC-Bahn", "EPDM-Bahn"],
+                desc: "Auf einem Flachdach mit {layer} werfen sich nach Mittagshitze Blasen ({area}). Was ist die Hauptursache?",
+                ok: "Feuchte/Luft unter der Abdichtung dehnt sich aus – Untergrund und Dampfsperre prüfen.",
+                bad1: "Die Oberseite reflektiert zu stark – einfach mit Fassadenfarbe überstreichen.",
+                bad2: "Randprofile weglassen, damit sich die Bahn frei bewegen kann.",
+                explain: "Eingeschlossene Feuchte verdampft bei Wärme. Ursache ist der Aufbau, nicht das Material-Etikett."
             },
             {
-                cat: "Steildach / Kehle", title: "Schlagregen & Rückstau", reward: 2200, penalty: 2500, repLoss: 15, repGain: 5,
-                areas: ["Kehle", "Ortgang", "Traufe", "Firstanschluss"],
-                layers: ["Betondachstein", "Tonziegel", "Schieferdeckung", "Falzziegel"],
-                make(area, layer, n) {
-                    return {
-                        id: `dd-gen-${n}`, cat: this.cat, title: `${this.title} am Bereich ${area}`,
-                        reward: this.reward, penalty: this.penalty, repLoss: this.repLoss, repGain: this.repGain,
-                        desc: `„Bei Sturm und Regen dringt Wasser am Bereich ${area} unter die ${layer} ein.“`,
-                        options: [
-                            { text: "Überdeckung, Zusatzmaßnahmen und Windsog-Sicherung nach ZVDH prüfen.", ok: true },
-                            { text: "Nur die Farbe der Deckung ändern – Form egal.", ok: false },
-                            { text: "Alle Klammern entfernen, damit Wasser ablaufen kann.", ok: false }
-                        ],
-                        explain: "Bei Extremwetter entscheiden Überdeckung, Entwässerung und fachgerechte Zusatzmaßnahmen."
-                    };
-                }
+                cat: "Flachdach", title: "Pfützenbildung & Ablaufstau", reward: 2000, penalty: 2300, repLoss: 15, repGain: 5,
+                areas: ["Attika-Gully", "Notüberlauf", "Dachmitte"],
+                layers: ["Gefälledämmung", "Bitumen-System", "FPO-Bahn"],
+                desc: "Nach Starkregen steht Wasser um den Ablauf an der {area} ({layer}). Was prüfst du zuerst?",
+                ok: "Gefälle, Einbauhöhe des Gullys und freien Notüberlauf kontrollieren.",
+                bad1: "Notüberlauf höher setzen, damit erst bei Vollstau Wasser abläuft.",
+                bad2: "Kies aufschütten – darunter verschwindet stehendes Wasser.",
+                explain: "Entwässerungspunkte müssen tief sitzen und Notabläufe dauerhaft frei bleiben."
             },
             {
-                cat: "Dachfenster", title: "Tauwasser & Anschlussfehler", reward: 1900, penalty: 2200, repLoss: 15, repGain: 5,
-                areas: ["Kinderzimmer", "Dachstudio", "Treppenhaus", "Bad-Ausbau"],
-                layers: ["Holz-Schwingfenster", "Kunststoff-Klappfenster", "Eindeckrahmen", "Dämm-Schürze"],
-                make(area, layer, n) {
-                    return {
-                        id: `dd-gen-${n}`, cat: this.cat, title: `${this.title} (${area})`,
-                        reward: this.reward, penalty: this.penalty, repLoss: this.repLoss, repGain: this.repGain,
-                        desc: `„Im ${area} melden Kunden Feuchte rund um ${layer}.“`,
-                        options: [
-                            { text: "Luftdichte Dampfbrems-Anbindung, Laibungsführung und äußere Eindeckung kontrollieren.", ok: true },
-                            { text: "Den Rahmen mit Bauschaum komplett verschließen und fertig.", ok: false },
-                            { text: "Lüften ist unnötig, wenn das Glas doppelt verglast ist.", ok: false }
-                        ],
-                        explain: "Warm- und Kaltseite müssen sauber getrennt sein; Laibungen dürfen Warmluft nicht blockieren."
-                    };
-                }
+                cat: "Steildach", title: "Schlagregen am Randbereich", reward: 2200, penalty: 2500, repLoss: 15, repGain: 5,
+                areas: ["Ortgang", "Traufe", "Kehle"],
+                layers: ["Betondachstein", "Tonziegel", "Schieferdeckung"],
+                desc: "Bei Sturm drückt Wasser am {area} unter die Deckung ({layer}). Worauf achtest du?",
+                ok: "Überdeckung, Windsog-Verklammerung und Zusatzmaßnahmen nach ZVDH prüfen.",
+                bad1: "Alle Klammern lösen, damit Schlagwasser schneller ablaufen kann.",
+                bad2: "Nur die Ziegelfarbe wechseln, die Verlegung bleibt gleich.",
+                explain: "Rand- und Eckzonen brauchen passende Überdeckung und Sicherung gegen Windsog."
             },
             {
-                cat: "Fassade", title: "Feuchte & Bewegungsschäden", reward: 2000, penalty: 2300, repLoss: 15, repGain: 5,
-                areas: ["Wetterseite", "Sockelzone", "Giebeldreieck", "Attika-Übergang"],
-                layers: ["VHF-Platten", "Metallpaneele", "Faserzement", "Holzschalung"],
-                make(area, layer, n) {
-                    return {
-                        id: `dd-gen-${n}`, cat: this.cat, title: `${this.title} (${area})`,
-                        reward: this.reward, penalty: this.penalty, repLoss: this.repLoss, repGain: this.repGain,
-                        desc: `„An der ${area} zeigen sich Schäden an ${layer}.“`,
-                        options: [
-                            { text: "Hinterlüftung, Gleit-/Fixpunkte und Spritzwasserabstand prüfen.", ok: true },
-                            { text: "Fugen komplett mit Silikon zukleben ohne Dehnungsspiel.", ok: false },
-                            { text: "Sockelabstand ignorieren, Hauptsache bündig.", ok: false }
-                        ],
-                        explain: "Bewegungsspielraum und Hinterlüftung verhindern Risse, Verzug und Durchfeuchtung."
-                    };
-                }
+                cat: "Dachfenster", title: "Tauwasser & Anschluss", reward: 1900, penalty: 2200, repLoss: 15, repGain: 5,
+                areas: ["Dachstudio", "Kinderzimmer", "Treppenhaus"],
+                layers: ["Holz-Schwingfenster", "Kunststoff-Fenster", "Eindeckrahmen"],
+                desc: "An einem {layer} im Bereich {area} bildet sich Feuchte. Was ist der typische Fehler?",
+                ok: "Luftdichte Dampfbrems-Anbindung, Laibungsführung und Eindeckrahmen prüfen.",
+                bad1: "Den Spalt komplett mit Bauschaum ausspritzen und fertig.",
+                bad2: "Dachfenster brauchen innen keine Dampfsperre.",
+                explain: "Warme Raumluft darf nicht unkontrolliert an kalte Bauteile gelangen."
+            },
+            {
+                cat: "Fassade", title: "Bewegung & Hinterlüftung", reward: 2000, penalty: 2300, repLoss: 15, repGain: 5,
+                areas: ["Wetterseite", "Sockelzone", "Giebeldreieck"],
+                layers: ["VHF-Platten", "Metallpaneele", "Faserzement"],
+                desc: "An der {area} zeigen sich Verzug oder Feuchte an {layer}. Wie gehst du vor?",
+                ok: "Hinterlüftungsquerschnitt, Gleit-/Fixpunkte und Spritzwasserabstand prüfen.",
+                bad1: "Alle Fugen starr mit Dichtstoff verkleben.",
+                bad2: "Sockelabstand zum Gelände ignorieren.",
+                explain: "Ausdehnungsspielraum und Luftzirkulation verhindern Risse und Durchfeuchtung."
             }
         ];
 
@@ -734,26 +712,65 @@
             const out = [...DD_CASES];
             let n = 1;
             while (out.length < targetCount) {
-                const tpl = DD_TEMPLATES[n % DD_TEMPLATES.length];
-                const area = tpl.areas[n % tpl.areas.length];
-                const layer = tpl.layers[Math.floor(n / tpl.areas.length) % tpl.layers.length];
-                out.push(tpl.make(area, layer, n));
+                const sc = DD_SCENARIOS[n % DD_SCENARIOS.length];
+                const area = sc.areas[n % sc.areas.length];
+                const layer = sc.layers[Math.floor(n / sc.areas.length) % sc.layers.length];
+                const desc = "„" + sc.desc.replace("{area}", area).replace("{layer}", layer) + "“";
+                out.push({
+                    id: `dd-gen-${n}`,
+                    cat: sc.cat,
+                    title: `${sc.title} · ${area}`,
+                    reward: sc.reward,
+                    penalty: sc.penalty,
+                    repLoss: sc.repLoss,
+                    repGain: sc.repGain,
+                    desc,
+                    options: [
+                        { text: sc.ok, ok: true },
+                        { text: sc.bad1, ok: false },
+                        { text: sc.bad2, ok: false }
+                    ],
+                    explain: sc.explain
+                });
                 n++;
             }
             return out;
         }
 
         const DD_POOL = generateDetectiveCases(1000);
+        const DD_BY_ID = new Map(DD_POOL.map(c => [c.id, c]));
         let ddSeen = loadSeen(KEYS.ddSeen);
         let ddQueue = [];
         let ddRound = 0, ddCap = 10000, ddRep = 100, ddAnswered = false, ddCurrent = null;
 
+        function getDetectiveTopicKey(c) {
+            const baseCat = (c.cat || "").split("/")[0].trim();
+            const titleHead = (c.title || "").split("·")[0].trim();
+            return `${baseCat}::${titleHead}`;
+        }
+
         function ddRefillQueue() {
-            const cooldown = 60;
-            const blocked = new Set(ddSeen.slice(-cooldown));
-            const fresh = shuffleArray(DD_POOL.filter(c => !blocked.has(c.id)));
-            const fallback = shuffleArray(DD_POOL.filter(c => blocked.has(c.id)));
-            ddQueue = [...fresh, ...fallback];
+            const idCooldown = 80;
+            const topicCooldown = 14;
+            const blockedIds = new Set(ddSeen.slice(-idCooldown));
+            const recentTopics = ddSeen
+                .slice(-60)
+                .map(id => {
+                    const found = DD_BY_ID.get(id);
+                    return found ? getDetectiveTopicKey(found) : null;
+                })
+                .filter(Boolean);
+            const blockedTopics = new Set(recentTopics.slice(-topicCooldown));
+
+            const prime = shuffleArray(
+                DD_POOL.filter(c => !blockedIds.has(c.id) && !blockedTopics.has(getDetectiveTopicKey(c)))
+            );
+            const secondary = shuffleArray(
+                DD_POOL.filter(c => !blockedIds.has(c.id) && blockedTopics.has(getDetectiveTopicKey(c)))
+            );
+            const fallback = shuffleArray(DD_POOL.filter(c => blockedIds.has(c.id)));
+
+            ddQueue = [...prime, ...secondary, ...fallback];
         }
 
         function ddUpdateHUD() {
@@ -776,7 +793,7 @@
             ddRound++;
             ddAnswered = false;
 
-            ddSeen.push(ddCurrent.id);
+            ddSeen = [...ddSeen.filter(id => id !== ddCurrent.id), ddCurrent.id].slice(-300);
             saveSeen(KEYS.ddSeen, ddSeen, 300);
 
             document.getElementById("dd-category").textContent = ddCurrent.cat;
@@ -839,7 +856,7 @@
             document.getElementById("dd-end-best").textContent = euro(best);
             document.getElementById("dd-end-emoji").textContent = ddCap >= 15000 ? "🏆" : (ddCap >= 10000 ? "🛠️" : "⚠️");
             document.getElementById("dd-end-title").textContent = `${ddRound} Fälle bearbeitet`;
-            document.getElementById("dd-end-desc").textContent = "1.000-Fälle-Pool & Verlaufssperre aktiv.";
+            document.getElementById("dd-end-desc").textContent = "1.000-Fälle-Pool, Themen- & Verlaufssperre aktiv.";
         }
 
         const TYC_CARDS = [
