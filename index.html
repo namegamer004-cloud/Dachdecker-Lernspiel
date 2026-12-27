@@ -5,21 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Dachdeckermeister Arcade</title><link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2318181b'/%3E%3Cpolygon points='90,34 150,88 132,88 132,142 48,142 48,88 30,88' fill='%23f97316'/%3E%3Crect x='74' y='100' width='32' height='42' rx='4' fill='%2318181b'/%3E%3C/svg%3E">
     <style>
-        /* =========================================================
-           Dachdeckermeister Arcade – Modernes Anthrazit/Warnorange
-           Komplett eigenständig, keine externen Abhängigkeiten
-           ========================================================= */
         :root {
-            --bg: #18181b;          /* Zinc 900 */
-            --card: #27272a;        /* Zinc 800 */
+            --bg: #18181b;
+            --card: #27272a;
             --card-hover: #323236;
-            --elevated: #3f3f46;    /* Zinc 700 */
+            --elevated: #3f3f46;
             --border: #3f3f46;
-            --accent: #f97316;      /* Warnorange */
+            --accent: #f97316;
             --accent-light: #fb923c;
             --accent-glow: rgba(249, 115, 22, 0.22);
-            --text: #f4f4f5;        /* Zinc 100 */
-            --muted: #a1a1aa;       /* Zinc 400 */
+            --text: #f4f4f5;
+            --muted: #a1a1aa;
             --ok: #22c55e;
             --ok-bg: rgba(34, 197, 94, 0.16);
             --bad: #ef4444;
@@ -29,12 +25,7 @@
             --shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
         html, body {
             background-color: var(--bg);
@@ -55,640 +46,183 @@
             padding: env(safe-area-inset-top, 10px) 12px env(safe-area-inset-bottom, 14px);
         }
 
-        .app {
-            width: 100%;
-            max-width: 480px;
-            min-height: calc(100dvh - 24px);
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
+        .app { width: 100%; max-width: 480px; min-height: calc(100dvh - 24px); display: flex; flex-direction: column; gap: 12px; }
         .hidden { display: none !important; }
 
-        /* Animationen */
         @keyframes fadeSlide {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .fade-in {
-            animation: fadeSlide 0.25s ease-out forwards;
-        }
+        .fade-in { animation: fadeSlide 0.25s ease-out forwards; }
 
-        /* Gemeinsame Top-Navigation in den Spielen */
-        .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 6px 2px 2px;
-        }
-
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 2px 2px; }
         .back-btn {
-            background: var(--card);
-            border: 1px solid var(--border);
-            color: var(--text);
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 700;
-            padding: 8px 13px;
-            border-radius: 12px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: background 0.15s ease, transform 0.12s ease;
+            background: var(--card); border: 1px solid var(--border); color: var(--text);
+            font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 13px;
+            border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
         }
-        .back-btn:active { transform: scale(0.96); }
         .back-btn:hover { background: var(--card-hover); border-color: var(--accent); }
+        .topbar-title { font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: var(--accent-light); }
 
-        .topbar-title {
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 0.4px;
-            text-transform: uppercase;
-            color: var(--accent-light);
-        }
-
-        /* Buttons */
-        button {
-            font-family: inherit;
-            cursor: pointer;
-            outline: none;
-            border: none;
-        }
-
+        button { font-family: inherit; cursor: pointer; outline: none; border: none; }
         .btn-primary {
-            width: 100%;
-            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
-            color: #18181b;
-            font-size: 15px;
-            font-weight: 900;
-            padding: 15px 18px;
-            border-radius: 15px;
-            box-shadow: 0 8px 22px rgba(249, 115, 22, 0.3);
-            transition: transform 0.12s ease, filter 0.15s ease;
+            width: 100%; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: #18181b; font-size: 15px; font-weight: 900; padding: 15px 18px;
+            border-radius: 15px; box-shadow: 0 8px 22px rgba(249, 115, 22, 0.3);
         }
-        .btn-primary:hover { filter: brightness(1.06); }
-        .btn-primary:active { transform: scale(0.97); }
+        .btn-secondary {
+            width: 100%; background: var(--bg); border: 1px solid var(--border);
+            color: var(--text); font-size: 14px; font-weight: 800; padding: 12px 16px;
+            border-radius: 14px; margin-top: 8px;
+        }
+        .btn-secondary:hover { border-color: var(--accent); }
 
-        /* Karten */
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 18px;
-            box-shadow: var(--shadow);
-        }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
 
-        /* ================= 1. HUB / STARTMENÜ ================= */
-        .hub-header {
-            text-align: center;
-            padding: 18px 8px 10px;
-        }
+        .hub-header { text-align: center; padding: 18px 8px 10px; }
         .hub-logo {
-            width: 60px;
-            height: 60px;
-            border-radius: 18px;
-            background: var(--accent-glow);
-            border: 2px solid rgba(249, 115, 22, 0.45);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 30px;
-            margin-bottom: 10px;
+            width: 60px; height: 60px; border-radius: 18px; background: var(--accent-glow);
+            border: 2px solid rgba(249, 115, 22, 0.45); display: inline-flex;
+            align-items: center; justify-content: center; font-size: 30px; margin-bottom: 10px;
         }
-        .hub-title {
-            font-size: 28px;
-            font-weight: 900;
-            letter-spacing: -0.4px;
-            line-height: 1.1;
-        }
+        .hub-title { font-size: 28px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.1; }
         .hub-title span { color: var(--accent); }
-        .hub-sub {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 1.1px;
-            margin-top: 6px;
-        }
-
-        .hub-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-top: 6px;
-        }
+        .hub-sub { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1.1px; margin-top: 6px; }
+        .hub-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
 
         .game-tile {
-            width: 100%;
-            text-align: left;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 16px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            color: var(--text);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
-            transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+            width: 100%; text-align: left; background: var(--card); border: 1px solid var(--border);
+            border-radius: 20px; padding: 16px; display: flex; align-items: center; gap: 14px;
+            color: var(--text); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
         }
-        .game-tile:hover {
-            border-color: var(--accent);
-            background: var(--card-hover);
-            transform: translateY(-2px);
-        }
-        .game-tile:active { transform: scale(0.98); }
-
+        .game-tile:hover { border-color: var(--accent); background: var(--card-hover); transform: translateY(-2px); }
         .tile-icon {
-            width: 54px;
-            height: 54px;
-            border-radius: 15px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 26px;
-            flex-shrink: 0;
+            width: 54px; height: 54px; border-radius: 15px; background: var(--bg);
+            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+            font-size: 26px; flex-shrink: 0;
         }
         .tile-body { flex: 1; min-width: 0; }
-        .tile-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 4px;
-        }
-        .tile-name {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--text);
-        }
+        .tile-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+        .tile-name { font-size: 17px; font-weight: 800; }
         .hs-badge {
-            font-size: 11px;
-            font-weight: 800;
-            color: var(--accent-light);
-            background: var(--accent-glow);
-            border: 1px solid rgba(249, 115, 22, 0.35);
-            padding: 3px 8px;
-            border-radius: 99px;
-            white-space: nowrap;
-            font-variant-numeric: tabular-nums;
+            font-size: 11px; font-weight: 800; color: var(--accent-light); background: var(--accent-glow);
+            border: 1px solid rgba(249, 115, 22, 0.35); padding: 3px 8px; border-radius: 99px; white-space: nowrap;
         }
-        .tile-desc {
-            font-size: 13px;
-            color: var(--muted);
-            line-height: 1.35;
-        }
+        .tile-desc { font-size: 13px; color: var(--muted); line-height: 1.35; }
+        .hub-footer { margin-top: auto; text-align: center; font-size: 12px; color: var(--muted); padding: 10px 4px 4px; }
 
-        .hub-footer {
-            margin-top: auto;
-            text-align: center;
-            font-size: 12px;
-            color: var(--muted);
-            padding: 10px 4px 4px;
-        }
-
-        /* ================= 2. DACH-DETECTIVE ================= */
         .dd-hud {
-            display: grid;
-            grid-template-columns: 1fr 1fr auto;
-            gap: 10px;
-            align-items: center;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 10px 14px;
+            display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: center;
+            background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
         }
-        .hud-item .lbl {
-            font-size: 10px;
-            text-transform: uppercase;
-            font-weight: 700;
-            color: var(--muted);
-            letter-spacing: 0.4px;
-        }
-        .hud-item .val {
-            font-size: 16px;
-            font-weight: 900;
-            font-variant-numeric: tabular-nums;
-            margin-top: 1px;
-        }
+        .hud-item .lbl { font-size: 10px; text-transform: uppercase; font-weight: 700; color: var(--muted); letter-spacing: 0.4px; }
+        .hud-item .val { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; margin-top: 1px; }
         .val-orange { color: var(--accent-light); }
         .val-green { color: var(--ok); }
 
-        .case-meta {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
+        .case-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
         .tag {
-            font-size: 10px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: var(--accent-light);
-            background: var(--accent-glow);
-            border: 1px solid rgba(249, 115, 22, 0.35);
-            padding: 4px 9px;
-            border-radius: 99px;
+            font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+            color: var(--accent-light); background: var(--accent-glow); border: 1px solid rgba(249, 115, 22, 0.35);
+            padding: 4px 9px; border-radius: 99px;
         }
-        .risk-pills {
-            display: flex;
-            gap: 6px;
-            font-size: 11px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-        }
+        .risk-pills { display: flex; gap: 6px; font-size: 11px; font-weight: 800; }
         .pill-ok { color: var(--ok); background: var(--ok-bg); padding: 3px 7px; border-radius: 8px; }
         .pill-bad { color: var(--bad); background: var(--bad-bg); padding: 3px 7px; border-radius: 8px; }
-
-        .case-title {
-            font-size: 19px;
-            font-weight: 900;
-            line-height: 1.25;
-            margin-bottom: 10px;
-        }
+        .case-title { font-size: 19px; font-weight: 900; line-height: 1.25; margin-bottom: 10px; }
         .case-desc {
-            background: var(--bg);
-            border-left: 4px solid var(--accent);
-            border-radius: 0 12px 12px 0;
-            padding: 12px 13px;
-            font-size: 14px;
-            line-height: 1.5;
-            color: #e4e4e7;
-            margin-bottom: 14px;
+            background: var(--bg); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0;
+            padding: 12px 13px; font-size: 14px; line-height: 1.5; color: #e4e4e7; margin-bottom: 14px;
         }
 
-        .opt-list {
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-        }
+        .opt-list { display: flex; flex-direction: column; gap: 9px; }
         .opt-btn {
-            width: 100%;
-            text-align: left;
-            background: var(--bg);
-            border: 2px solid var(--border);
-            color: var(--text);
-            border-radius: 14px;
-            padding: 13px 12px;
-            font-size: 14px;
-            font-weight: 600;
-            line-height: 1.35;
-            display: flex;
-            gap: 10px;
-            align-items: flex-start;
-            transition: border-color 0.15s ease, background 0.15s ease;
+            width: 100%; text-align: left; background: var(--bg); border: 2px solid var(--border);
+            color: var(--text); border-radius: 14px; padding: 13px 12px; font-size: 14px;
+            font-weight: 600; line-height: 1.35; display: flex; gap: 10px; align-items: flex-start;
         }
         .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #202024; }
         .opt-btn .letter {
-            width: 24px;
-            height: 24px;
-            border-radius: 7px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            color: var(--accent-light);
-            font-size: 12px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
+            width: 24px; height: 24px; border-radius: 7px; background: var(--card); border: 1px solid var(--border);
+            color: var(--accent-light); font-size: 12px; font-weight: 800; display: flex;
+            align-items: center; justify-content: center; flex-shrink: 0;
         }
         .opt-btn.correct { border-color: var(--ok); background: var(--ok-bg); color: #ecfdf5; }
         .opt-btn.wrong { border-color: var(--bad); background: var(--bad-bg); color: #fef2f2; }
         .opt-btn.dimmed { opacity: 0.45; }
 
         .feedback-box {
-            margin-top: 14px;
-            border-radius: 14px;
-            padding: 13px 14px;
-            border: 1px solid var(--border);
-            background: var(--bg);
-            font-size: 13.5px;
-            line-height: 1.45;
+            margin-top: 14px; border-radius: 14px; padding: 13px 14px; border: 1px solid var(--border);
+            background: var(--bg); font-size: 13.5px; line-height: 1.45;
         }
         .feedback-box.ok { border-color: rgba(34, 197, 94, 0.5); background: var(--ok-bg); }
         .feedback-box.bad { border-color: rgba(239, 68, 68, 0.5); background: var(--bad-bg); }
-        .feedback-head {
-            font-size: 14px;
-            font-weight: 900;
-            margin-bottom: 5px;
-        }
+        .feedback-head { font-size: 14px; font-weight: 900; margin-bottom: 5px; }
 
-        /* ================= 3. MEISTER-TYCOON ================= */
-        .tyc-hud {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 11px 12px;
-        }
-        .tyc-top-meta {
-            display: flex;
-            justify-content: space-between;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--muted);
-            margin-bottom: 8px;
-        }
-        .tyc-bars {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-        }
-        .tyc-stat {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-        }
-        .tyc-stat .ico { font-size: 15px; line-height: 1; }
-        .tyc-track {
-            width: 100%;
-            height: 8px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 99px;
-            overflow: hidden;
-        }
-        .tyc-fill {
-            height: 100%;
-            width: 50%;
-            background: var(--accent);
-            border-radius: 99px;
-            transition: width 0.3s ease, background 0.3s ease;
-        }
+        .tyc-hud { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 11px 12px; }
+        .tyc-top-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+        .tyc-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .tyc-stat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .tyc-track { width: 100%; height: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 99px; overflow: hidden; }
+        .tyc-fill { height: 100%; width: 50%; background: var(--accent); border-radius: 99px; }
         .tyc-fill.danger { background: var(--bad); }
         .tyc-fill.safe { background: var(--ok); }
         .tyc-fill.over { background: var(--warn); }
-        .tyc-stat .slbl {
-            font-size: 9px;
-            font-weight: 800;
-            text-transform: uppercase;
-            color: var(--muted);
-        }
-        .tyc-stat .sval {
-            font-size: 11px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-        }
+        .tyc-stat .slbl { font-size: 9px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+        .tyc-stat .sval { font-size: 11px; font-weight: 800; }
 
-        .tyc-card-wrap {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .tyc-char {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 11px;
-            margin-bottom: 12px;
-        }
-        .tyc-avatar {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            flex-shrink: 0;
-        }
+        .tyc-card-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .tyc-char { display: flex; align-items: center; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 11px; margin-bottom: 12px; }
+        .tyc-avatar { width: 46px; height: 46px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
         .tyc-char h3 { font-size: 15px; font-weight: 800; }
         .tyc-char p { font-size: 12px; color: var(--muted); margin-top: 2px; }
-        .tyc-text {
-            font-size: 16px;
-            line-height: 1.48;
-            font-weight: 500;
-            color: var(--text);
-        }
-        .delta-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 8px;
-        }
-        .delta-chip {
-            font-size: 11px;
-            font-weight: 800;
-            padding: 3px 8px;
-            border-radius: 99px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-        }
+        .tyc-text { font-size: 16px; line-height: 1.48; }
+        .delta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .delta-chip { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: var(--bg); border: 1px solid var(--border); }
         .delta-chip.pos { color: var(--ok); border-color: rgba(34, 197, 94, 0.4); }
         .delta-chip.neg { color: var(--bad); border-color: rgba(239, 68, 68, 0.4); }
-
-        .tyc-actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: auto;
-        }
+        .tyc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
         .choice-btn {
-            background: var(--card);
-            border: 2px solid var(--border);
-            color: var(--text);
-            border-radius: 16px;
-            min-height: 76px;
-            padding: 12px 10px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            gap: 4px;
-            font-size: 13px;
-            font-weight: 700;
-            line-height: 1.25;
-            transition: border-color 0.15s ease, transform 0.12s ease;
+            background: var(--card); border: 2px solid var(--border); color: var(--text); border-radius: 16px;
+            min-height: 76px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; text-align: center; gap: 4px; font-size: 13px; font-weight: 700;
         }
-        .choice-btn:hover { border-color: var(--accent); background: var(--card-hover); }
-        .choice-btn:active { transform: scale(0.97); }
-        .choice-btn .dir {
-            font-size: 10px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: var(--accent-light);
-        }
+        .choice-btn .dir { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--accent-light); }
 
-        /* ================= 4. AUFMASS-SPEEDRUN ================= */
-        .am-hud {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 10px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .am-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .am-timer {
-            font-size: 19px;
-            font-weight: 900;
-            color: var(--accent-light);
-            font-variant-numeric: tabular-nums;
-        }
+        .am-hud { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+        .am-row { display: flex; align-items: center; justify-content: space-between; }
+        .am-timer { font-size: 19px; font-weight: 900; color: var(--accent-light); }
         .am-timer.urgent { color: var(--bad); }
-        .combo-pill {
-            background: var(--accent-glow);
-            border: 1px solid rgba(249, 115, 22, 0.4);
-            color: var(--accent-light);
-            font-size: 13px;
-            font-weight: 900;
-            padding: 4px 10px;
-            border-radius: 99px;
-            transition: transform 0.15s ease;
-        }
-        .combo-pill.pop { transform: scale(1.18); }
-        .timer-track {
-            width: 100%;
-            height: 7px;
-            background: var(--bg);
-            border-radius: 99px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-        }
-        .timer-fill {
-            height: 100%;
-            width: 100%;
-            background: linear-gradient(90deg, #f97316, #fb923c);
-            transition: width 0.25s linear, background 0.3s ease;
-        }
+        .combo-pill { background: var(--accent-glow); border: 1px solid rgba(249, 115, 22, 0.4); color: var(--accent-light); font-size: 13px; font-weight: 900; padding: 4px 10px; border-radius: 99px; }
+        .timer-track { width: 100%; height: 7px; background: var(--bg); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+        .timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #f97316, #fb923c); }
         .timer-fill.urgent { background: var(--bad); }
-
-        .svg-wrap {
-            width: 100%;
-            height: 180px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 6px;
-            margin: 8px 0 10px;
-        }
+        .svg-wrap { width: 100%; height: 180px; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; display: flex; align-items: center; justify-content: center; padding: 6px; margin: 8px 0 10px; }
         .svg-wrap svg { width: 100%; height: 100%; max-width: 360px; }
-
-        .am-question {
-            font-size: 16px;
-            font-weight: 800;
-            text-align: center;
-            line-height: 1.3;
-        }
-        .am-feedback {
-            min-height: 36px;
-            border-radius: 12px;
-            padding: 8px 12px;
-            font-size: 13px;
-            font-weight: 700;
-            text-align: center;
-            border: 1px solid transparent;
-            background: var(--card);
-            color: var(--muted);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .am-feedback.ok { background: var(--ok-bg); border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
-        .am-feedback.bad { background: var(--bad-bg); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
-
-        .am-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: auto;
-        }
-        .am-btn {
-            background: var(--card);
-            border: 2px solid var(--border);
-            color: var(--text);
-            border-radius: 16px;
-            min-height: 66px;
-            padding: 10px;
-            font-size: 17px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            transition: transform 0.1s ease, border-color 0.15s ease;
-        }
-        .am-btn:active:not(:disabled) { transform: scale(0.96); border-color: var(--accent); }
-        .am-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: #ecfdf5; }
-        .am-btn.wrong { background: var(--bad-bg); border-color: var(--bad); color: #fef2f2; }
+        .am-question { font-size: 16px; font-weight: 800; text-align: center; }
+        .am-feedback { min-height: 36px; border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700; text-align: center; background: var(--card); color: var(--muted); display: flex; align-items: center; justify-content: center; }
+        .am-feedback.ok { background: var(--ok-bg); color: #86efac; }
+        .am-feedback.bad { background: var(--bad-bg); color: #fca5a5; }
+        .am-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+        .am-btn { background: var(--card); border: 2px solid var(--border); color: var(--text); border-radius: 16px; min-height: 66px; font-size: 17px; font-weight: 800; }
+        .am-btn.correct { border-color: var(--ok); background: var(--ok-bg); }
+        .am-btn.wrong { border-color: var(--bad); background: var(--bad-bg); }
         .am-btn.dimmed { opacity: 0.45; }
 
-        /* Gemeinsame End-Boxen */
-        .end-card {
-            text-align: center;
-            padding: 26px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 14px;
-            margin: auto 0;
-        }
-        .end-emoji { font-size: 46px; line-height: 1; }
+        .end-card { text-align: center; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; margin: auto 0; }
+        .end-emoji { font-size: 46px; }
         .end-title { font-size: 24px; font-weight: 900; }
         .end-desc { font-size: 14px; color: var(--muted); line-height: 1.5; max-width: 340px; }
-        .stat-grid {
-            width: 100%;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-        }
+        .stat-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .stat-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
-        .stat-box {
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 13px;
-            padding: 11px 6px;
-        }
-        .stat-box .sv {
-            font-size: 19px;
-            font-weight: 900;
-            color: var(--accent-light);
-            font-variant-numeric: tabular-nums;
-        }
-        .stat-box .sl {
-            font-size: 10px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: var(--muted);
-            margin-top: 2px;
-        }
-
-        .game-view {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            gap: 11px;
-        }
+        .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 13px; padding: 11px 6px; }
+        .stat-box .sv { font-size: 19px; font-weight: 900; color: var(--accent-light); }
+        .stat-box .sl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+        .game-view { display: flex; flex-direction: column; flex: 1; gap: 11px; }
     </style>
 </head>
 <body>
     <div class="app">
-
-        <!-- =========================================================
-             1. STARTMENÜ (HUB)
-             ========================================================= -->
         <section id="view-hub" class="game-view fade-in">
             <header class="hub-header">
                 <div class="hub-logo">🏗️</div>
@@ -704,7 +238,7 @@
                             <span class="tile-name">Dach-Detective</span>
                             <span class="hs-badge" id="hub-hs-detective">Best: –</span>
                         </div>
-                        <p class="tile-desc">Fehlerdiagnose &amp; ZVDH-Fachregeln. 5 Baustellen-Fälle, echtes Risiko.</p>
+                        <p class="tile-desc">Endlos-Diagnose mit Verlaufssperre. Jederzeit abschließbar.</p>
                     </div>
                 </button>
 
@@ -715,7 +249,7 @@
                             <span class="tile-name">Meister-Tycoon</span>
                             <span class="hs-badge" id="hub-hs-tycoon">Best: 0 Rd.</span>
                         </div>
-                        <p class="tile-desc">Betrieb, Kalkulation &amp; VOB im Reigns-Stil. Halte alle 4 Balken stabil.</p>
+                        <p class="tile-desc">Betrieb, Kalkulation &amp; VOB im Reigns-Stil.</p>
                     </div>
                 </button>
 
@@ -726,19 +260,14 @@
                             <span class="tile-name">Aufmaß-Speedrun</span>
                             <span class="hs-badge" id="hub-hs-aufmass">Best: 0 Pkt</span>
                         </div>
-                        <p class="tile-desc">60-Sekunden-Rechen-Challenge mit dynamischen SVG-Skizzen &amp; Kombo.</p>
+                        <p class="tile-desc">60-Sekunden-Challenge mit SVG-Skizzen &amp; Kombo.</p>
                     </div>
                 </button>
             </main>
 
-            <footer class="hub-footer">
-                Offline spielbar · Highscores werden lokal im Browser gespeichert
-            </footer>
+            <footer class="hub-footer">Offline spielbar · Verlauf &amp; Highscores lokal gespeichert</footer>
         </section>
 
-        <!-- =========================================================
-             2. SPIEL 1: DACH-DETECTIVE
-             ========================================================= -->
         <section id="view-detective" class="game-view hidden fade-in">
             <div class="topbar">
                 <button class="back-btn" onclick="openHub()">← Menü</button>
@@ -755,18 +284,17 @@
                     <div class="val val-green" id="dd-rep">100 %</div>
                 </div>
                 <div class="hud-item" style="text-align:right;">
-                    <div class="lbl">Fall</div>
-                    <div class="val" id="dd-progress">1/5</div>
+                    <div class="lbl">Runde</div>
+                    <div class="val" id="dd-progress">#1</div>
                 </div>
             </div>
 
-            <!-- Aktiver Fall -->
             <div id="dd-play" class="card">
                 <div class="case-meta">
                     <span class="tag" id="dd-category">Kategorie</span>
                     <div class="risk-pills">
                         <span class="pill-ok" id="dd-reward">+2.000 €</span>
-                        <span class="pill-bad" id="dd-penalty">-2.000 €</span>
+                        <span class="pill-bad" id="dd-penalty">-2.500 €</span>
                     </div>
                 </div>
                 <h2 class="case-title" id="dd-title">Titel</h2>
@@ -778,187 +306,105 @@
                     <div id="dd-fb-text"></div>
                     <div style="margin-top:12px;">
                         <button class="btn-primary" id="dd-next-btn" onclick="ddNext()">Nächster Fall →</button>
+                        <button class="btn-secondary" onclick="ddFinish()">Runde abschließen &amp; auswerten</button>
                     </div>
                 </div>
             </div>
 
-            <!-- Endbildschirm -->
             <div id="dd-end" class="card end-card hidden">
                 <div class="end-emoji" id="dd-end-emoji">🏆</div>
                 <h2 class="end-title" id="dd-end-title">Abschluss</h2>
                 <p class="end-desc" id="dd-end-desc"></p>
                 <div class="stat-grid">
-                    <div class="stat-box">
-                        <div class="sv" id="dd-end-cap">0 €</div>
-                        <div class="sl">Endkapital</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="sv" id="dd-end-rep">0%</div>
-                        <div class="sl">Meister-Ruf</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="sv" id="dd-end-best">0 €</div>
-                        <div class="sl">Best-Kapital</div>
-                    </div>
+                    <div class="stat-box"><div class="sv" id="dd-end-cap">0 €</div><div class="sl">Endkapital</div></div>
+                    <div class="stat-box"><div class="sv" id="dd-end-rep">0%</div><div class="sl">Meister-Ruf</div></div>
+                    <div class="stat-box"><div class="sv" id="dd-end-best">0 €</div><div class="sl">Best-Kapital</div></div>
                 </div>
-                <button class="btn-primary" onclick="ddStart()">Nochmal spielen</button>
+                <button class="btn-primary" onclick="ddStart()">Neue Runde (ohne Wiederholung)</button>
             </div>
         </section>
 
-        <!-- =========================================================
-             3. SPIEL 2: MEISTER-TYCOON
-             ========================================================= -->
         <section id="view-tycoon" class="game-view hidden fade-in">
             <div class="topbar">
                 <button class="back-btn" onclick="openHub()">← Menü</button>
                 <span class="topbar-title">Meister-Tycoon</span>
             </div>
-
             <div class="tyc-hud">
                 <div class="tyc-top-meta">
                     <span>Runde: <b id="tyc-round" style="color:var(--text);">0</b></span>
                     <span>Bestwert: <b id="tyc-best" style="color:var(--accent-light);">0</b> Rd.</span>
                 </div>
                 <div class="tyc-bars">
-                    <div class="tyc-stat">
-                        <span class="ico">💶</span>
-                        <div class="tyc-track"><div class="tyc-fill" id="tyc-bar-konto"></div></div>
-                        <span class="slbl">Konto</span>
-                        <span class="sval" id="tyc-val-konto">50%</span>
-                    </div>
-                    <div class="tyc-stat">
-                        <span class="ico">⭐</span>
-                        <div class="tyc-track"><div class="tyc-fill" id="tyc-bar-ruf"></div></div>
-                        <span class="slbl">Ruf</span>
-                        <span class="sval" id="tyc-val-ruf">50%</span>
-                    </div>
-                    <div class="tyc-stat">
-                        <span class="ico">👷</span>
-                        <div class="tyc-track"><div class="tyc-fill" id="tyc-bar-team"></div></div>
-                        <span class="slbl">Team</span>
-                        <span class="sval" id="tyc-val-team">50%</span>
-                    </div>
-                    <div class="tyc-stat">
-                        <span class="ico">⚖️</span>
-                        <div class="tyc-track"><div class="tyc-fill" id="tyc-bar-recht"></div></div>
-                        <span class="slbl">Recht</span>
-                        <span class="sval" id="tyc-val-recht">50%</span>
-                    </div>
+                    <div class="tyc-stat"><span class="ico">💶</span><div class="tyc-track"><div class="tyc-fill" id="tyc-bar-konto"></div></div><span class="slbl">Konto</span><span class="sval" id="tyc-val-konto">50%</span></div>
+                    <div class="tyc-stat"><span class="ico">⭐</span><div class="tyc-track"><div class="tyc-fill" id="tyc-bar-ruf"></div></div><span class="slbl">Ruf</span><span class="sval" id="tyc-val-ruf">50%</span></div>
+                    <div class="tyc-stat"><span class="ico">👷</span><div class="tyc-track"><div class="tyc-fill" id="tyc-bar-team"></div></div><span class="slbl">Team</span><span class="sval" id="tyc-val-team">50%</span></div>
+                    <div class="tyc-stat"><span class="ico">⚖️</span><div class="tyc-track"><div class="tyc-fill" id="tyc-bar-recht"></div></div><span class="slbl">Recht</span><span class="sval" id="tyc-val-recht">50%</span></div>
                 </div>
             </div>
-
-            <!-- Aktive Karte -->
             <div id="tyc-play" class="tyc-card-wrap">
                 <div class="card">
                     <div class="case-meta">
                         <span class="tag" id="tyc-cat">Kategorie</span>
-                        <span style="font-size:12px;color:var(--muted);font-weight:700;" id="tyc-round-pill">Tag 1</span>
+                        <span style="font-size:12px;color:var(--muted);font-weight:700;" id="tyc-round-pill">Runde 1</span>
                     </div>
                     <div class="tyc-char">
                         <div class="tyc-avatar" id="tyc-avatar">👷</div>
-                        <div>
-                            <h3 id="tyc-name">Name</h3>
-                            <p id="tyc-role">Rolle</p>
-                        </div>
+                        <div><h3 id="tyc-name">Name</h3><p id="tyc-role">Rolle</p></div>
                     </div>
                     <p class="tyc-text" id="tyc-text">Situation...</p>
-
                     <div id="tyc-feedback" class="feedback-box hidden">
                         <div id="tyc-fb-text"></div>
                         <div class="delta-row" id="tyc-deltas"></div>
                     </div>
                 </div>
             </div>
-
-            <!-- Aktions-Buttons -->
             <div id="tyc-btns" class="tyc-actions">
-                <button class="choice-btn" id="tyc-left-btn" onclick="tycChoose('left')">
-                    <span class="dir">← Links (A)</span>
-                    <span id="tyc-left-label">Option A</span>
-                </button>
-                <button class="choice-btn" id="tyc-right-btn" onclick="tycChoose('right')">
-                    <span class="dir">Rechts (B) →</span>
-                    <span id="tyc-right-label">Option B</span>
-                </button>
+                <button class="choice-btn" id="tyc-left-btn" onclick="tycChoose('left')"><span class="dir">← Links</span><span id="tyc-left-label">A</span></button>
+                <button class="choice-btn" id="tyc-right-btn" onclick="tycChoose('right')"><span class="dir">Rechts →</span><span id="tyc-right-label">B</span></button>
             </div>
-            <button id="tyc-next-btn" class="btn-primary hidden" onclick="tycNext()">Nächste Entscheidung →</button>
-
-            <!-- Game Over -->
+            <button id="tyc-next-btn" class="btn-primary hidden" onclick="tycDraw()">Nächste Entscheidung →</button>
             <div id="tyc-end" class="card end-card hidden">
                 <div class="end-emoji" id="tyc-go-emoji">💥</div>
                 <h2 class="end-title" id="tyc-go-title">Game Over!</h2>
                 <p class="end-desc" id="tyc-go-reason"></p>
                 <div class="stat-grid cols-2">
-                    <div class="stat-box">
-                        <div class="sv" id="tyc-go-rounds">0</div>
-                        <div class="sl">Überlebte Runden</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="sv" id="tyc-go-best">0</div>
-                        <div class="sl">Bestwert</div>
-                    </div>
+                    <div class="stat-box"><div class="sv" id="tyc-go-rounds">0</div><div class="sl">Runden</div></div>
+                    <div class="stat-box"><div class="sv" id="tyc-go-best">0</div><div class="sl">Bestwert</div></div>
                 </div>
                 <button class="btn-primary" onclick="tycStart()">Neuen Betrieb starten</button>
             </div>
         </section>
 
-        <!-- =========================================================
-             4. SPIEL 3: AUFMASS-SPEEDRUN
-             ========================================================= -->
         <section id="view-aufmass" class="game-view hidden fade-in">
             <div class="topbar">
                 <button class="back-btn" onclick="openHub()">← Menü</button>
                 <span class="topbar-title">Aufmaß-Speedrun</span>
             </div>
-
-            <!-- Start-Overlay -->
             <div id="am-start" class="card end-card">
                 <div class="end-emoji">📐</div>
                 <h2 class="end-title">60-Sekunden-Challenge</h2>
-                <p class="end-desc">
-                    Löse so viele Dach-Aufmaße wie möglich in 60 Sekunden! Richtige Antworten in Folge
-                    erhöhen deinen <b>Kombo-Multiplikator</b> (x1, x2, x3 …).
-                </p>
+                <p class="end-desc">Löse so viele Dach-Aufmaße wie möglich in 60 Sekunden.</p>
                 <div class="stat-grid cols-2">
-                    <div class="stat-box">
-                        <div class="sv" id="am-start-best">0</div>
-                        <div class="sl">Bestscore</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="sv">60 s</div>
-                        <div class="sl">Zeitlimit</div>
-                    </div>
+                    <div class="stat-box"><div class="sv" id="am-start-best">0</div><div class="sl">Bestscore</div></div>
+                    <div class="stat-box"><div class="sv">60 s</div><div class="sl">Zeitlimit</div></div>
                 </div>
                 <button class="btn-primary" onclick="amStart()">Speedrun starten</button>
             </div>
-
-            <!-- Aktives Spiel -->
             <div id="am-play" class="game-view hidden">
                 <div class="am-hud">
                     <div class="am-row">
-                        <div class="hud-item">
-                            <div class="lbl">Zeit</div>
-                            <div class="am-timer" id="am-timer">60s</div>
-                        </div>
+                        <div class="hud-item"><div class="lbl">Zeit</div><div class="am-timer" id="am-timer">60s</div></div>
                         <span class="combo-pill" id="am-combo">🔥 x1</span>
-                        <div class="hud-item" style="text-align:right;">
-                            <div class="lbl">Punkte</div>
-                            <div class="val" id="am-score">0</div>
-                        </div>
+                        <div class="hud-item" style="text-align:right;"><div class="lbl">Punkte</div><div class="val" id="am-score">0</div></div>
                     </div>
                     <div class="timer-track"><div class="timer-fill" id="am-fill"></div></div>
                 </div>
-
-                <div class="card" id="am-card" style="padding:13px;">
+                <div class="card" style="padding:13px;">
                     <span class="tag" id="am-cat">Satteldach</span>
                     <div class="svg-wrap" id="am-svg"></div>
                     <div class="am-question" id="am-question">Frage...</div>
                 </div>
-
-                <div class="am-feedback" id="am-feedback" onclick="amSkipFeedback()">
-                    Wähle die richtige Lösung
-                </div>
-
+                <div class="am-feedback" id="am-feedback" onclick="amSkipFeedback()">Wähle die richtige Lösung</div>
                 <div class="am-grid" id="am-options">
                     <button class="am-btn" data-i="0">-</button>
                     <button class="am-btn" data-i="1">-</button>
@@ -966,52 +412,45 @@
                     <button class="am-btn" data-i="3">-</button>
                 </div>
             </div>
-
-            <!-- Auswertung -->
             <div id="am-end" class="card end-card hidden">
                 <div class="end-emoji" id="am-end-emoji">🏁</div>
                 <h2 class="end-title">Zeit abgelaufen!</h2>
                 <p class="end-desc" id="am-end-desc"></p>
                 <div class="stat-grid">
-                    <div class="stat-box">
-                        <div class="sv" id="am-end-score">0</div>
-                        <div class="sl">Punkte</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="sv" id="am-end-correct" style="color:var(--ok);">0</div>
-                        <div class="sl">Richtig</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="sv" id="am-end-best">0</div>
-                        <div class="sl">Bestscore</div>
-                    </div>
+                    <div class="stat-box"><div class="sv" id="am-end-score">0</div><div class="sl">Punkte</div></div>
+                    <div class="stat-box"><div class="sv" id="am-end-correct" style="color:var(--ok);">0</div><div class="sl">Richtig</div></div>
+                    <div class="stat-box"><div class="sv" id="am-end-best">0</div><div class="sl">Bestscore</div></div>
                 </div>
                 <button class="btn-primary" onclick="amStart()">Nochmal starten</button>
             </div>
         </section>
-
     </div>
 
     <script>
-        /* =========================================================
-           Speicher-Helfer (localStorage) & Navigation
-           ========================================================= */
         const KEYS = {
             detective: "dm_arcade_detective_best_cap_v1",
             tycoon: "dm_arcade_tycoon_best_rounds_v1",
-            aufmass: "dm_arcade_aufmass_best_score_v1"
+            aufmass: "dm_arcade_aufmass_best_score_v1",
+            ddSeen: "dm_arcade_dd_seen_v1",
+            hagelSeen: "dach_hagel_seen_v1"
         };
 
         const euro = (n) => Number(n).toLocaleString("de-DE") + " €";
         const fmt = (n, d = 0) => Number(n).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-        function shuffle(arr) {
-            const c = [...arr];
-            for (let i = c.length - 1; i > 0; i--) {
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                [c[i], c[j]] = [c[j], c[i]];
+                [copy[i], copy[j]] = [copy[j], copy[i]];
             }
-            return c;
+            return copy;
+        }
+        const shuffle = shuffleArray;
+
+        function randInt(min, max, step = 1) {
+            const count = Math.floor((max - min) / step) + 1;
+            return min + Math.floor(Math.random() * count) * step;
         }
 
         function updateHubBadges() {
@@ -1029,269 +468,191 @@
             clearInterval(amTimer);
             clearTimeout(amNextTimeout);
             ["view-detective", "view-tycoon", "view-aufmass"].forEach(id => document.getElementById(id).classList.add("hidden"));
-            const hub = document.getElementById("view-hub");
-            hub.classList.remove("hidden");
+            document.getElementById("view-hub").classList.remove("hidden");
             updateHubBadges();
         }
 
         function openGame(name) {
             document.getElementById("view-hub").classList.add("hidden");
             ["view-detective", "view-tycoon", "view-aufmass"].forEach(id => document.getElementById(id).classList.add("hidden"));
-            const target = document.getElementById("view-" + name);
-            target.classList.remove("hidden");
-
+            document.getElementById("view-" + name).classList.remove("hidden");
             if (name === "detective") ddStart();
             if (name === "tycoon") tycStart();
             if (name === "aufmass") amShowStart();
         }
 
-        /* =========================================================
-           SPIEL 1: DACH-DETECTIVE (5 Fälle, 3 Antworten)
-           ========================================================= */
         const DD_CASES = [
-            {
-                cat: "Flachdach",
-                title: "Blasenbildung auf neuer Bitumenbahn",
-                reward: 2000,
-                penalty: 2500,
-                repLoss: 20,
-                repGain: 5,
-                desc: "„Nach dem ersten heißen Sommer schlägt unsere frisch verlegte Bitumen-Abdichtung auf dem Garagendach riesige Blasen. Der Bauherr droht mit Rechnungskürzung!“",
-                options: [
-                    { text: "Eingeschlossene Restfeuchte in Dämmung/Untergrund – der Dampfdruck hebt die Bahn bei Hitze an.", ok: true },
-                    { text: "Zu viel UV-Reflexion durch die Schieferbestreuung der Oberlage.", ok: false },
-                    { text: "Die Attika-Abdeckung wurde zu fest verschraubt.", ok: false }
-                ],
-                explain: "Genau richtig! Warme Sonne lässt eingeschlossene Baufeuchte verdampfen. Der Dampfdruck sprengt die Schichten auseinander. Nach ZVDH müssen Untergründe trocken sein und eine dichte Dampfsperre das Aufsteigen von Feuchte verhindern."
-            },
-            {
-                cat: "Steildach / Kehle",
-                title: "Feuchtigkeit in der Kehle",
-                reward: 2200,
-                penalty: 2200,
-                repLoss: 15,
-                repGain: 5,
-                desc: "„Bei starkem Schlagregen tropft es im Bereich einer flach geneigten Kehle ins Dachgeschoss. Das Kehlblech sieht von außen aber völlig intakt aus.“",
-                options: [
-                    { text: "Die Dachziegel haben eine zu dunkle Farbe für Kehlen.", ok: false },
-                    { text: "Zu geringe seitliche Überdeckung / fehlender Wasserfalz bzw. Rückstau unterhalb der Regeldachneigung.", ok: true },
-                    { text: "Das Kehlblech ist dicker als 0,5 mm und zieht deshalb Wasser an.", ok: false }
-                ],
-                explain: "Meister-Diagnose! In Kehlen sammelt sich sehr viel Wasser. Bei flacher Neigung entsteht schnell Rückstau. Ohne ausreichende seitliche Überdeckung, Wasserfalz oder Unterdeckung nach ZVDH drückt das Wasser seitlich über den Blechrand."
-            },
-            {
-                cat: "Bauphysik",
-                title: "Falsche Unterspannbahn & Kondensat",
-                reward: 2500,
-                penalty: 3000,
-                repLoss: 20,
-                repGain: 5,
-                desc: "„Ein halbes Jahr nach dem Dachausbau sind die Sparren klitschnass und an der Unterspannbahn bilden sich Tropfen. Von außen ist die Ziegeldeckung dicht!“",
-                options: [
-                    { text: "Diffusionsdichte Folie falsch kombiniert bzw. undichte Dampfbremse innen – warme Raumluft kondensiert als Tauwasser.", ok: true },
-                    { text: "Die Dachrinne hat zu wenig Gefälle zum Fallrohr.", ok: false },
-                    { text: "Die Ziegel sind im Winter porös und saugen Wasser an.", ok: false }
-                ],
-                explain: "Volltreffer! Wenn feuchtwarme Raumluft durch Leckagen in die Dämmung strömt oder eine zu dichte Unterspannbahn den Feuchteabtransport blockiert, fällt am Taupunkt Kondensat aus – Folge: nasse Sparren und Schimmel."
-            },
-            {
-                cat: "Anschlüsse",
-                title: "Undichter Schornsteinanschluss",
-                reward: 1500,
-                penalty: 2000,
-                repLoss: 15,
-                repGain: 5,
-                desc: "„Immer wenn Wind den Regen auf die Wetterseite drückt, läuft innen am Kamin Wasser herunter – obwohl ein Anschlussblech montiert ist.“",
-                options: [
-                    { text: "Am Kamin darf grundsätzlich nur Bauschaum verwendet werden.", ok: false },
-                    { text: "Fehlende Kappleiste/Nuten-Abdichtung oder falsch überlappte Bleischürze gegen die Fließrichtung.", ok: true },
-                    { text: "Der Schornstein ist zu hoch und erzeugt zu viel Unterdruck.", ok: false }
-                ],
-                explain: "Richtig! Wandanschlüsse sind Klassiker für Reklamationen. Ohne sauber eingesetzte Kappleiste in einer Nut und Überlappungen in Fließrichtung drückt Schlagregen direkt hinter die Bekleidung."
-            },
-            {
-                cat: "Sturmsicherung",
-                title: "Fehlende Ziegel am Ortgang",
-                reward: 2000,
-                penalty: 2400,
-                repLoss: 20,
-                repGain: 5,
-                desc: "„Nach dem ersten Herbststurm liegen 14 Dachziegel im Garten – fast alle fehlen genau am Ortgang und im Eckbereich. Die Flächenmitte ist unversehrt.“",
-                options: [
-                    { text: "Die Ziegel in der Flächenmitte sind vom Hersteller schwerer gegossen.", ok: false },
-                    { text: "Ortgangziegel dürfen niemals verklammert werden.", ok: false },
-                    { text: "Im Eck- und Randbereich wirken die höchsten Windsogkräfte – die Verklammerung nach ZVDH-Windsogberechnung war zu gering.", ok: true }
-                ],
-                explain: "Sauber gelöst! Durch Verwirbelungen sind die Windsogkräfte an Ortgängen, Traufen, Firsten und Ecken am höchsten. Dort verlangt die ZVDH-Windsogberechnung eine deutlich engere Verklammerung."
-            }
+            { id: "dd-01", cat: "Flachdach", title: "Blasenbildung auf neuer Bitumenbahn", reward: 2000, penalty: 2500, repLoss: 20, repGain: 5,
+              desc: "„Nach dem ersten heißen Sommer schlägt unsere frisch verlegte Bitumen-Abdichtung auf dem Garagendach riesige Blasen.“",
+              options: [
+                { text: "Eingeschlossene Restfeuchte in Dämmung/Untergrund – der Dampfdruck hebt die Bahn bei Hitze an.", ok: true },
+                { text: "Zu viel UV-Reflexion durch die Schieferbestreuung der Oberlage.", ok: false },
+                { text: "Die Attika-Abdeckung wurde zu fest verschraubt.", ok: false }
+              ],
+              explain: "Eingeschlossene Feuchte verdampft bei Hitze. Untergrund trocken halten und Dampfsperre sauber ausführen." },
+            { id: "dd-02", cat: "Steildach / Kehle", title: "Feuchtigkeit in der Kehle", reward: 2200, penalty: 2200, repLoss: 15, repGain: 5,
+              desc: "„Bei starkem Schlagregen tropft es im Bereich einer flach geneigten Kehle ins Dachgeschoss.“",
+              options: [
+                { text: "Zu geringe seitliche Überdeckung / fehlender Wasserfalz bzw. Rückstau unter Regeldachneigung.", ok: true },
+                { text: "Die Dachziegel haben eine zu dunkle Farbe für Kehlen.", ok: false },
+                { text: "Das Kehlblech ist dicker als 0,5 mm.", ok: false }
+              ],
+              explain: "In Kehlen sammelt sich viel Wasser; bei flacher Neigung braucht es saubere Überdeckung und Zusatzmaßnahmen." },
+            { id: "dd-03", cat: "Bauphysik", title: "Falsche Unterspannbahn & Kondensat", reward: 2500, penalty: 3000, repLoss: 20, repGain: 5,
+              desc: "„Ein halbes Jahr nach dem Dachausbau sind die Sparren klitschnass und an der Unterspannbahn bilden sich Tropfen.“",
+              options: [
+                { text: "Undichte Dampfbremse innen oder zu dichte Folienkombination – Raumluft kondensiert als Tauwasser.", ok: true },
+                { text: "Die Dachrinne hat zu wenig Gefälle zum Fallrohr.", ok: false },
+                { text: "Die Ziegel sind im Winter porös.", ok: false }
+              ],
+              explain: "Feuchte Raumluft am Taupunkt führt zu Kondensat. Luftdichtheit und sd-Werte müssen zusammenpassen." },
+            { id: "dd-04", cat: "Anschlüsse", title: "Undichter Schornsteinanschluss", reward: 1500, penalty: 2000, repLoss: 15, repGain: 5,
+              desc: "„Immer wenn Wind den Regen auf die Wetterseite drückt, läuft innen am Kamin Wasser herunter.“",
+              options: [
+                { text: "Fehlende Kappleiste/Nuten-Abdichtung oder falsch überlappte Bleischürze gegen die Fließrichtung.", ok: true },
+                { text: "Am Kamin darf grundsätzlich nur Bauschaum verwendet werden.", ok: false },
+                { text: "Der Schornstein ist zu hoch.", ok: false }
+              ],
+              explain: "Überlappungen in Fließrichtung und eine dichte Nuten-/Kappleisten-Einbindung sind Pflicht." },
+            { id: "dd-05", cat: "Sturmsicherung", title: "Fehlende Ziegel am Ortgang", reward: 2000, penalty: 2400, repLoss: 20, repGain: 5,
+              desc: "„Nach dem ersten Herbststurm liegen 14 Dachziegel im Garten – fast alle am Ortgang und im Eckbereich.“",
+              options: [
+                { text: "Im Eck- und Randbereich wirken hohe Windsogkräfte – die Verklammerung war zu gering.", ok: true },
+                { text: "Ortgangziegel dürfen niemals verklammert werden.", ok: false },
+                { text: "Die Ziegel in der Mitte sind schwerer gegossen.", ok: false }
+              ],
+              explain: "Rand- und Eckzonen brauchen die engste Windsog-Sicherung." }
         ];
 
-        let ddIdx = 0, ddCap = 10000, ddRep = 100, ddAnswered = false;
+        function loadSeen(key) {
+            try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) { return []; }
+        }
+        function saveSeen(key, list, limit = 80) {
+            try { localStorage.setItem(key, JSON.stringify(list.slice(-limit))); } catch (_) {}
+        }
+
+        let ddSeen = loadSeen(KEYS.ddSeen);
+        let ddQueue = [];
+        let ddRound = 0, ddCap = 10000, ddRep = 100, ddAnswered = false, ddCurrent = null;
+
+        function ddRefillQueue() {
+            const cooldown = Math.max(1, DD_CASES.length - 1);
+            const blocked = new Set(ddSeen.slice(-cooldown));
+            const fresh = shuffleArray(DD_CASES.filter(c => !blocked.has(c.id)));
+            const fallback = shuffleArray(DD_CASES.filter(c => blocked.has(c.id)));
+            ddQueue = [...fresh, ...fallback];
+        }
 
         function ddUpdateHUD() {
             document.getElementById("dd-capital").textContent = euro(ddCap);
             document.getElementById("dd-rep").textContent = ddRep + " %";
-            document.getElementById("dd-progress").textContent = `${Math.min(ddIdx + 1, DD_CASES.length)}/${DD_CASES.length}`;
+            document.getElementById("dd-progress").textContent = "#" + Math.max(1, ddRound);
         }
 
         function ddStart() {
-            ddIdx = 0; ddCap = 10000; ddRep = 100; ddAnswered = false;
+            ddRound = 0; ddCap = 10000; ddRep = 100; ddAnswered = false;
             document.getElementById("dd-end").classList.add("hidden");
             document.getElementById("dd-play").classList.remove("hidden");
-            ddUpdateHUD();
-            ddLoadCase();
+            ddRefillQueue();
+            ddNext();
         }
 
-        function ddLoadCase() {
+        function ddNext() {
+            if (ddQueue.length === 0) ddRefillQueue();
+            ddCurrent = ddQueue.pop();
+            ddRound++;
             ddAnswered = false;
-            const c = DD_CASES[ddIdx];
-            document.getElementById("dd-category").textContent = c.cat;
-            document.getElementById("dd-reward").textContent = "+" + euro(c.reward);
-            document.getElementById("dd-penalty").textContent = "-" + euro(c.penalty);
-            document.getElementById("dd-title").textContent = c.title;
-            document.getElementById("dd-desc").textContent = c.desc;
+
+            ddSeen.push(ddCurrent.id);
+            saveSeen(KEYS.ddSeen, ddSeen);
+
+            document.getElementById("dd-category").textContent = ddCurrent.cat;
+            document.getElementById("dd-reward").textContent = "+" + euro(ddCurrent.reward);
+            document.getElementById("dd-penalty").textContent = "-" + euro(ddCurrent.penalty);
+            document.getElementById("dd-title").textContent = ddCurrent.title;
+            document.getElementById("dd-desc").textContent = ddCurrent.desc;
             document.getElementById("dd-feedback").classList.add("hidden");
 
+            const mixedOptions = shuffleArray(ddCurrent.options);
             const list = document.getElementById("dd-options");
             list.innerHTML = "";
-            c.options.forEach((opt, i) => {
+            mixedOptions.forEach((opt, i) => {
                 const btn = document.createElement("button");
                 btn.className = "opt-btn";
                 btn.innerHTML = `<span class="letter">${String.fromCharCode(65 + i)}</span><span>${opt.text}</span>`;
-                btn.onclick = () => ddSelect(i);
+                btn.onclick = () => ddSelect(opt.ok, btn, list);
                 list.appendChild(btn);
             });
             ddUpdateHUD();
         }
 
-        function ddSelect(i) {
+        function ddSelect(isOk, clickedBtn, list) {
             if (ddAnswered) return;
             ddAnswered = true;
-            const c = DD_CASES[ddIdx];
-            const isOk = c.options[i].ok;
-            const btns = document.querySelectorAll("#dd-options .opt-btn");
 
-            btns.forEach((b, idx) => {
+            const mixedBtns = [...list.querySelectorAll(".opt-btn")];
+            mixedBtns.forEach((b) => {
                 b.disabled = true;
-                if (c.options[idx].ok) b.classList.add("correct");
-                else if (idx === i) b.classList.add("wrong");
+                if (b === clickedBtn) b.classList.add(isOk ? "correct" : "wrong");
                 else b.classList.add("dimmed");
             });
 
             const fb = document.getElementById("dd-feedback");
             const head = document.getElementById("dd-fb-head");
             if (isOk) {
-                ddCap += c.reward;
-                ddRep = Math.min(100, ddRep + c.repGain);
+                ddCap += ddCurrent.reward;
+                ddRep = Math.min(100, ddRep + ddCurrent.repGain);
                 fb.className = "feedback-box ok";
-                head.textContent = `✅ Richtig! +${euro(c.reward)}`;
+                head.textContent = `✅ Richtig! +${euro(ddCurrent.reward)}`;
             } else {
-                ddCap -= c.penalty;
-                ddRep = Math.max(0, ddRep - c.repLoss);
+                ddCap -= ddCurrent.penalty;
+                ddRep = Math.max(0, ddRep - ddCurrent.repLoss);
                 fb.className = "feedback-box bad";
-                head.textContent = `❌ Reklamation! -${euro(c.penalty)} · Ruf -${c.repLoss} %`;
+                head.textContent = `❌ Reklamation! -${euro(ddCurrent.penalty)} · Ruf -${ddCurrent.repLoss} %`;
             }
-            document.getElementById("dd-fb-text").textContent = c.explain;
-            document.getElementById("dd-next-btn").textContent = ddIdx < DD_CASES.length - 1 ? "Nächster Fall →" : "Auswertung anzeigen";
+            document.getElementById("dd-fb-text").textContent = ddCurrent.explain;
             fb.classList.remove("hidden");
             ddUpdateHUD();
         }
 
-        function ddNext() {
-            ddIdx++;
-            if (ddIdx < DD_CASES.length) {
-                ddLoadCase();
-            } else {
-                const prevBest = localStorage.getItem(KEYS.detective);
-                if (prevBest === null || ddCap > Number(prevBest)) {
-                    localStorage.setItem(KEYS.detective, String(ddCap));
-                }
-                const best = Number(localStorage.getItem(KEYS.detective));
-                document.getElementById("dd-play").classList.add("hidden");
-                document.getElementById("dd-end").classList.remove("hidden");
-                document.getElementById("dd-end-cap").textContent = euro(ddCap);
-                document.getElementById("dd-end-rep").textContent = ddRep + " %";
-                document.getElementById("dd-end-best").textContent = euro(best);
+        function ddFinish() {
+            const prevBest = localStorage.getItem(KEYS.detective);
+            if (prevBest === null || ddCap > Number(prevBest)) localStorage.setItem(KEYS.detective, String(ddCap));
+            const best = Number(localStorage.getItem(KEYS.detective));
 
-                if (ddCap >= 15000) {
-                    document.getElementById("dd-end-emoji").textContent = "🏆";
-                    document.getElementById("dd-end-title").textContent = "Top-Meister!";
-                    document.getElementById("dd-end-desc").textContent = "Starke Fehlerdiagnose nach ZVDH-Fachregeln. Dein Betrieb ist finanziell bestens aufgestellt.";
-                } else if (ddCap >= 10000) {
-                    document.getElementById("dd-end-emoji").textContent = "🛠️";
-                    document.getElementById("dd-end-title").textContent = "Solide Leistung!";
-                    document.getElementById("dd-end-desc").textContent = "Du bist im Plus geblieben. Mit etwas Routine sitzen auch die letzten Details bombenfest.";
-                } else {
-                    document.getElementById("dd-end-emoji").textContent = "⚠️";
-                    document.getElementById("dd-end-title").textContent = "Teure Baustelle";
-                    document.getElementById("dd-end-desc").textContent = "Reklamationen haben deinen Gewinn aufgefressen – starte noch eine Runde und präge dir die Fachregeln ein!";
-                }
-            }
+            document.getElementById("dd-play").classList.add("hidden");
+            document.getElementById("dd-end").classList.remove("hidden");
+            document.getElementById("dd-end-cap").textContent = euro(ddCap);
+            document.getElementById("dd-end-rep").textContent = ddRep + " %";
+            document.getElementById("dd-end-best").textContent = euro(best);
+            document.getElementById("dd-end-emoji").textContent = ddCap >= 15000 ? "🏆" : (ddCap >= 10000 ? "🛠️" : "⚠️");
+            document.getElementById("dd-end-title").textContent = `${ddRound} Fälle bearbeitet`;
+            document.getElementById("dd-end-desc").textContent = "Verlaufssperre aktiv – beim nächsten Start kommen nicht sofort dieselben Fälle.";
         }
 
-        /* =========================================================
-           SPIEL 2: MEISTER-TYCOON (14 Karten, Reigns-Stil)
-           ========================================================= */
         const TYC_CARDS = [
-            { cat: "Kalkulation", avatar: "🧑‍💼", name: "Herr Schulze", role: "Bauherr", text: "„Die Konkurrenz ist 15 % günstiger. Ziehen Sie mit, sonst bin ich weg!“",
-              left: { lbl: "15 % Rabatt geben", eff: { konto: -18, ruf: 8, team: -6, recht: 0 }, note: "Marge weg! Unter Gemeinkosten kalkulieren ruiniert den Betrieb." },
-              right: { lbl: "Festpreis begründen", eff: { konto: 6, ruf: 6, team: 4, recht: 4 }, note: "Stark! Wer Qualität sauber kalkuliert, filtert Billig-Kunden aus." } },
-            { cat: "Arbeitssicherheit", avatar: "👷", name: "Dennis", role: "Vorarbeiter", text: "„Am Giebel fehlt noch ein Stück Seitenschutz. Kurz ohne einlegen?“",
-              left: { lbl: "„Kurz aufpassen!“", eff: { konto: 8, ruf: -6, team: -10, recht: -24 }, note: "BG-Alarm! Bei einem Unfall haftest du als Meister persönlich." },
-              right: { lbl: "Baustopp bis Gerüst steht", eff: { konto: -8, ruf: 8, team: 12, recht: 16 }, note: "Vorbildlich. Sicherheit geht immer vor Tempo." } },
-            { cat: "VOB & Nachtrag", avatar: "📄", name: "Architekt Weber", role: "Bauleitung", text: "„Machen Sie den Kamin bitte gleich mit. Preis klären wir am Ende.“",
-              left: { lbl: "Ohne Auftrag bauen", eff: { konto: -16, ruf: 4, team: -4, recht: -16 }, note: "Ohne schriftlichen Nachtrag bleibst du nach VOB oft auf Kosten sitzen." },
-              right: { lbl: "Schriftlicher Nachtrag", eff: { konto: 10, ruf: 2, team: 2, recht: 14 }, note: "Genau richtig nach VOB/B: Erst klären, dann ausführen." } },
-            { cat: "Wetter & Sturm", avatar: "⛈️", name: "Wetter-App", role: "Warnstufe Orange", text: "Das Dach ist halb offen, um 18 Uhr kommt schwerer Starkregen mit Böen.",
-              left: { lbl: "Planen sparen", eff: { konto: 8, ruf: -20, team: -10, recht: -18 }, note: "Wasserschaden im Haus! Deine Verkehrssicherungspflicht verletzt." },
-              right: { lbl: "Sturmsicher abplanen", eff: { konto: -10, ruf: 14, team: -4, recht: 12 }, note: "Teuer heute, Gold wert morgen – trockenes Haus gerettet." } },
-            { cat: "Ausbildung", avatar: "🧰", name: "Lukas", role: "Azubi (2. Lehrjahr)", text: "„Mir ist ein Fehler beim Zuschnitt passiert – ich hab 6 Ziegel versägt.“",
-              left: { lbl: "Laut zusammenstauchen", eff: { konto: 2, ruf: -4, team: -18, recht: -4 }, note: "Angst erzeugt nur versteckte Fehler. Schlechte Mitarbeiterführung." },
-              right: { lbl: "Kurz erklären & zeigen", eff: { konto: -6, ruf: 4, team: 14, recht: 6 }, note: "Top Ausbilder! So wächst eine loyale Fachkraft heran." } },
-            { cat: "Lieferengpass", avatar: "📦", name: "Großhändler", role: "Einkauf", text: "„Deine bestellten Ziegel haben 3 Wochen Verzug. Alternative kostet +12 %.“",
-              left: { lbl: "Ohne Info warten", eff: { konto: 0, ruf: -18, team: -8, recht: -10 }, note: "Vertragsstrafe & wütender Bauherr durch fehlende Kommunikation." },
-              right: { lbl: "Kunden sofort abstimmen", eff: { konto: -6, ruf: 12, team: 6, recht: 10 }, note: "Professionell! Offene Kommunikation rettet Termin und Ruf." } },
-            { cat: "Schwarzarbeit", avatar: "📞", name: "Notdienst-Anruf", role: "Samstagabend", text: "„Es tropft rein! Ich zahle sofort bar ohne Rechnung, wenn Sie gleich kommen.“",
-              left: { lbl: "Ohne Rechnung bar", eff: { konto: 16, ruf: 2, team: 2, recht: -26 }, note: "Schwarzarbeit! Zoll und Finanzamt verstehen keinen Spaß." },
-              right: { lbl: "Mit regulärer Rechnung", eff: { konto: 10, ruf: 10, team: -4, recht: 12 }, note: "Sauberer Notdienst mit Zuschlag und zufriedener Kundschaft." } },
-            { cat: "ZVDH-Fachregel", avatar: "🧱", name: "Frau Krüger", role: "Kundin (14° Neigung)", text: "„Ich will diesen Ziegel unbedingt ohne Unterdach – sieht besser aus!“",
-              left: { lbl: "Blind nach Wunsch", eff: { konto: 10, ruf: -14, team: -6, recht: -20 }, note: "Haftungsfall! Unter Regeldachneigung sind Zusatzmaßnahmen Pflicht." },
-              right: { lbl: "Bedenken schriftlich", eff: { konto: -4, ruf: 10, team: 4, recht: 18 }, note: "Nach § 4 Abs. 3 VOB/B korrekt Bedenken angemeldet." } },
-            { cat: "Gewährleistung", avatar: "💧", name: "Hausverwaltung", role: "Reklamation", text: "„Auf dem Flachdach steht eine Pfütze. Machen Sie alles auf eigene Kosten neu!“",
-              left: { lbl: "Sofort schuldig bekennen", eff: { konto: -22, ruf: 6, team: -8, recht: -4 }, note: "Nicht vorschnell zahlen! Erst Gefälle & Norm genau prüfen." },
-              right: { lbl: "Gemeinsam messen", eff: { konto: 4, ruf: 4, team: 4, recht: 14 }, note: "Souverän! Nicht jede Pfütze ist automatisch ein Mangel." } },
-            { cat: "Team-Laune", avatar: "🥵", name: "Dein Team", role: "34 °C auf Blechdach", text: "Die Jungs sind platt, aber der Bauherr drängt auf Fertigstellung heute.",
-              left: { lbl: "Durchziehen lassen", eff: { konto: 10, ruf: 6, team: -20, recht: -10 }, note: "Hitzschlag-Gefahr & Fehler! Erschöpfte Gesellen kündigen." },
-              right: { lbl: "Hitzepause & Wasser", eff: { konto: -6, ruf: 4, team: 18, recht: 10 }, note: "Fürsorgepflicht erfüllt, Motivation gerettet." } },
-            { cat: "Vertragsrecht", avatar: "✍️", name: "Gewerbekunde", role: "Großauftrag", text: "„Wir zahlen erst, wenn unser Mieter einzieht – dafür gibt’s +5 % mehr.“",
-              left: { lbl: "Auf Deal einlassen", eff: { konto: -16, ruf: 2, team: 0, recht: -14 }, note: "Hochriskant! Zahlung darf nicht von Dritten abhängen." },
-              right: { lbl: "Abschläge nach Fortschritt", eff: { konto: 10, ruf: 2, team: 2, recht: 12 }, note: "Liquidität gesichert – genau wie es ein Meister macht." } },
-            { cat: "Werbung & Ruf", avatar: "📱", name: "Google-Bewertung", role: "1 Stern!", text: "Ein Nachbar meckert online: „Die Dachdecker haben meine Einfahrt zugeparkt!“",
-              left: { lbl: "Wütend kontern", eff: { konto: 0, ruf: -20, team: -4, recht: -6 }, note: "Schlechter Ton im Netz schreckt hunderte Neukunden ab." },
-              right: { lbl: "Sachlich entschuldigen", eff: { konto: 0, ruf: 14, team: 4, recht: 4 }, note: "Professionell gelöst – dreht Kritik in Vertrauen." } },
-            { cat: "Kalkulation", avatar: "🧾", name: "Steuerberater", role: "Jahresgespräch", text: "„Dein Stundensatz ist seit 3 Jahren gleich. Erhöhst du ihn jetzt?“",
-              left: { lbl: "Unverändert lassen", eff: { konto: -14, ruf: 4, team: -8, recht: 0 }, note: "Stillstand ist Verlust bei steigenden Löhnen und Material." },
-              right: { lbl: "Ehrlich anpassen", eff: { konto: 16, ruf: -2, team: 8, recht: 4 }, note: "Notwendig für gute Löhne, Werkzeug und deinen Meisterlohn." } },
-            { cat: "Subunternehmer", avatar: "🤝", name: "Kollege", role: "Nachunternehmer", text: "„Ich mach die Attika für dich – lass uns auf die Freistellungsbescheinigung verzichten.“",
-              left: { lbl: "Ohne Prüfung beauftragen", eff: { konto: 8, ruf: 0, team: -4, recht: -22 }, note: "Haftungsfalle Bauabzugsteuer & Sozialabgaben!" },
-              right: { lbl: "Nachweise einfordern", eff: { konto: -4, ruf: 4, team: 2, recht: 16 }, note: "Sauber abgesichert gegen Nachunternehmerhaftung." } }
+            { cat: "Kalkulation", avatar: "🧑‍💼", name: "Herr Schulze", role: "Bauherr", text: "„Die Konkurrenz ist 15 % günstiger. Ziehen Sie mit!“",
+              left: { lbl: "15 % Rabatt geben", eff: { konto: -18, ruf: 8, team: -6, recht: 0 }, note: "Marge weg!" },
+              right: { lbl: "Festpreis begründen", eff: { konto: 6, ruf: 6, team: 4, recht: 4 }, note: "Sauber kalkuliert." } },
+            { cat: "Arbeitssicherheit", avatar: "👷", name: "Dennis", role: "Vorarbeiter", text: "„Am Giebel fehlt noch Seitenschutz. Kurz ohne?“",
+              left: { lbl: "Kurz ohne", eff: { konto: 8, ruf: -6, team: -10, recht: -24 }, note: "BG-Risiko!" },
+              right: { lbl: "Gerüst erst fertig", eff: { konto: -8, ruf: 8, team: 12, recht: 16 }, note: "Sicherheit zuerst." } },
+            { cat: "VOB & Nachtrag", avatar: "📄", name: "Architekt Weber", role: "Bauleitung", text: "„Kamin gleich mitmachen, Preis später.“",
+              left: { lbl: "Ohne Nachtrag", eff: { konto: -16, ruf: 4, team: -4, recht: -16 }, note: "Kostenrisiko." },
+              right: { lbl: "Schriftlicher Nachtrag", eff: { konto: 10, ruf: 2, team: 2, recht: 14 }, note: "Nach VOB/B." } }
         ];
-
         const TYC_GO = {
-            konto: { low: ["💸", "Pleite!", "Dein Konto ist leer. Im Meister-Betrieb sind saubere Kalkulation und Abschläge Pflicht."], high: ["🏝️", "Zu viel Cash gehortet!", "Du hast nur auf Geld geschaut – Baustellen-Führung und Kundenbindung blieben auf der Strecke."] },
-            ruf:   { low: ["📉", "Ruf ruiniert!", "Im Ort empfiehlt dich niemand mehr weiter. Ohne Vertrauen keine Aufträge."], high: ["🤯", "Überrannt vom Erfolg!", "Auf 3 Jahre ausgebucht – du kommst nicht mehr ans Telefon und brennst aus."] },
-            team:  { low: ["🚪", "Streik / Team weg!", "Deine Gesellen haben gekündigt. Allein deckst du kein Dach mehr."], high: ["🎉", "Überfordert vom Wohlfühlkurs!", "Stimmung top, aber die Baustelle steht still."] },
-            recht: { low: ["🚨", "Klage & Baustopp!", "BG, Zoll und Sachverständiger stehen auf dem Hof."], high: ["📚", "Paragrafen-Reiter!", "Alles 100 % rechtssicher – aber niemand will mehr mit dir bauen."] }
+            konto: { low: ["💸", "Pleite!", "Konto leer."], high: ["🏝️", "Cash-Stau!", "Führung vernachlässigt."] },
+            ruf: { low: ["📉", "Ruf ruiniert!", "Keine Empfehlungen."], high: ["🤯", "Überrannt!", "Komplett überlastet."] },
+            team: { low: ["🚪", "Team weg!", "Niemand mehr da."], high: ["🎉", "Zu locker!", "Baustelle steht."] },
+            recht: { low: ["🚨", "Baustopp!", "Behörden-Alarm."], high: ["📚", "Paragrafen-Reiter!", "Kein Auftrag mehr."] }
         };
-
-        let tycState = { konto: 50, ruf: 50, team: 50, recht: 50 };
-        let tycRounds = 0, tycDeck = [], tycCard = null;
+        let tycState = { konto: 50, ruf: 50, team: 50, recht: 50 }, tycRounds = 0, tycDeck = [], tycCard = null;
 
         function tycUpdateBars() {
             const best = Number(localStorage.getItem(KEYS.tycoon) || 0);
             document.getElementById("tyc-round").textContent = tycRounds;
             document.getElementById("tyc-best").textContent = best;
-
             ["konto", "ruf", "team", "recht"].forEach(k => {
                 tycState[k] = Math.max(0, Math.min(100, tycState[k]));
                 const v = tycState[k];
@@ -1301,21 +662,14 @@
                 document.getElementById("tyc-val-" + k).textContent = v + "%";
             });
         }
-
         function tycStart() {
-            tycState = { konto: 50, ruf: 50, team: 50, recht: 50 };
-            tycRounds = 0;
-            tycDeck = shuffle(TYC_CARDS);
+            tycState = { konto: 50, ruf: 50, team: 50, recht: 50 }; tycRounds = 0; tycDeck = shuffleArray(TYC_CARDS);
             document.getElementById("tyc-end").classList.add("hidden");
             document.getElementById("tyc-play").classList.remove("hidden");
-            document.getElementById("tyc-btns").classList.remove("hidden");
-            document.getElementById("tyc-next-btn").classList.add("hidden");
-            tycUpdateBars();
-            tycDraw();
+            tycUpdateBars(); tycDraw();
         }
-
         function tycDraw() {
-            if (tycDeck.length === 0) tycDeck = shuffle(TYC_CARDS);
+            if (tycDeck.length === 0) tycDeck = shuffleArray(TYC_CARDS);
             tycCard = tycDeck.pop();
             document.getElementById("tyc-cat").textContent = tycCard.cat;
             document.getElementById("tyc-round-pill").textContent = "Runde " + (tycRounds + 1);
@@ -1329,17 +683,13 @@
             document.getElementById("tyc-btns").classList.remove("hidden");
             document.getElementById("tyc-next-btn").classList.add("hidden");
         }
-
         function tycChoose(side) {
-            if (!tycCard) return;
             const c = tycCard[side];
             const labels = { konto: "💶 Konto", ruf: "⭐ Ruf", team: "👷 Team", recht: "⚖️ Recht" };
             const deltaRow = document.getElementById("tyc-deltas");
             deltaRow.innerHTML = "";
-
             Object.keys(c.eff).forEach(k => {
-                const d = c.eff[k];
-                tycState[k] += d;
+                const d = c.eff[k]; tycState[k] += d;
                 if (d !== 0) {
                     const chip = document.createElement("span");
                     chip.className = "delta-chip " + (d > 0 ? "pos" : "neg");
@@ -1347,16 +697,13 @@
                     deltaRow.appendChild(chip);
                 }
             });
-
             tycRounds++;
             const prevBest = Number(localStorage.getItem(KEYS.tycoon) || 0);
             if (tycRounds > prevBest) localStorage.setItem(KEYS.tycoon, String(tycRounds));
             tycUpdateBars();
-
             document.getElementById("tyc-fb-text").textContent = "💡 " + c.note;
-            document.getElementById("tyc-feedback").className = "feedback-box";
+            document.getElementById("tyc-feedback").classList.remove("hidden");
             document.getElementById("tyc-btns").classList.add("hidden");
-
             const failed = ["konto", "ruf", "team", "recht"].find(k => tycState[k] <= 0 || tycState[k] >= 100);
             const nextBtn = document.getElementById("tyc-next-btn");
             if (failed) {
@@ -1369,12 +716,8 @@
             }
             nextBtn.classList.remove("hidden");
         }
-
-        function tycNext() { tycDraw(); }
-
         function tycGameOver(key, type) {
             const [emoji, title, reason] = TYC_GO[key][type];
-            const best = Number(localStorage.getItem(KEYS.tycoon) || 0);
             document.getElementById("tyc-play").classList.add("hidden");
             document.getElementById("tyc-btns").classList.add("hidden");
             document.getElementById("tyc-next-btn").classList.add("hidden");
@@ -1383,92 +726,25 @@
             document.getElementById("tyc-go-title").textContent = title;
             document.getElementById("tyc-go-reason").textContent = reason;
             document.getElementById("tyc-go-rounds").textContent = tycRounds;
-            document.getElementById("tyc-go-best").textContent = best;
+            document.getElementById("tyc-go-best").textContent = Number(localStorage.getItem(KEYS.tycoon) || 0);
         }
 
-        /* =========================================================
-           SPIEL 3: AUFMASS-SPEEDRUN (60s, SVG-Skizzen, 15 Aufgaben)
-           ========================================================= */
-        const svgArrow = `<defs><marker id="arw" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f97316"/></marker></defs>`;
+        function generateCalcQuestion() {
+            const type = randInt(0, 2);
+            if (type === 0) {
+                const l = randInt(8, 18, 1), b = randInt(6, 14, 1), v = [5, 10][randInt(0, 1)];
+                const ans = +(l * b * (1 + v / 100)).toFixed(1);
+                return { cat: "Aufmaß", q: `Fläche ${l} × ${b} m + ${v} %?`, ans, opts: shuffleArray([ans, +(l * b).toFixed(1), +(l * b * 1.15).toFixed(1), +(l + b).toFixed(1)]), u: "m²", f: `${l}×${b} + ${v}%`, svg: `<svg viewBox="0 0 320 140"><rect x="60" y="24" width="200" height="90" rx="8" fill="#27272a" stroke="#f97316" stroke-width="3"/><text x="160" y="75" fill="#f4f4f5" font-size="16" font-weight="800" text-anchor="middle">${l}m × ${b}m (+${v}%)</text></svg>` };
+            }
+            if (type === 1) {
+                const h = randInt(150, 420, 10), l = randInt(600, 1400, 50), ans = Math.round((h / l) * 100);
+                return { cat: "Gefälle", q: `${h} cm auf ${l} cm – Gefälle?`, ans, opts: shuffleArray([ans, Math.max(1, ans - 6), ans + 7, Math.max(1, Math.round(ans / 2))]), u: "%", f: `${h}/${l}×100 ≈ ${ans}%`, svg: `<svg viewBox="0 0 320 140"><polygon points="60,110 260,110 260,36" fill="#27272a" stroke="#f97316" stroke-width="3"/><text x="180" y="95" fill="#fb923c" font-size="14" font-weight="800">${h}cm / ${l}cm</text></svg>` };
+            }
+            const a = randInt(40, 140, 5), p = [10, 12, 15][randInt(0, 2)], ans = Math.ceil(a / p);
+            return { cat: "Material", q: `${a} m² bei ${p} m²/Paket?`, ans, opts: shuffleArray([ans, Math.max(1, ans - 2), ans + 3, Math.max(1, Math.floor(a / (p * 2)))]), u: "Pakete", f: `ceil(${a}/${p}) = ${ans}`, svg: `<svg viewBox="0 0 320 140"><rect x="70" y="28" width="180" height="84" rx="10" fill="#27272a" stroke="#f97316" stroke-width="3"/><text x="160" y="76" fill="#f4f4f5" font-size="15" font-weight="800" text-anchor="middle">${a} m² · ${p} m²/Pkg</text></svg>` };
+        }
 
-        const svgSattel = (L, s) => `<svg viewBox="0 0 320 160">${svgArrow}
-            <polygon points="55,112 160,36 265,112" fill="#27272a" stroke="#f97316" stroke-width="3" stroke-linejoin="round"/>
-            <rect x="65" y="112" width="190" height="30" fill="#1f1f23" stroke="#52525b" stroke-width="2"/>
-            <line x1="48" y1="98" x2="148" y2="26" stroke="#f97316" stroke-width="1.8" marker-start="url(#arw)" marker-end="url(#arw)"/>
-            <text x="80" y="54" fill="#fb923c" font-size="13" font-weight="800" text-anchor="middle" transform="rotate(-36 80 54)">s = ${fmt(s, s % 1 ? 1 : 0)} m</text>
-            <line x1="65" y1="136" x2="255" y2="136" stroke="#a1a1aa" stroke-width="1.5" marker-start="url(#arw)" marker-end="url(#arw)"/>
-            <rect x="122" y="126" width="76" height="18" rx="4" fill="#18181b"/>
-            <text x="160" y="139" fill="#f4f4f5" font-size="12" font-weight="800" text-anchor="middle">L = ${fmt(L, L % 1 ? 1 : 0)} m</text>
-            <text x="234" y="75" fill="#a1a1aa" font-size="11" font-weight="700">2 Seiten</text>
-        </svg>`;
-
-        const svgRect = (L, B, label) => `<svg viewBox="0 0 320 160">${svgArrow}
-            <rect x="75" y="34" width="170" height="84" rx="4" fill="#27272a" stroke="#f97316" stroke-width="3"/>
-            <line x1="75" y1="34" x2="245" y2="118" stroke="#3f3f46" stroke-width="1.2" stroke-dasharray="4 4"/>
-            <line x1="245" y1="34" x2="75" y2="118" stroke="#3f3f46" stroke-width="1.2" stroke-dasharray="4 4"/>
-            <text x="160" y="80" fill="#fb923c" font-size="12" font-weight="800" text-anchor="middle">${label}</text>
-            <line x1="75" y1="136" x2="245" y2="136" stroke="#f97316" stroke-width="1.8" marker-start="url(#arw)" marker-end="url(#arw)"/>
-            <text x="160" y="152" fill="#f4f4f5" font-size="12" font-weight="800" text-anchor="middle">L = ${fmt(L, L % 1 ? 1 : 0)} m</text>
-            <line x1="56" y1="34" x2="56" y2="118" stroke="#f97316" stroke-width="1.8" marker-start="url(#arw)" marker-end="url(#arw)"/>
-            <text x="48" y="80" fill="#f4f4f5" font-size="12" font-weight="800" text-anchor="end">B = ${fmt(B, B % 1 ? 1 : 0)} m</text>
-        </svg>`;
-
-        const svgSlope = (h, g) => `<svg viewBox="0 0 320 160">${svgArrow}
-            <polygon points="60,118 246,118 246,48" fill="#27272a" stroke="#f97316" stroke-width="3" stroke-linejoin="round"/>
-            <polyline points="232,118 232,104 246,104" fill="none" stroke="#a1a1aa" stroke-width="1.5"/>
-            <line x1="60" y1="136" x2="246" y2="136" stroke="#f97316" stroke-width="1.8" marker-start="url(#arw)" marker-end="url(#arw)"/>
-            <text x="153" y="152" fill="#f4f4f5" font-size="12" font-weight="800" text-anchor="middle">g = ${fmt(g, g % 1 ? 1 : 0)} m</text>
-            <line x1="266" y1="118" x2="266" y2="48" stroke="#f97316" stroke-width="1.8" marker-start="url(#arw)" marker-end="url(#arw)"/>
-            <text x="274" y="87" fill="#fb923c" font-size="12" font-weight="800">h = ${fmt(h, h % 1 ? 1 : 0)} m</text>
-        </svg>`;
-
-        const svgTiles = (A, per, waste) => `<svg viewBox="0 0 320 160">
-            <rect x="65" y="26" width="190" height="90" rx="8" fill="#27272a" stroke="#f97316" stroke-width="3"/>
-            <g stroke="#3f3f46" stroke-width="1.4"><line x1="65" y1="49" x2="255" y2="49"/><line x1="65" y1="72" x2="255" y2="72"/><line x1="65" y1="95" x2="255" y2="95"/></g>
-            <rect x="82" y="45" width="156" height="52" rx="10" fill="rgba(24,24,27,0.9)" stroke="#f97316" stroke-width="1.4"/>
-            <text x="160" y="67" fill="#f4f4f5" font-size="14" font-weight="900" text-anchor="middle">A = ${A} m²</text>
-            <text x="160" y="87" fill="#fb923c" font-size="12" font-weight="800" text-anchor="middle">${per} Stk/m²${waste ? " · +" + waste + "% Verschnitt" : ""}</text>
-            <text x="160" y="138" fill="#a1a1aa" font-size="11" font-weight="700" text-anchor="middle">Ziegelbedarf berechnen</text>
-        </svg>`;
-
-        const svgLine = (L, mode) => `<svg viewBox="0 0 320 160">${svgArrow}
-            <polygon points="72,92 160,36 248,92" fill="#27272a" stroke="#52525b" stroke-width="2.5"/>
-            ${mode === "first"
-                ? `<line x1="160" y1="36" x2="262" y2="36" stroke="#f97316" stroke-width="5" stroke-linecap="round"/><text x="210" y="25" fill="#fb923c" font-size="12" font-weight="800" text-anchor="middle">First</text>`
-                : `<line x1="64" y1="96" x2="256" y2="96" stroke="#f97316" stroke-width="5" stroke-linecap="round"/><text x="160" y="78" fill="#fb923c" font-size="12" font-weight="800" text-anchor="middle">Beide Traufseiten</text>`}
-            <line x1="72" y1="120" x2="248" y2="120" stroke="#f97316" stroke-width="1.8" marker-start="url(#arw)" marker-end="url(#arw)"/>
-            <text x="160" y="140" fill="#f4f4f5" font-size="13" font-weight="800" text-anchor="middle">L = ${fmt(L, L % 1 ? 1 : 0)} m</text>
-        </svg>`;
-
-        const svgGaube = (base, height) => `<svg viewBox="0 0 320 160">${svgArrow}
-            <polygon points="90,118 230,118 230,48" fill="#27272a" stroke="#f97316" stroke-width="3" stroke-linejoin="round"/>
-            <text x="180" y="96" fill="#fb923c" font-size="11" font-weight="800" text-anchor="middle">Gaubenwange</text>
-            <line x1="90" y1="136" x2="230" y2="136" stroke="#f97316" stroke-width="1.8" marker-start="url(#arw)" marker-end="url(#arw)"/>
-            <text x="160" y="152" fill="#f4f4f5" font-size="12" font-weight="800" text-anchor="middle">b = ${base} m</text>
-            <line x1="250" y1="118" x2="250" y2="48" stroke="#f97316" stroke-width="1.8" marker-start="url(#arw)" marker-end="url(#arw)"/>
-            <text x="258" y="87" fill="#fb923c" font-size="12" font-weight="800">h = ${height} m</text>
-        </svg>`;
-
-        const AM_POOL = [
-            { cat: "Satteldach", q: "Dachfläche gesamt (beide Seiten)?", svg: svgSattel(10, 6), ans: 120, opts: [60, 100, 120, 140], u: "m²", f: "2 × (10 × 6) = 120 m²" },
-            { cat: "Satteldach", q: "Dachfläche gesamt (beide Seiten)?", svg: svgSattel(12, 5.5), ans: 132, opts: [66, 120, 132, 144], u: "m²", f: "2 × (12 × 5,5) = 132 m²" },
-            { cat: "Satteldach", q: "Fläche nur einer Dachseite?", svg: svgSattel(15, 6), ans: 90, opts: [75, 90, 105, 180], u: "m²", f: "15 × 6 = 90 m²" },
-            { cat: "Satteldach", q: "Dachfläche gesamt (beide Seiten)?", svg: svgSattel(8, 7), ans: 112, opts: [56, 98, 112, 126], u: "m²", f: "2 × (8 × 7) = 112 m²" },
-            { cat: "Pultdach", q: "Dachfläche des Pultdachs?", svg: svgRect(12, 7, "Pultdach"), ans: 84, opts: [72, 84, 96, 168], u: "m²", f: "12 × 7 = 84 m²" },
-            { cat: "Flachdach", q: "Abdichtungsfläche gesamt?", svg: svgRect(14, 8, "Flachdach"), ans: 112, opts: [96, 108, 112, 120], u: "m²", f: "14 × 8 = 112 m²" },
-            { cat: "Ziegelbedarf", q: "Ziegel inkl. 5 % Verschnitt?", svg: svgTiles(100, 10, 5), ans: 1050, opts: [1000, 1025, 1050, 1100], u: "Stk", f: "100 × 10 = 1.000 · +5 % = 1.050 Stk" },
-            { cat: "Ziegelbedarf", q: "Ziegel ohne Verschnitt?", svg: svgTiles(80, 12, 0), ans: 960, opts: [860, 920, 960, 1040], u: "Stk", f: "80 × 12 = 960 Stk" },
-            { cat: "Ziegelbedarf", q: "Ziegel inkl. 10 % Verschnitt?", svg: svgTiles(50, 10, 10), ans: 550, opts: [500, 525, 550, 600], u: "Stk", f: "50 × 10 = 500 · +10 % = 550 Stk" },
-            { cat: "Gefälle", q: "Flachdach-Gefälle in Prozent?", svg: svgSlope(0.5, 10), ans: 5, opts: [2, 5, 8, 10], u: "%", f: "(0,5 ÷ 10) × 100 = 5 %" },
-            { cat: "Gefälle", q: "Dachneigung / Gefälle in %?", svg: svgSlope(2, 10), ans: 20, opts: [10, 15, 20, 25], u: "%", f: "(2 ÷ 10) × 100 = 20 %" },
-            { cat: "Gefälle", q: "Gefälle in Prozent?", svg: svgSlope(1.5, 10), ans: 15, opts: [10, 12, 15, 20], u: "%", f: "(1,5 ÷ 10) × 100 = 15 %" },
-            { cat: "Trauflänge", q: "Gesamtlänge Dachrinne (beide Seiten)?", svg: svgLine(12.5, "traufe"), ans: 25, opts: [12.5, 24, 25, 30], u: "m", f: "2 × 12,5 = 25 m" },
-            { cat: "Firstlänge", q: "Firstlänge inkl. je 0,5 m Überstand?", svg: svgLine(11, "first"), ans: 12, opts: [11, 11.5, 12, 13], u: "m", f: "11 + 0,5 + 0,5 = 12 m" },
-            { cat: "Gaube", q: "Fläche einer Gaubenwange (Dreieck)?", svg: svgGaube(3, 2), ans: 3, opts: [2.5, 3, 4, 6], u: "m²", f: "(3 × 2) ÷ 2 = 3 m²" }
-        ];
-
-        let amTimer = null, amNextTimeout = null, amTime = 60, amScore = 0, amCombo = 1, amCorrect = 0, amDeck = [], amQ = null, amLocked = false;
-
+        let amTimer = null, amNextTimeout = null, amTime = 60, amScore = 0, amCombo = 1, amCorrect = 0, amQ = null, amLocked = false;
         function amShowStart() {
             clearInterval(amTimer); clearTimeout(amNextTimeout);
             document.getElementById("am-start").classList.remove("hidden");
@@ -1476,49 +752,30 @@
             document.getElementById("am-end").classList.add("hidden");
             document.getElementById("am-start-best").textContent = Number(localStorage.getItem(KEYS.aufmass) || 0);
         }
-
         function amUpdateHUD() {
-            const t = document.getElementById("am-timer");
-            const f = document.getElementById("am-fill");
-            t.textContent = amTime + "s";
+            document.getElementById("am-timer").textContent = amTime + "s";
             document.getElementById("am-score").textContent = amScore;
             document.getElementById("am-combo").textContent = "🔥 x" + amCombo;
-            f.style.width = Math.max(0, (amTime / 60) * 100) + "%";
-            const urg = amTime <= 10;
-            t.classList.toggle("urgent", urg);
-            f.classList.toggle("urgent", urg);
+            document.getElementById("am-fill").style.width = Math.max(0, (amTime / 60) * 100) + "%";
         }
-
         function amStart() {
             clearInterval(amTimer); clearTimeout(amNextTimeout);
-            amTime = 60; amScore = 0; amCombo = 1; amCorrect = 0; amDeck = shuffle(AM_POOL);
+            amTime = 60; amScore = 0; amCombo = 1; amCorrect = 0;
             document.getElementById("am-start").classList.add("hidden");
             document.getElementById("am-end").classList.add("hidden");
             document.getElementById("am-play").classList.remove("hidden");
-            amUpdateHUD();
-            amLoadQ();
-            amTimer = setInterval(() => {
-                amTime--;
-                amUpdateHUD();
-                if (amTime <= 0) amEnd();
-            }, 1000);
+            amUpdateHUD(); amLoadQ();
+            amTimer = setInterval(() => { amTime--; amUpdateHUD(); if (amTime <= 0) amEnd(); }, 1000);
         }
-
         function amLoadQ() {
-            clearTimeout(amNextTimeout);
-            amLocked = false;
-            if (amDeck.length === 0) amDeck = shuffle(AM_POOL);
-            amQ = amDeck.pop();
+            amLocked = false; amQ = generateCalcQuestion();
             document.getElementById("am-cat").textContent = amQ.cat;
             document.getElementById("am-svg").innerHTML = amQ.svg;
             document.getElementById("am-question").textContent = amQ.q;
-            const fb = document.getElementById("am-feedback");
-            fb.className = "am-feedback";
-            fb.textContent = "Wähle die richtige Lösung";
-
-            const opts = shuffle(amQ.opts);
-            document.querySelectorAll("#am-options .am-btn").forEach((btn, idx) => {
-                const v = opts[idx];
+            document.getElementById("am-feedback").className = "am-feedback";
+            document.getElementById("am-feedback").textContent = "Wähle die richtige Lösung";
+            document.querySelectorAll("#am-options .am-btn").forEach((btn, i) => {
+                const v = amQ.opts[i];
                 btn.dataset.val = v;
                 btn.textContent = `${fmt(v, v % 1 ? 1 : 0)} ${amQ.u}`;
                 btn.className = "am-btn";
@@ -1526,193 +783,46 @@
                 btn.onclick = () => amAnswer(btn);
             });
         }
-
         function amAnswer(btn) {
-            if (amLocked || !amQ) return;
-            amLocked = true;
-            const chosen = Number(btn.dataset.val);
-            const ok = chosen === amQ.ans;
+            if (amLocked) return; amLocked = true;
+            const ok = Number(btn.dataset.val) === amQ.ans;
             document.querySelectorAll("#am-options .am-btn").forEach(b => {
                 b.disabled = true;
-                const v = Number(b.dataset.val);
-                if (v === amQ.ans) b.classList.add("correct");
-                else if (b === btn && !ok) b.classList.add("wrong");
+                if (Number(b.dataset.val) === amQ.ans) b.classList.add("correct");
+                else if (b === btn) b.classList.add("wrong");
                 else b.classList.add("dimmed");
             });
-
             const fb = document.getElementById("am-feedback");
             if (ok) {
-                const gain = 100 * amCombo;
-                amScore += gain;
-                amCorrect++;
-                amCombo++;
-                fb.className = "am-feedback ok";
-                fb.textContent = `✓ +${gain} Pkt · ${amQ.f}`;
-                const cp = document.getElementById("am-combo");
-                cp.classList.add("pop");
-                setTimeout(() => cp.classList.remove("pop"), 180);
+                const gain = 100 * amCombo; amScore += gain; amCorrect++; amCombo++;
+                fb.className = "am-feedback ok"; fb.textContent = `✓ +${gain} Pkt · ${amQ.f}`;
             } else {
-                amCombo = 1;
-                fb.className = "am-feedback bad";
-                fb.textContent = `✗ ${amQ.f}`;
+                amCombo = 1; fb.className = "am-feedback bad"; fb.textContent = `✗ ${amQ.f}`;
             }
             amUpdateHUD();
-            amNextTimeout = setTimeout(() => { if (amTime > 0) amLoadQ(); }, ok ? 850 : 1200);
+            amNextTimeout = setTimeout(() => { if (amTime > 0) amLoadQ(); }, 800);
         }
-
-        function amSkipFeedback() {
-            if (amLocked && amTime > 0) amLoadQ();
-        }
-
+        function amSkipFeedback() { if (amLocked && amTime > 0) amLoadQ(); }
         function amEnd() {
             clearInterval(amTimer); clearTimeout(amNextTimeout);
             const prevBest = Number(localStorage.getItem(KEYS.aufmass) || 0);
             if (amScore > prevBest) localStorage.setItem(KEYS.aufmass, String(amScore));
-            const best = Number(localStorage.getItem(KEYS.aufmass) || 0);
-
             document.getElementById("am-play").classList.add("hidden");
             document.getElementById("am-end").classList.remove("hidden");
             document.getElementById("am-end-score").textContent = amScore;
             document.getElementById("am-end-correct").textContent = amCorrect;
-            document.getElementById("am-end-best").textContent = best;
-            document.getElementById("am-end-emoji").textContent = amCorrect >= 10 ? "🏆" : (amCorrect >= 6 ? "🔥" : "🛠️");
-            document.getElementById("am-end-desc").textContent = amScore > prevBest && amScore > 0
-                ? "Neuer Highscore! Deine Aufmaße sitzen wie aus der Pistole geschossen."
-                : "Starke Runde! Merk dir die 1-Zeilen-Formeln und knacke beim nächsten Mal den Bestscore.";
+            document.getElementById("am-end-best").textContent = Number(localStorage.getItem(KEYS.aufmass) || 0);
+            document.getElementById("am-end-desc").textContent = "Runde beendet – Bestscore gespeichert.";
         }
-const HAGEL_HISTORY_KEY = "dach_hagel_seen_v1";
 
-function shuffleArray(arr) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-function randInt(min, max, step = 1) {
-  const count = Math.floor((max - min) / step) + 1;
-  return min + Math.floor(Math.random() * count) * step;
-}
-
-// Parametrisierte Rechen-/Aufmaß-Aufgaben (Zahlen wechseln, Formel bleibt stabil)
-function generateCalcQuestion() {
-  const type = randInt(0, 2);
-
-  if (type === 0) {
-    const laenge = randInt(8, 18, 1);
-    const breite = randInt(6, 14, 1);
-    const verschnittPct = [5, 10][randInt(0, 1)];
-    const basis = laenge * breite;
-    const gesamt = +(basis * (1 + verschnittPct / 100)).toFixed(1);
-    const distractors = [
-      basis.toFixed(1),
-      +(basis * 1.15).toFixed(1),
-      +(laenge + breite).toFixed(1)
-    ];
-    const options = shuffleArray([`${gesamt} m²`, ...distractors.map((d) => `${d} m²`)]);
-
-    return {
-      id: `calc-area-${laenge}-${breite}-${verschnittPct}`,
-      category: "Aufmaß",
-      prompt: `Dachfläche ${laenge} m × ${breite} m, Zuschlag ${verschnittPct} %. Wie groß ist der Bedarfswert?`,
-      options,
-      answer: `${gesamt} m²`,
-      note: "Rechenvariante (Zuschlag/Rundung je nach Gewerk & Vorgabe prüfen)."
-    };
-  }
-
-  if (type === 1) {
-    const hoehe = randInt(150, 420, 10); // cm
-    const laenge = randInt(600, 1400, 50); // cm
-    const pct = Math.round((hoehe / laenge) * 100);
-    const opts = shuffleArray([
-      `${pct} %`,
-      `${Math.max(1, pct - 6)} %`,
-      `${pct + 7} %`,
-      `${Math.max(1, Math.round(pct / 2))} %`
-    ]);
-
-    return {
-      id: `calc-slope-${hoehe}-${laenge}`,
-      category: "Gefälle",
-      prompt: `Höhendifferenz ${hoehe} cm auf ${laenge} cm Länge. Welches Gefälle entspricht das ungefähr?`,
-      options: opts,
-      answer: `${pct} %`,
-      note: "Rechenvariante: Gefälle (%) = Höhe / Länge × 100."
-    };
-  }
-
-  const flaeche = randInt(40, 140, 5);
-  const pack = [10, 12, 15][randInt(0, 2)];
-  const pakete = Math.ceil(flaeche / pack);
-  const opts = shuffleArray([
-    `${pakete} Pakete`,
-    `${Math.max(1, pakete - 2)} Pakete`,
-    `${pakete + 3} Pakete`,
-    `${Math.max(1, Math.floor(flaeche / (pack * 2)))} Pakete`
-  ]);
-
-  return {
-    id: `calc-packs-${flaeche}-${pack}`,
-    category: "Material",
-    prompt: `${flaeche} m² Bahnware, ${pack} m² pro Paket (ohne Zusatz-Verschnitt). Mindestanzahl Pakete?`,
-    options: opts,
-    answer: `${pakete} Pakete`,
-    note: "Rechenvariante: Aufrunden auf volle Pakete."
-  };
-}
-
-function createFragenHagelStream(staticQuestions = [], cooldown = 35) {
-  let seen = [];
-  try {
-    seen = JSON.parse(localStorage.getItem(HAGEL_HISTORY_KEY) || "[]");
-  } catch (_) {
-    seen = [];
-  }
-
-  let queue = [];
-
-  function refillQueue() {
-    const blocked = new Set(seen.slice(-cooldown));
-    const calcBatch = Array.from({ length: 8 }, () => generateCalcQuestion());
-    const combined = [...staticQuestions, ...calcBatch];
-
-    const fresh = combined.filter((q) => !blocked.has(q.id));
-    const fallback = combined.filter((q) => blocked.has(q.id));
-    queue = [...shuffleArray(fresh), ...shuffleArray(fallback)];
-  }
-
-  return {
-    next() {
-      if (queue.length === 0) refillQueue();
-      const q = queue.pop();
-      seen.push(q.id);
-      seen = seen.slice(-120);
-      try {
-        localStorage.setItem(HAGEL_HISTORY_KEY, JSON.stringify(seen));
-      } catch (_) {}
-      return q;
-    },
-    resetHistory() {
-      seen = [];
-      queue = [];
-      try {
-        localStorage.removeItem(HAGEL_HISTORY_KEY);
-      } catch (_) {}
-    }
-  };
-}
-        // Initialisierung
         updateHubBadges();
     </script>
     <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
-}
-</script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
+            });
+        }
+    </script>
 </body>
 </html>
