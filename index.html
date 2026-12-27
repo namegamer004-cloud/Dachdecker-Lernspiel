@@ -238,7 +238,7 @@
                             <span class="tile-name">Dach-Detective</span>
                             <span class="hs-badge" id="hub-hs-detective">Best: –</span>
                         </div>
-                        <p class="tile-desc">1.000 Fälle mit Themen- &amp; Verlaufssperre gegen doppelte Muster.</p>
+                        <p class="tile-desc">100.000 Fälle · 24 Szenario-Gruppen, strenge Themen- &amp; Verlaufssperre.</p>
                     </div>
                 </button>
 
@@ -431,10 +431,16 @@
             detective: "dm_arcade_detective_best_cap_v1",
             tycoon: "dm_arcade_tycoon_best_rounds_v1",
             aufmass: "dm_arcade_aufmass_best_score_v1",
-            ddSeen: "dm_arcade_dd_seen_v1",
+            ddSeen: "dm_arcade_dd_seen_v4",
             tycSeen: "dm_arcade_tyc_seen_v1",
             amSeen: "dm_arcade_am_seen_v1"
         };
+
+        try {
+            localStorage.removeItem("dm_arcade_dd_seen_v1");
+            localStorage.removeItem("dm_arcade_dd_seen_v2");
+            localStorage.removeItem("dm_arcade_dd_seen_v3");
+        } catch (_) {}
 
         const AM_QUESTION_SECONDS = 30;
         const AM_MAX_QUESTIONS = 10;
@@ -459,7 +465,7 @@
         function loadSeen(key) {
             try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) { return []; }
         }
-        function saveSeen(key, list, limit = 300) {
+        function saveSeen(key, list, limit = 600) {
             try { localStorage.setItem(key, JSON.stringify(list.slice(-limit))); } catch (_) {}
         }
 
@@ -656,59 +662,177 @@
         ];
 
         const DD_SCENARIOS = [
-            {
-                cat: "Flachdach", title: "Blasenbildung unter Hitze", reward: 2100, penalty: 2400, repLoss: 15, repGain: 5,
-                areas: ["Garagendach", "Anbau-Flachdach", "Pausenhalle"],
-                layers: ["Bitumen-Oberlage", "PVC-Bahn", "EPDM-Bahn"],
-                desc: "Auf einem Flachdach mit {layer} werfen sich nach Mittagshitze Blasen ({area}). Was ist die Hauptursache?",
-                ok: "Feuchte/Luft unter der Abdichtung dehnt sich aus – Untergrund und Dampfsperre prüfen.",
-                bad1: "Die Oberseite reflektiert zu stark – einfach mit Fassadenfarbe überstreichen.",
-                bad2: "Randprofile weglassen, damit sich die Bahn frei bewegen kann.",
-                explain: "Eingeschlossene Feuchte verdampft bei Wärme. Ursache ist der Aufbau, nicht das Material-Etikett."
-            },
-            {
-                cat: "Flachdach", title: "Pfützenbildung & Ablaufstau", reward: 2000, penalty: 2300, repLoss: 15, repGain: 5,
-                areas: ["Attika-Gully", "Notüberlauf", "Dachmitte"],
-                layers: ["Gefälledämmung", "Bitumen-System", "FPO-Bahn"],
-                desc: "Nach Starkregen steht Wasser um den Ablauf an der {area} ({layer}). Was prüfst du zuerst?",
-                ok: "Gefälle, Einbauhöhe des Gullys und freien Notüberlauf kontrollieren.",
-                bad1: "Notüberlauf höher setzen, damit erst bei Vollstau Wasser abläuft.",
-                bad2: "Kies aufschütten – darunter verschwindet stehendes Wasser.",
-                explain: "Entwässerungspunkte müssen tief sitzen und Notabläufe dauerhaft frei bleiben."
-            },
-            {
-                cat: "Steildach", title: "Schlagregen am Randbereich", reward: 2200, penalty: 2500, repLoss: 15, repGain: 5,
-                areas: ["Ortgang", "Traufe", "Kehle"],
-                layers: ["Betondachstein", "Tonziegel", "Schieferdeckung"],
-                desc: "Bei Sturm drückt Wasser am {area} unter die Deckung ({layer}). Worauf achtest du?",
-                ok: "Überdeckung, Windsog-Verklammerung und Zusatzmaßnahmen nach ZVDH prüfen.",
-                bad1: "Alle Klammern lösen, damit Schlagwasser schneller ablaufen kann.",
-                bad2: "Nur die Ziegelfarbe wechseln, die Verlegung bleibt gleich.",
-                explain: "Rand- und Eckzonen brauchen passende Überdeckung und Sicherung gegen Windsog."
-            },
-            {
-                cat: "Dachfenster", title: "Tauwasser & Anschluss", reward: 1900, penalty: 2200, repLoss: 15, repGain: 5,
-                areas: ["Dachstudio", "Kinderzimmer", "Treppenhaus"],
-                layers: ["Holz-Schwingfenster", "Kunststoff-Fenster", "Eindeckrahmen"],
-                desc: "An einem {layer} im Bereich {area} bildet sich Feuchte. Was ist der typische Fehler?",
-                ok: "Luftdichte Dampfbrems-Anbindung, Laibungsführung und Eindeckrahmen prüfen.",
-                bad1: "Den Spalt komplett mit Bauschaum ausspritzen und fertig.",
-                bad2: "Dachfenster brauchen innen keine Dampfsperre.",
-                explain: "Warme Raumluft darf nicht unkontrolliert an kalte Bauteile gelangen."
-            },
-            {
-                cat: "Fassade", title: "Bewegung & Hinterlüftung", reward: 2000, penalty: 2300, repLoss: 15, repGain: 5,
-                areas: ["Wetterseite", "Sockelzone", "Giebeldreieck"],
-                layers: ["VHF-Platten", "Metallpaneele", "Faserzement"],
-                desc: "An der {area} zeigen sich Verzug oder Feuchte an {layer}. Wie gehst du vor?",
-                ok: "Hinterlüftungsquerschnitt, Gleit-/Fixpunkte und Spritzwasserabstand prüfen.",
-                bad1: "Alle Fugen starr mit Dichtstoff verkleben.",
-                bad2: "Sockelabstand zum Gelände ignorieren.",
-                explain: "Ausdehnungsspielraum und Luftzirkulation verhindern Risse und Durchfeuchtung."
-            }
+            { cat: "Flachdach", title: "Blasenbildung unter Hitze", reward: 2100, penalty: 2400, repLoss: 15, repGain: 5,
+              areas: ["Garagendach", "Anbau-Flachdach", "Pausenhalle", "Tiefgaragendecke"], layers: ["Bitumen-Oberlage", "PVC-Bahn", "EPDM-Bahn", "FPO-Bahn"],
+              desc: "Auf einem Flachdach mit {layer} werfen sich nach Mittagshitze Blasen ({area}). Was ist die Hauptursache?",
+              ok: "Feuchte/Luft unter der Abdichtung dehnt sich aus – Untergrund und Dampfsperre prüfen.",
+              bad1: "Die Oberseite reflektiert zu stark – einfach mit Fassadenfarbe überstreichen.",
+              bad2: "Randprofile weglassen, damit sich die Bahn frei bewegen kann.",
+              explain: "Eingeschlossene Feuchte verdampft bei Wärme. Ursache ist der Aufbau, nicht das Material-Etikett." },
+            { cat: "Entwässerung", title: "Pfützenbildung & Ablaufstau", reward: 2000, penalty: 2300, repLoss: 15, repGain: 5,
+              areas: ["Attika-Gully", "Notüberlauf", "Dachmitte", "Kehlen-Einlauf"], layers: ["Gefälledämmung", "Bitumen-System", "FPO-Bahn", "Rinnenkasten"],
+              desc: "Nach Starkregen steht Wasser um den Ablauf an der {area} ({layer}). Was prüfst du zuerst?",
+              ok: "Gefälle, Einbauhöhe des Gullys und freien Notüberlauf kontrollieren.",
+              bad1: "Notüberlauf höher setzen, damit erst bei Vollstau Wasser abläuft.",
+              bad2: "Kies aufschütten – darunter verschwindet stehendes Wasser.",
+              explain: "Entwässerungspunkte müssen tief sitzen und Notabläufe dauerhaft frei bleiben." },
+            { cat: "Sturmsicherung", title: "Schlagregen am Randbereich", reward: 2200, penalty: 2500, repLoss: 15, repGain: 5,
+              areas: ["Ortgang", "Traufe", "Kehle", "Eckzone"], layers: ["Betondachstein", "Tonziegel", "Schieferdeckung", "Falzziegel"],
+              desc: "Bei Sturm drückt Wasser am {area} unter die Deckung ({layer}). Worauf achtest du?",
+              ok: "Überdeckung, Windsog-Verklammerung und Zusatzmaßnahmen nach ZVDH prüfen.",
+              bad1: "Alle Klammern lösen, damit Schlagwasser schneller ablaufen kann.",
+              bad2: "Nur die Ziegelfarbe wechseln, die Verlegung bleibt gleich.",
+              explain: "Rand- und Eckzonen brauchen passende Überdeckung und Sicherung gegen Windsog." },
+            { cat: "Dachfenster", title: "Tauwasser & Anschluss", reward: 1900, penalty: 2200, repLoss: 15, repGain: 5,
+              areas: ["Dachstudio", "Kinderzimmer", "Treppenhaus", "Ausbau-Bad"], layers: ["Holz-Schwingfenster", "Kunststoff-Fenster", "Eindeckrahmen", "Dämmset"],
+              desc: "An einem {layer} im Bereich {area} bildet sich Feuchte. Was ist der typische Fehler?",
+              ok: "Luftdichte Dampfbrems-Anbindung, Laibungsführung und Eindeckrahmen prüfen.",
+              bad1: "Den Spalt komplett mit Bauschaum ausspritzen und fertig.",
+              bad2: "Dachfenster brauchen innen keine Dampfsperre.",
+              explain: "Warme Raumluft darf nicht unkontrolliert an kalte Bauteile gelangen." },
+            { cat: "Fassade", title: "Bewegung & Hinterlüftung", reward: 2000, penalty: 2300, repLoss: 15, repGain: 5,
+              areas: ["Wetterseite", "Sockelzone", "Giebeldreieck", "Gaubenwange"], layers: ["VHF-Platten", "Metallpaneele", "Faserzement", "Stehfalzblech"],
+              desc: "An der {area} zeigen sich Verzug oder Feuchte an {layer}. Wie gehst du vor?",
+              ok: "Hinterlüftungsquerschnitt, Gleit-/Fixpunkte und Spritzwasserabstand prüfen.",
+              bad1: "Alle Fugen starr mit Dichtstoff verkleben.",
+              bad2: "Sockelabstand zum Gelände ignorieren.",
+              explain: "Ausdehnungsspielraum und Luftzirkulation verhindern Risse und Durchfeuchtung." },
+            { cat: "Bauphysik", title: "Tauwasser im Sparrenfeld", reward: 2300, penalty: 2600, repLoss: 15, repGain: 5,
+              areas: ["Ausbau-Dach", "Altbau-Sparren", "Gaubenfeld", "Kehlbalkenlage"], layers: ["Unterspannbahn", "Dampfbremse", "Klemmfilz", "Holzfaserplatte"],
+              desc: "Nach dem Winter ist {layer} im Bereich {area} feucht. Was kontrollierst du?",
+              ok: "Luftdichtheit der inneren Ebene, Überlappungen und Hinterlüftung prüfen.",
+              bad1: "Die Sparren mit Lack versiegeln, damit kein Wasser eindringt.",
+              bad2: "Lüftung im Raum komplett abstellen.",
+              explain: "Konvektion feuchter Raumluft ist die häufigste Ursache für Tauwasser im Gefach." },
+            { cat: "Schiefer", title: "Abplatzungen & Nagelköpfe", reward: 2100, penalty: 2400, repLoss: 15, repGain: 5,
+              areas: ["Giebelwand", "Schornsteinwange", "Dachfläche", "Traufbereich"], layers: ["Altdeutsche Deckung", "Rechteckdeckung", "Schuppendeckung", "Bogendeckung"],
+              desc: "An einer {layer} ({area}) lösen sich Platten nach Frost. Woran liegt es?",
+              ok: "Überdeckung, korrosionsbeständige Befestigung und Hinterlüftung prüfen.",
+              bad1: "Platten mit Silikonpunkten an die Schalung kleben.",
+              bad2: "Nägel komplett weglassen.",
+              explain: "Werkstoffgerechte Befestigung und Überdeckung schützen vor Frostschäden." },
+            { cat: "Anschlüsse", title: "Undichte Durchdringung", reward: 1950, penalty: 2250, repLoss: 15, repGain: 5,
+              areas: ["PV-Haken", "Entlüfterrohr", "Antennenmast", "Kabeldurchführung"], layers: ["Manschette", "Bleischürze", "Pfanne", "Dichtkragen"],
+              desc: "Bei Regen tropft es an {area} ({layer}). Was ist die richtige Maßnahme?",
+              ok: "Geprüfte Manschette/Einfassung einsetzen und Ziegel spannungsfrei aussparen.",
+              bad1: "Einfach mit Montagekleber umranden.",
+              bad2: "Durchdringung ignorieren, trocknet von selbst.",
+              explain: "Jede Durchdringung braucht eine fachgerechte, regensichere Abdichtung." },
+            { cat: "First & Grat", title: "Flugschnee & Firstband", reward: 1850, penalty: 2100, repLoss: 12, repGain: 5,
+              areas: ["Hauptfirst", "Gratlinie", "Walmfirst", "Pultfirst"], layers: ["Trockenfirst", "Firstrolle", "Klammerfirst", "Mörtelfirst"],
+              desc: "Unter {layer} ({area}) liegt nach Schneefall Flugschnee. Was prüfst du?",
+              ok: "Breite und Haftung des Firstbands sowie sauberen Sitz der Firstpfannen prüfen.",
+              bad1: "Firstlüftung komplett zukleben.",
+              bad2: "Nur die äußerste Firstpfanne festschrauben.",
+              explain: "Staubfreie Klebeflächen und ausreichende Andruckkraft sind entscheidend." },
+            { cat: "Schneelast", title: "Schneerückhalt & Traufe", reward: 2250, penalty: 2650, repLoss: 18, repGain: 5,
+              areas: ["Traufzone", "Eingangsdach", "Garage", "Carport"], layers: ["Schneefanggitter", "Rundholzhalter", "Schneebalken", "Rohrhalter"],
+              desc: "Nach Nassschnee verformt sich {layer} an der {area}. Was war der Fehler?",
+              ok: "Stützenabstände, Befestigung in tragenden Teilen und Schneelastzone prüfen.",
+              bad1: "Halter nur in die Ziegel einhängen.",
+              bad2: "Schneelastberechnung bei Steildächern weglassen.",
+              explain: "Schneerückhalt muss auf Lastzone, Neigung und Unterkonstruktion abgestimmt sein." },
+            { cat: "Blitzschutz", title: "Metallanschlüsse & Erdung", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+              areas: ["Attika-Blech", "Dachrinne", "Schornstein", "Fallrohr"], layers: ["Titanzink", "Aluminium", "Kupfer", "Edelstahl"],
+              desc: "Bei der Abnahme von {layer} an der {area} wird der Blitzschutz bemängelt. Wie reagierst du?",
+              ok: "Abstände, Trenn Funkenstrecken und Einbindung mit Fachbetrieb abstimmen.",
+              bad1: "Metallteile einfach abklemmen.",
+              bad2: "Abnahmeprotokoll ohne Prüfung unterschreiben.",
+              explain: "Metallische Dachbauteile müssen normgerecht in das Blitzschutzkonzept passen." },
+            { cat: "Abnahme & VOB", title: "Bedenkenanmeldung", reward: 2150, penalty: 2450, repLoss: 15, repGain: 5,
+              areas: ["Altbau-Sanierung", "Flachdach-Anbau", "Gaubenbau", "Dachsanierung"], layers: ["Vorgabe Bauherr", "Fremd-Dämmung", "Restfeuchte", "Altlattung"],
+              desc: "Der Auftraggeber besteht auf {layer} bei {area}, obwohl du Risiken siehst. Was tust du?",
+              ok: "Bedenken schriftlich und nachvollziehbar nach VOB/B anmelden.",
+              bad1: "Nur mündlich auf der Baustelle warnen.",
+              bad2: "Arbeit kommentarlos ausführen.",
+              explain: "Schriftliche Bedenken schützen vor Haftung bei mangelhaften Vorgaben." },
+            { cat: "Gründach", title: "Wurzelschutz & Staunässe", reward: 2200, penalty: 2550, repLoss: 16, repGain: 5,
+              areas: ["Extensivdach", "Terrassendach", "Garagen-Gründach", "Vordach"], layers: ["Dränmatte", "Schutzvlies", "Substrat", "Wurzelbahn"],
+              desc: "Auf dem Gründach ({area}) zeigen sich Durchwurzelung oder Staunässe an {layer}. Was prüfst du?",
+              ok: "Durchwurzelungsfeste Abdichtung, Schutzlage und Dränage-Abfluss prüfen.",
+              bad1: "Substrat verdichten, damit kein Wasser durchsickert.",
+              bad2: "Kontrollschächte überdecken.",
+              explain: "Begrünte Dächer brauchen geprüfte Wurzelschutz- und Dränagesysteme." },
+            { cat: "Holzschutz", title: "Holzfeuchte & Pilzbefall", reward: 2300, penalty: 2700, repLoss: 18, repGain: 5,
+              areas: ["Traufpfette", "Sparrenkopf", "Schalung", "Konterlattung"], layers: ["Kiefernholz", "Fichtenholz", "Brettschichtholz", "Lärche"],
+              desc: "An {layer} ({area}) fällt dunkle Verfärbung und Weichheit auf. Wie reagierst du?",
+              ok: "Feuchtequelle abstellen, tragende Teile prüfen und ggf. fachgerecht ersetzen.",
+              bad1: "Nur mit Holzschutzfarbe überstreichen.",
+              bad2: "Deckung wieder schließen ohne Sanierung.",
+              explain: "Tragfähigkeit und Ursache der Feuchte müssen vor dem Schließen geklärt sein." },
+            { cat: "Metalldach", title: "Kontaktkorrosion", reward: 2000, penalty: 2350, repLoss: 15, repGain: 5,
+              areas: ["Rinnenanschluss", "Falzblech", "Einfassung", "Windleitblech"], layers: ["Kupfer zu Zink", "Stahl zu Alu", "Messing zu Zink", "Mischbefestiger"],
+              desc: "An der Verbindung {layer} ({area}) bildet sich Lochfraß. Was ist die Ursache?",
+              ok: "Unverträgliche Metalle in der Wasserführung – Trennung oder Werkstoffwechsel nötig.",
+              bad1: "Mit normalem Klebeband umwickeln.",
+              bad2: "Ist bei Regenwasser normal.",
+              explain: "Edelmetall im Oberwasser kann unedlere Metalle im Unterwasser zersetzen." },
+            { cat: "Wärmeschutz", title: "Sommerlicher Wärmeschutz", reward: 1900, penalty: 2200, repLoss: 14, repGain: 5,
+              areas: ["Süd-Dachfläche", "Dachgaube", "Loggia", "Studio"], layers: ["Aufsparrendämmung", "Zwischensparren", "Außenrollladen", "Hitzeschutzglas"],
+              desc: "Im {area} wird es im Sommer extrem heiß trotz {layer}. Was hilft wirksam?",
+              ok: "Außenliegenden Sonnenschutz und ausreichende Flächenmasse/Dämmstärke prüfen.",
+              bad1: "Nur dünne Vorhänge innen aufhängen.",
+              bad2: "Dachlüftung komplett schließen.",
+              explain: "Außenliegender Sonnenschutz hält Strahlung ab, bevor sie ins Gebäude gelangt." },
+            { cat: "Schallschutz", title: "Trommelgeräusche bei Regen", reward: 1750, penalty: 2050, repLoss: 12, repGain: 5,
+              areas: ["Metalldach", "Carport-Dach", "Anbau", "Dachgaube"], layers: ["Stehfalzblech", "Trapezblech", "Antidröhn-Vlies", "Holzschalung"],
+              desc: "Bei Platzregen klagt der Kunde über Lärm am {area} ({layer}). Was ist die Lösung?",
+              ok: "Schalldämmenden Aufbau, Trennlage/Vlies und Befestigung prüfen.",
+              bad1: "Blech doppelt so stark verschrauben.",
+              bad2: "Nur innen Gipskarton ohne Dämmung anbringen.",
+              explain: "Akustische Entkopplung und Aufbaugewicht dämpfen Regentrommeln." },
+            { cat: "Brandschutz", title: "Brandüberschlag am Dach", reward: 2400, penalty: 2900, repLoss: 22, repGain: 5,
+              areas: ["Doppelhaushälfte", "Reihenhaus", "Brandwand", "Giebel"], layers: ["Dämmstoff", "Anschlussfuge", "Deckung", "Durchführung"],
+              desc: "An der Brandwand ({area}) ist {layer} nicht durchgängig ausgeführt. Was gilt?",
+              ok: "Brandschutzanforderungen (z. B. nicht brennbare Baustoffe/Fugen) strikt einhalten.",
+              bad1: "Normale Schaumstoffstreifen reichen.",
+              bad2: "Brandwand nur bis zur Lattung führen.",
+              explain: "Brandwände müssen den Überschlag über Dach und Fassade wirksam verhindern." },
+            { cat: "Gerüst & PSA", title: "Absturzsicherung", reward: 2100, penalty: 2600, repLoss: 20, repGain: 5,
+              areas: ["Traufkante", "Lichtkuppel", "Dachöffnung", "Montagefläche"], layers: ["Fangnetz", "Seitenschutz", "PSAgA-Anschlag", "Gerüstlage"],
+              desc: "An {area} fehlt die Sicherung ({layer}) vor Arbeitsbeginn. Wie entscheidest du?",
+              ok: "Arbeit stoppen, bis Schutzmaßnahme vorschriftsmäßig montiert und geprüft ist.",
+              bad1: "Nur schnell 5 Minuten decken.",
+              bad2: "Verantwortung auf den Azubi schieben.",
+              explain: "Absturzsicherung ist Pflicht vor Beginn der Dacharbeiten." },
+            { cat: "PV-Integration", title: "Unterlüftung & Brandschutz", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+              areas: ["Süddach", "Ost-West-Dach", "Flachdach-Aufständerung", "Indach-Anlage"], layers: ["Modulreihe", "Kabeltrasse", "Dachhaken", "Ballastierung"],
+              desc: "Bei der PV-Planung auf {area} kollidiert {layer} mit der Entwässerung. Was tun?",
+              ok: "Abstände zu Rinnen/Gullys wahren und Wartungswege einplanen.",
+              bad1: "Module über den Notablauf legen.",
+              bad2: "Kabel lose auf der Bahn liegen lassen.",
+              explain: "PV-Anlagen dürfen Entwässerung und Wartbarkeit nicht blockieren." },
+            { cat: "Feuchtemessung", title: "Baufeuchte vor Abdichtung", reward: 2200, penalty: 2500, repLoss: 16, repGain: 5,
+              areas: ["Estrich-Dach", "Betondecke", "Leichtbeton", "Ausgleichsschicht"], layers: ["CM-Messung", "Haftzugprüfung", "Primer", "Dampfsperre"],
+              desc: "Vor dem Verlegen auf {area} ist {layer} noch nicht dokumentiert. Was machst du?",
+              ok: "Messung/Prüfung nachholen und protokollieren, bevor abgedichtet wird.",
+              bad1: "Mit Heißluft kurz trocknen und starten.",
+              bad2: "Protokoll nachträglich schätzen.",
+              explain: "Dokumentierte Untergrundprüfung verhindert spätere Haftungsstreitigkeiten." },
+            { cat: "Wartung", title: "Laub & Moos auf Flächen", reward: 1750, penalty: 2000, repLoss: 12, repGain: 5,
+              areas: ["Nordseite", "Baumlage", "Kehlbereich", "Rinneneinlauf"], layers: ["Moosbelag", "Laubfang", "Rinnenkiesel", "Ablaufkorb"],
+              desc: "Auf {area} hat sich {layer} stark angesammelt. Welche Maßnahme passt?",
+              ok: "Schonend reinigen, Abläufe frei machen und Wartungsintervall empfehlen.",
+              bad1: "Mit Hochdruck direkt unter die Ziegel spritzen.",
+              bad2: "Mit Chemikalien ohne Rücksicht auf Regenwasser behandeln.",
+              explain: "Schonende Reinigung schützt Deckung und Entwässerung." },
+            { cat: "Detail / Traufe", title: "Tropfkante & Rücklauf", reward: 1950, penalty: 2250, repLoss: 15, repGain: 5,
+              areas: ["Traufblech", "Stirnbrett", "Rinnenwulst", "Unterspannbahn"], layers: ["Tropfkante", "Haftblech", "Folie", "Dichtband"],
+              desc: "Wasser läuft an {area} zurück auf die Untersicht ({layer}). Was fehlt?",
+              ok: "Saubere Abtropfkante und korrekte Führung der Unterspannbahn in die Rinne.",
+              bad1: "Rinne nach innen kippen.",
+              bad2: "Folie vor der Traufe abschneiden.",
+              explain: "Kapillarbrechende Kanten verhindern Rücklauf an der Untersicht." },
+            { cat: "Mängelanzeige", title: "Dokumentation & Fristen", reward: 2000, penalty: 2300, repLoss: 15, repGain: 5,
+              areas: ["Gewährleistung", "Abnahmeprotokoll", "Vorleistung", "Nachunternehmer"], layers: ["Fotodoku", "Mängelrüge", "Fristsetzung", "Beweissicherung"],
+              desc: "Ein Schaden an {area} betrifft eine Vorleistung ({layer}). Wie sicherst du den Betrieb?",
+              ok: "Fotos, Datum und schriftliche Mängelrüge mit Frist sauber dokumentieren.",
+              bad1: "Nur anrufen und abwarten.",
+              bad2: "Sofort ohne Freigabe auf eigene Kosten beheben.",
+              explain: "Saubere Dokumentation ist im Streitfall entscheidend." }
         ];
 
-        function generateDetectiveCases(targetCount = 1000) {
+        function generateDetectiveCases(targetCount = 100000) {
             const out = [...DD_CASES];
             let n = 1;
             while (out.length < targetCount) {
@@ -737,7 +861,7 @@
             return out;
         }
 
-        const DD_POOL = generateDetectiveCases(1000);
+        const DD_POOL = generateDetectiveCases(100000);
         const DD_BY_ID = new Map(DD_POOL.map(c => [c.id, c]));
         let ddSeen = loadSeen(KEYS.ddSeen);
         let ddQueue = [];
@@ -750,11 +874,11 @@
         }
 
         function ddRefillQueue() {
-            const idCooldown = 80;
-            const topicCooldown = 14;
+            const idCooldown = 300;
+            const topicCooldown = 40;
             const blockedIds = new Set(ddSeen.slice(-idCooldown));
             const recentTopics = ddSeen
-                .slice(-60)
+                .slice(-160)
                 .map(id => {
                     const found = DD_BY_ID.get(id);
                     return found ? getDetectiveTopicKey(found) : null;
@@ -793,8 +917,8 @@
             ddRound++;
             ddAnswered = false;
 
-            ddSeen = [...ddSeen.filter(id => id !== ddCurrent.id), ddCurrent.id].slice(-300);
-            saveSeen(KEYS.ddSeen, ddSeen, 300);
+            ddSeen = [...ddSeen.filter(id => id !== ddCurrent.id), ddCurrent.id].slice(-600);
+            saveSeen(KEYS.ddSeen, ddSeen, 600);
 
             document.getElementById("dd-category").textContent = ddCurrent.cat;
             document.getElementById("dd-reward").textContent = "+" + euro(ddCurrent.reward);
@@ -856,7 +980,7 @@
             document.getElementById("dd-end-best").textContent = euro(best);
             document.getElementById("dd-end-emoji").textContent = ddCap >= 15000 ? "🏆" : (ddCap >= 10000 ? "🛠️" : "⚠️");
             document.getElementById("dd-end-title").textContent = `${ddRound} Fälle bearbeitet`;
-            document.getElementById("dd-end-desc").textContent = "1.000-Fälle-Pool, Themen- & Verlaufssperre aktiv.";
+            document.getElementById("dd-end-desc").textContent = "100.000-Fälle-Pool, 24 Szenario-Gruppen & strenge Verlaufssperre aktiv.";
         }
 
         const TYC_CARDS = [
