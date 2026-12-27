@@ -1,4 +1,4 @@
-const CACHE_NAME = "dachdecker-arcade-v14";
+const CACHE_NAME = "dachdecker-arcade-v15";
 const ASSETS = [
   "./",
   "./index.html"
