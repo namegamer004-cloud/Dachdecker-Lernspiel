@@ -249,7 +249,7 @@
                             <span class="tile-name">Meister-Tycoon</span>
                             <span class="hs-badge" id="hub-hs-tycoon">Best: 0 Rd.</span>
                         </div>
-                        <p class="tile-desc">Erweiterter Kartenpool &amp; Generator für Betrieb, Kalkulation und VOB.</p>
+                        <p class="tile-desc">Erweiterter Kartenpool &amp; Generator ohne Wiederholungs-Schleife.</p>
                     </div>
                 </button>
 
@@ -260,7 +260,7 @@
                             <span class="tile-name">Aufmaß-Speedrun</span>
                             <span class="hs-badge" id="hub-hs-aufmass">Best: 0 Pkt</span>
                         </div>
-                        <p class="tile-desc">60-Sekunden-Challenge mit 9 Rechenformen, SVG-Skizzen &amp; Verlaufssperre.</p>
+                        <p class="tile-desc">30 s pro Frage · 9 Rechenformen, SVG-Skizzen &amp; Verlaufssperre.</p>
                     </div>
                 </button>
             </main>
@@ -382,18 +382,18 @@
             </div>
             <div id="am-start" class="card end-card">
                 <div class="end-emoji">📐</div>
-                <h2 class="end-title">60-Sekunden-Challenge</h2>
-                <p class="end-desc">Löse so viele Dach-Aufmaße wie möglich in 60 Sekunden.</p>
+                <h2 class="end-title">Aufmaß-Training</h2>
+                <p class="end-desc">30 Sekunden pro Aufgabe · 10 Aufgaben pro Durchlauf.</p>
                 <div class="stat-grid cols-2">
                     <div class="stat-box"><div class="sv" id="am-start-best">0</div><div class="sl">Bestscore</div></div>
-                    <div class="stat-box"><div class="sv">60 s</div><div class="sl">Zeitlimit</div></div>
+                    <div class="stat-box"><div class="sv" id="am-start-limit">30 s / Frage</div><div class="sl">Zeitlimit</div></div>
                 </div>
-                <button class="btn-primary" onclick="amStart()">Speedrun starten</button>
+                <button class="btn-primary" onclick="amStart()">Training starten</button>
             </div>
             <div id="am-play" class="game-view hidden">
                 <div class="am-hud">
                     <div class="am-row">
-                        <div class="hud-item"><div class="lbl">Zeit</div><div class="am-timer" id="am-timer">60s</div></div>
+                        <div class="hud-item"><div class="lbl">Zeit</div><div class="am-timer" id="am-timer">30s</div></div>
                         <span class="combo-pill" id="am-combo">🔥 x1</span>
                         <div class="hud-item" style="text-align:right;"><div class="lbl">Punkte</div><div class="val" id="am-score">0</div></div>
                     </div>
@@ -414,7 +414,7 @@
             </div>
             <div id="am-end" class="card end-card hidden">
                 <div class="end-emoji" id="am-end-emoji">🏁</div>
-                <h2 class="end-title">Zeit abgelaufen!</h2>
+                <h2 class="end-title">Runde beendet!</h2>
                 <p class="end-desc" id="am-end-desc"></p>
                 <div class="stat-grid">
                     <div class="stat-box"><div class="sv" id="am-end-score">0</div><div class="sl">Punkte</div></div>
@@ -435,6 +435,9 @@
             tycSeen: "dm_arcade_tyc_seen_v1",
             amSeen: "dm_arcade_am_seen_v1"
         };
+
+        const AM_QUESTION_SECONDS = 30;
+        const AM_MAX_QUESTIONS = 10;
 
         const euro = (n) => Number(n).toLocaleString("de-DE") + " €";
         const fmt = (n, d = 0) => Number(n).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -469,6 +472,7 @@
             document.getElementById("hub-hs-tycoon").textContent = `Best: ${tycBest} Rd.`;
             document.getElementById("hub-hs-aufmass").textContent = `Best: ${amBest} Pkt`;
             document.getElementById("am-start-best").textContent = amBest;
+            document.getElementById("am-start-limit").textContent = `${AM_QUESTION_SECONDS} s / Frage`;
         }
 
         function openHub() {
@@ -877,7 +881,7 @@
         const TYC_TEMPLATES = [
             {
                 cat: "Kalkulation", avatar: "📊", name: "Kalkulations-Check", role: "Angebot",
-                contexts: ["Schieferdach", "Flachdach-Sanierung", "Gaubenverkleidung", "Dachrinnen-Erneuerung"],
+                contexts: ["Schieferdach", "Flachdach-Sanierung", "Gaubenverkleidung", "Dachrinnen-Erneuerung", "Fassadenbekleidung", "Kaltdach-Ausbau"],
                 make(ctx, n) {
                     return {
                         id: `tyc-gen-calc-${n}`, cat: this.cat, avatar: this.avatar, name: this.name, role: ctx,
@@ -889,7 +893,7 @@
             },
             {
                 cat: "VOB & Nachtrag", avatar: "📑", name: "Bauleitung", role: "Baubesprechung",
-                contexts: ["Kaminanschluss", "Sparrenaufsparrendämmung", "Attika-Abdichtung", "Dachfenster-Wechsel"],
+                contexts: ["Kaminanschluss", "Sparrenaufsparrendämmung", "Attika-Abdichtung", "Dachfenster-Wechsel", "Kehle-Sanierung", "Schneefang-Nachrüstung"],
                 make(ctx, n) {
                     return {
                         id: `tyc-gen-vob-${n}`, cat: this.cat, avatar: this.avatar, name: this.name, role: ctx,
@@ -901,7 +905,7 @@
             },
             {
                 cat: "Team & Schicht", avatar: "👷‍♂️", name: "Kolonnenführer", role: "Tagesstart",
-                contexts: ["Frühschicht", "Sturm-Nachbereitung", "Montage-Woche", "Schiefer-Tag"],
+                contexts: ["Frühschicht", "Sturm-Nachbereitung", "Montage-Woche", "Schiefer-Tag", "Flachdach-Tag", "Gerüst-Abbau"],
                 make(ctx, n) {
                     return {
                         id: `tyc-gen-team-${n}`, cat: this.cat, avatar: this.avatar, name: this.name, role: ctx,
@@ -913,7 +917,7 @@
             },
             {
                 cat: "Kundenservice", avatar: "🏠", name: "Eigentümer", role: "Abnahme",
-                contexts: ["Neubau-Dach", "Sanierung", "Carport", "Fassade"],
+                contexts: ["Neubau-Dach", "Sanierung", "Carport", "Fassade", "Dachstudio", "Gartenhaus"],
                 make(ctx, n) {
                     return {
                         id: `tyc-gen-cust-${n}`, cat: this.cat, avatar: this.avatar, name: this.name, role: ctx,
@@ -941,7 +945,7 @@
             team: { low: ["🚪", "Team weg!", "Niemand mehr da."], high: ["🎉", "Zu locker!", "Baustelle steht."] },
             recht: { low: ["🚨", "Baustopp!", "Behörden-Alarm."], high: ["📚", "Paragrafen-Reiter!", "Kein Auftrag mehr."] }
         };
-        let tycState = { konto: 50, ruf: 50, team: 50, recht: 50 }, tycRounds = 0, tycSeen = loadSeen(KEYS.tycSeen), tycQueue = [], tycCard = null;
+        let tycState = { konto: 50, ruf: 50, team: 50, recht: 50 }, tycRounds = 0, tycSeen = loadSeen(KEYS.tycSeen), tycRemaining = [], tycCard = null;
 
         function tycUpdateBars() {
             const best = Number(localStorage.getItem(KEYS.tycoon) || 0);
@@ -957,11 +961,10 @@
             });
         }
         function tycRefillQueue() {
-            const cooldown = Math.min(18, Math.max(2, TYC_POOL.length - 2));
-            const blocked = new Set(tycSeen.slice(-cooldown));
-            const fresh = shuffleArray(TYC_POOL.filter(c => !blocked.has(c.id)));
-            const fallback = shuffleArray(TYC_POOL.filter(c => blocked.has(c.id)));
-            tycQueue = [...fresh, ...fallback];
+            const recent = new Set(tycSeen.slice(-Math.min(28, Math.floor(TYC_POOL.length * 0.8))));
+            const fresh = shuffleArray(TYC_POOL.filter(c => !recent.has(c.id)));
+            const rest = shuffleArray(TYC_POOL.filter(c => recent.has(c.id)));
+            tycRemaining = [...fresh, ...rest];
         }
         function tycStart() {
             tycState = { konto: 50, ruf: 50, team: 50, recht: 50 }; tycRounds = 0; tycRefillQueue();
@@ -970,10 +973,10 @@
             tycUpdateBars(); tycDraw();
         }
         function tycDraw() {
-            if (tycQueue.length === 0) tycRefillQueue();
-            tycCard = tycQueue.pop();
-            tycSeen.push(tycCard.id);
-            saveSeen(KEYS.tycSeen, tycSeen, 160);
+            if (tycRemaining.length === 0) tycRefillQueue();
+            tycCard = tycRemaining.pop();
+            tycSeen = [...tycSeen.filter(id => id !== tycCard.id), tycCard.id].slice(-200);
+            saveSeen(KEYS.tycSeen, tycSeen, 200);
             document.getElementById("tyc-cat").textContent = tycCard.cat;
             document.getElementById("tyc-round-pill").textContent = "Runde " + (tycRounds + 1);
             document.getElementById("tyc-avatar").textContent = tycCard.avatar;
@@ -1073,30 +1076,52 @@
             return { id: `am-8-${l}`, cat: "First + Überstand", q: `First L=${l} m + je 0,5 m Überstand?`, ans, opts: shuffleArray([ans, l, l + 0.5, ans + 1]), u: "m", f: `${l} + 1 = ${ans} m`, svg: `<svg viewBox="0 0 320 140"><line x1="50" y1="70" x2="270" y2="70" stroke="#f97316" stroke-width="5"/><text x="160" y="48" fill="#fb923c" font-size="14" font-weight="800" text-anchor="middle">First ${l}m + 2×0,5m</text></svg>` };
         }
 
-        let amTimer = null, amNextTimeout = null, amTime = 60, amScore = 0, amCombo = 1, amCorrect = 0, amQ = null, amLocked = false;
+        let amTimer = null, amNextTimeout = null, amTime = AM_QUESTION_SECONDS, amQuestionNum = 0, amScore = 0, amCombo = 1, amCorrect = 0, amQ = null, amLocked = false;
         function amShowStart() {
             clearInterval(amTimer); clearTimeout(amNextTimeout);
             document.getElementById("am-start").classList.remove("hidden");
             document.getElementById("am-play").classList.add("hidden");
             document.getElementById("am-end").classList.add("hidden");
             document.getElementById("am-start-best").textContent = Number(localStorage.getItem(KEYS.aufmass) || 0);
+            document.getElementById("am-start-limit").textContent = `${AM_QUESTION_SECONDS} s / Frage`;
         }
         function amUpdateHUD() {
-            document.getElementById("am-timer").textContent = amTime + "s";
+            const timerEl = document.getElementById("am-timer");
+            const fillEl = document.getElementById("am-fill");
+            timerEl.textContent = amTime + "s";
+            timerEl.classList.toggle("urgent", amTime <= 5);
+            fillEl.classList.toggle("urgent", amTime <= 5);
             document.getElementById("am-score").textContent = amScore;
             document.getElementById("am-combo").textContent = "🔥 x" + amCombo;
-            document.getElementById("am-fill").style.width = Math.max(0, (amTime / 60) * 100) + "%";
+            fillEl.style.width = Math.max(0, (amTime / AM_QUESTION_SECONDS) * 100) + "%";
         }
         function amStart() {
             clearInterval(amTimer); clearTimeout(amNextTimeout);
-            amTime = 60; amScore = 0; amCombo = 1; amCorrect = 0;
+            amQuestionNum = 0; amScore = 0; amCombo = 1; amCorrect = 0;
             document.getElementById("am-start").classList.add("hidden");
             document.getElementById("am-end").classList.add("hidden");
             document.getElementById("am-play").classList.remove("hidden");
-            amUpdateHUD(); amLoadQ();
-            amTimer = setInterval(() => { amTime--; amUpdateHUD(); if (amTime <= 0) amEnd(); }, 1000);
+            amLoadQ();
+        }
+        function amStartQuestionTimer() {
+            clearInterval(amTimer);
+            amTime = AM_QUESTION_SECONDS;
+            amUpdateHUD();
+            amTimer = setInterval(() => {
+                amTime--;
+                amUpdateHUD();
+                if (amTime <= 0) {
+                    clearInterval(amTimer);
+                    amTimeoutQuestion();
+                }
+            }, 1000);
         }
         function amLoadQ() {
+            if (AM_MAX_QUESTIONS > 0 && amQuestionNum >= AM_MAX_QUESTIONS) {
+                amEnd();
+                return;
+            }
+            amQuestionNum++;
             amLocked = false;
             const recent = new Set(amSeen.slice(-15));
             let candidate = generateCalcQuestion();
@@ -1104,11 +1129,11 @@
             amQ = candidate;
             amSeen.push(amQ.id);
             saveSeen(KEYS.amSeen, amSeen, 120);
-            document.getElementById("am-cat").textContent = amQ.cat;
+            document.getElementById("am-cat").textContent = `${amQ.cat} · ${AM_MAX_QUESTIONS > 0 ? `${amQuestionNum}/${AM_MAX_QUESTIONS}` : `#${amQuestionNum}`}`;
             document.getElementById("am-svg").innerHTML = amQ.svg;
             document.getElementById("am-question").textContent = amQ.q;
             document.getElementById("am-feedback").className = "am-feedback";
-            document.getElementById("am-feedback").textContent = "Wähle die richtige Lösung";
+            document.getElementById("am-feedback").textContent = `Du hast ${AM_QUESTION_SECONDS}s für diese Aufgabe`;
             document.querySelectorAll("#am-options .am-btn").forEach((btn, i) => {
                 const v = amQ.opts[i];
                 btn.dataset.val = v;
@@ -1117,9 +1142,27 @@
                 btn.disabled = false;
                 btn.onclick = () => amAnswer(btn);
             });
+            amStartQuestionTimer();
+        }
+        function amTimeoutQuestion() {
+            if (amLocked) return;
+            amLocked = true;
+            document.querySelectorAll("#am-options .am-btn").forEach(b => {
+                b.disabled = true;
+                if (Number(b.dataset.val) === amQ.ans) b.classList.add("correct");
+                else b.classList.add("dimmed");
+            });
+            amCombo = 1;
+            const fb = document.getElementById("am-feedback");
+            fb.className = "am-feedback bad";
+            fb.textContent = `⏱ Zeit abgelaufen · ${amQ.f}`;
+            amUpdateHUD();
+            amNextTimeout = setTimeout(() => amLoadQ(), 1200);
         }
         function amAnswer(btn) {
-            if (amLocked) return; amLocked = true;
+            if (amLocked) return;
+            amLocked = true;
+            clearInterval(amTimer);
             const ok = Number(btn.dataset.val) === amQ.ans;
             document.querySelectorAll("#am-options .am-btn").forEach(b => {
                 b.disabled = true;
@@ -1135,9 +1178,9 @@
                 amCombo = 1; fb.className = "am-feedback bad"; fb.textContent = `✗ ${amQ.f}`;
             }
             amUpdateHUD();
-            amNextTimeout = setTimeout(() => { if (amTime > 0) amLoadQ(); }, 800);
+            amNextTimeout = setTimeout(() => amLoadQ(), 900);
         }
-        function amSkipFeedback() { if (amLocked && amTime > 0) amLoadQ(); }
+        function amSkipFeedback() { if (amLocked) { clearTimeout(amNextTimeout); amLoadQ(); } }
         function amEnd() {
             clearInterval(amTimer); clearTimeout(amNextTimeout);
             const prevBest = Number(localStorage.getItem(KEYS.aufmass) || 0);
@@ -1147,7 +1190,7 @@
             document.getElementById("am-end-score").textContent = amScore;
             document.getElementById("am-end-correct").textContent = amCorrect;
             document.getElementById("am-end-best").textContent = Number(localStorage.getItem(KEYS.aufmass) || 0);
-            document.getElementById("am-end-desc").textContent = "Runde beendet – Bestscore gespeichert.";
+            document.getElementById("am-end-desc").textContent = `${amCorrect} von ${amQuestionNum} Aufgaben richtig gelöst.`;
         }
 
         updateHubBadges();
