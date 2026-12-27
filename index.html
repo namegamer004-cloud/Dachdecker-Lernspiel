@@ -396,31 +396,1759 @@
             if (name === "norm") normShowStart();
         }
 
-        // Dach-Detective (Platzhalter-Pool – wird im nächsten Schritt durch 200 Fälle ersetzt)
-        const DD_CASES = [
-            { id: "dd-01", cat: "Flachdach", title: "Blasen unter der Oberlage", reward: 2100, penalty: 2400, repLoss: 18, repGain: 5,
-              desc: "„Nach Mittagshitze wölben sich Kissen. Befund: Dämmung oben trocken, Dampfsperr-Stoß nicht verklebt.“",
-              options: [
-                { text: "Feuchte aus dem Innenraum über undichte Dampfsperr-Stöße prüfen.", ok: true },
-                { text: "Nur die Oberlage mit UV-Schutzlack nachrollen.", ok: false },
-                { text: "Kiesballast auf 120 kg/m² erhöhen und abwarten.", ok: false }
-              ], explain: "Undichte Dampfsperr-Stöße lassen Feuchte in den Aufbau wandern." },
-            { id: "dd-02", cat: "Kehle", title: "Feuchte an der Kehlen-Innenwand", reward: 2200, penalty: 2300, repLoss: 15, repGain: 5,
-              desc: "„Bei Starkregen feuchtet der Gips an der Kehle durch. Befund: Rinne frei, Aufkantungen 6 cm.“",
-              options: [
-                { text: "Seitenüberdeckung der Decksteine und Wasserführung im Kehlblech prüfen.", ok: true },
-                { text: "Fallrohr-Nennweite auf DN 120 aufbohren.", ok: false },
-                { text: "Kehlensteine mit PU-Schaum fixieren.", ok: false }
-              ], explain: "Bei hohen Abflussspitzen entscheidet die seitliche Überdeckung und Zusatzabdichtung." },
-            { id: "dd-03", cat: "Bauphysik", title: "Tauwasser am Sparrenkopf", reward: 2400, penalty: 2700, repLoss: 20, repGain: 5,
-              desc: "„Nach Frost sind Sparrenköpfe feucht. Befund: 62 % Luftfeuchte innen, Unterspannbahn intakt.“",
-              options: [
-                { text: "Luftdichte Anbindung der Dampfbremse an Pfetten und Giebel prüfen.", ok: true },
-                { text: "Dunklere Decksteine bestellen für mehr Strahlungswärme.", ok: false },
-                { text: "Sparren mit diffusionsdichtem Lack versiegeln.", ok: false }
-              ], explain: "Konvektion feuchter Raumluft erzeugt Tauwasser an kalten Anschlüssen." }
-        ];
-
+   const DD_CASES = [
+    { id: "dd-01", cat: "Flachdach", title: "Blasen unter der Oberlage", reward: 2100, penalty: 2400, repLoss: 18, repGain: 5,
+      desc: "„Nach Mittagshitze wölben sich Kissen. Befund: Dämmung oben trocken, Dampfsperr-Stoß nicht verklebt.“",
+      options: [
+        { text: "Feuchte aus dem Innenraum über undichte Dampfsperr-Stöße prüfen.", ok: true },
+        { text: "Nur die Oberlage mit UV-Schutzlack nachrollen.", ok: false },
+        { text: "Kiesballast auf 120 kg/m² erhöhen und abwarten.", ok: false }
+      ], explain: "Undichte Dampfsperr-Stöße lassen Raumluft/Feuchte in den Aufbau wandern." },
+    { id: "dd-02", cat: "Kehle", title: "Feuchte an der Kehlen-Innenwand", reward: 2200, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Bei Starkregen feuchtet der Gips an der Kehle durch. Befund: Rinne frei, Aufkantungen 6 cm.“",
+      options: [
+        { text: "Seitenüberdeckung der Decksteine und Wasserführung im Kehlblech prüfen.", ok: true },
+        { text: "Fallrohr-Nennweite auf DN 120 aufbohren.", ok: false },
+        { text: "Kehlensteine mit PU-Schaum fixieren.", ok: false }
+      ], explain: "Bei hohen Abflussspitzen entscheiden Seitenüberdeckung und Zusatzabdichtung." },
+    { id: "dd-03", cat: "Bauphysik", title: "Tauwasser am Sparrenkopf", reward: 2400, penalty: 2700, repLoss: 20, repGain: 5,
+      desc: "„Nach Frost sind Sparrenköpfe feucht. Befund: 62 % Luftfeuchte innen, Unterspannbahn intakt.“",
+      options: [
+        { text: "Luftdichte Anbindung der Dampfbremse an Pfetten und Giebel prüfen.", ok: true },
+        { text: "Dunklere Decksteine bestellen für mehr Strahlungswärme.", ok: false },
+        { text: "Sparren mit diffusionsdichtem Lack versiegeln.", ok: false }
+      ], explain: "Konvektion feuchter Raumluft erzeugt Tauwasser an kalten Anschlüssen." },
+    { id: "dd-04", cat: "Schornstein", title: "Laufspur an der Kaminwange", reward: 1950, penalty: 2200, repLoss: 15, repGain: 5,
+      desc: "„Bei Westwind läuft Wasser am Kamin ab. Befund: Bleischürze sitzt, Kappleiste zeigt Haarriss.“",
+      options: [
+        { text: "Nuten-Einbindung und Kappleiste neu abdichten sowie Überlappungen prüfen.", ok: true },
+        { text: "Kamin um vier Schichten kürzen.", ok: false },
+        { text: "Nur den äußeren Ziegelstoß mit Silikon glätten.", ok: false }
+      ], explain: "Haarrisse an der Kappleiste oder offene Nuten lassen Schlagregen hinter die Einfassung." },
+    { id: "dd-05", cat: "Sturmsicherung", title: "Fehlende Steine am Ortgang", reward: 2150, penalty: 2500, repLoss: 20, repGain: 5,
+      desc: "„Nach Böen fehlen 9 Steine am Ortgang. Befund: Flächenmitte unversehrt, Klammern nur an jedem 3. Stein.“",
+      options: [
+        { text: "Windsog-Verklammerung nach Windzone und Rand-/Eckabstand nachrüsten.", ok: true },
+        { text: "Alle verbleibenden Klammern lösen für Druckausgleich.", ok: false },
+        { text: "Nur die Firstpfannen mit Mörtel festsetzen.", ok: false }
+      ], explain: "Rand- und Eckzonen tragen die höchsten Soglasten und brauchen lückenlose Sicherung." },
+    { id: "dd-06", cat: "Schiefer", title: "Abplatzungen an der Giebelfläche", reward: 2200, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Nach Frost platzen Platten ab. Befund: Nagelköpfe bündig, Hinterlüftungsspalt unter 15 mm.“",
+      options: [
+        { text: "Überdeckung, Hinterlüftungsquerschnitt und Befestigung im System prüfen.", ok: true },
+        { text: "Platten flächig mit Montagekleber ansetzen.", ok: false },
+        { text: "Auf die unterste Reihe verzichten.", ok: false }
+      ], explain: "Zu geringe Hinterlüftung und knappe Überdeckung begünstigen Frostsprengungen." },
+    { id: "dd-07", cat: "Dachfenster", title: "Kondensat am unteren Glasrand", reward: 1900, penalty: 2150, repLoss: 15, repGain: 5,
+      desc: "„Morgens steht Wasser auf der Fensterbank. Befund: Eindeckrahmen dicht, Laibung unten senkrecht.“",
+      options: [
+        { text: "Laibungsausbildung, Dampfbrems-Anschluss und Raumlüftung kontrollieren.", ok: true },
+        { text: "Eindeckrahmen um 180° gedreht montieren.", ok: false },
+        { text: "Dampfbremse am Rahmen bündig abschneiden.", ok: false }
+      ], explain: "Fehlende Warmluftführung an der unteren Laibung kühlt die Glasrandzone stark ab." },
+    { id: "dd-08", cat: "Traufe", title: "Nasses Stirnbrett trotz Rinne", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Nach Landregen tropft es vom Stirnbrett. Befund: Rinne sauber, Tropfblech endet vor dem Wulst.“",
+      options: [
+        { text: "Tropfblech-Ausladung und Führung der Unterspannbahn in die Rinne korrigieren.", ok: true },
+        { text: "Rinne mit Gegengefälle zum Ortgang hängen.", ok: false },
+        { text: "Rinneneisen-Abstand auf 1,20 m vergrößern.", ok: false }
+      ], explain: "Ohne ausreichende Tropfkante in die Rinne läuft Wasser kapillar zurück." },
+    { id: "dd-09", cat: "First", title: "Pulverschnee unter dem First", reward: 1850, penalty: 2100, repLoss: 12, repGain: 5,
+      desc: "„Nach Schneetreiben liegt Schnee auf der Dämmung. Befund: Firstband staubig, Rand verklebt.“",
+      options: [
+        { text: "Untergrund reinigen, Firstband-Breite und Andruck der Firststeine prüfen.", ok: true },
+        { text: "Firstlüftung komplett mit Dichtband schließen.", ok: false },
+        { text: "Nur die beiden Endsteine verschrauben.", ok: false }
+      ], explain: "Staubige Klebeflächen verlieren Haftung; Schlagregen und Schneestaub finden Lücken." },
+    { id: "dd-10", cat: "Schneelast", title: "Durchgebogenes Schneefanggitter", reward: 2300, penalty: 2700, repLoss: 20, repGain: 5,
+      desc: "„Nach Nassschnee verbiegt sich das Gitter. Befund: Stützen nur in der Lattung verschraubt.“",
+      options: [
+        { text: "Tragfähige Anbindung an Sparren/Konstruktion und Stützenraster nach Norm prüfen.", ok: true },
+        { text: "Gitter nur in die Decksteine einhängen.", ok: false },
+        { text: "Schneelastzone für die Sanierung ignorieren.", ok: false }
+      ], explain: "Schneerückhalt muss die Lasten sicher in tragende Bauteile ableiten." },
+    { id: "dd-11", cat: "VOB", title: "Bauherr wünscht Sonderaufbau", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Der Kunde will eine Dachneigung unter Regeldachneigung ohne Zusatzmaßnahmen.“",
+      options: [
+        { text: "Bedenken schriftlich und nachvollziehbar nach VOB/B anmelden.", ok: true },
+        { text: "Mündlich warnen und den Wunsch sofort ausführen.", ok: false },
+        { text: "Abnahmeprotokoll ohne Hinweis unterzeichnen.", ok: false }
+      ], explain: "Nur schriftliche Bedenken entlasten den Betrieb bei mangelhaften Vorgaben." },
+    { id: "dd-12", cat: "Arbeitsschutz", title: "Offene Absturzkante am Start", reward: 2250, penalty: 2800, repLoss: 22, repGain: 5,
+      desc: "„Kolonne steht bereit, Seitenschutz fehlt noch. Befund: Traufhöhe 6,2 m, kein Fangnetz.“",
+      options: [
+        { text: "Arbeiten unterbrechen, bis Seitenschutz oder PSAgA-Konzept steht.", ok: true },
+        { text: "Schnell zwei Reihen decken, dann sichern.", ok: false },
+        { text: "Verantwortung auf den Polier abwälzen.", ok: false }
+      ], explain: "Absturzsicherung ist vor Beginn der Dacharbeiten zwingend." },
+    { id: "dd-13", cat: "Entwässerung", title: "Stauwasser am Notüberlauf", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Nach Gewitter steht 8 cm Wasser. Befund: Hauptablauf teilverstopft, Notüberlauf liegt 10 cm hoch.“",
+      options: [
+        { text: "Höhenlage des Notüberlaufs, Gefälle und Wartungszugänge prüfen.", ok: true },
+        { text: "Notüberlauf verschließen, um Druck aufzubauen.", ok: false },
+        { text: "Kies über den Gully aufschütten.", ok: false }
+      ], explain: "Notentwässerungen müssen so liegen, dass keine unzulässigen Wasserlasten entstehen." },
+    { id: "dd-14", cat: "Attika", title: "Dunkler Streifen an der Decke", reward: 1950, penalty: 2150, repLoss: 15, repGain: 5,
+      desc: "„Im Winter zeichnet sich innen ein kalter Rand ab. Befund: Brüstungsdämmung unterbrochen.“",
+      options: [
+        { text: "Dämmebene an Attika und Decke lückenlos schließen.", ok: true },
+        { text: "Attikablech außen neu pulverbeschichten.", ok: false },
+        { text: "Dampfsperre als Ersatz für Dämmung nutzen.", ok: false }
+      ], explain: "Unterbrochene Dämmung an der Attika erzeugt Wärmebrücken mit Tauwassergefahr." },
+    { id: "dd-15", cat: "Fassade", title: "Feuchte hinter Bekleidung", reward: 2100, penalty: 2400, repLoss: 15, repGain: 5,
+      desc: "„Messung zeigt 24 % Holzfeuchte hinter der Fassade. Befund: Zu-/Abluftschlitze verputzt.“",
+      options: [
+        { text: "Hinterlüftungsquerschnitt sowie Zu- und Abluftöffnungen freilegen.", ok: true },
+        { text: "Alle Plattenfugen dauerelastisch versiegeln.", ok: false },
+        { text: "Bekleidung direkt auf das Mauerwerk schrauben.", ok: false }
+      ], explain: "Ohne Luftwechsel staut sich Feuchte hinter der Bekleidung." },
+    { id: "dd-16", cat: "Metalldach", title: "Wellenbildung am Nachmittag", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Bei Sonne werfen Bahnen Wellen. Befund: Hafte an beiden Enden starr verschraubt.“",
+      options: [
+        { text: "Gleitpunkte und thermische Längenausdehnung konstruktiv ermöglichen.", ok: true },
+        { text: "Schraubenanzahl verdoppeln für mehr Halt.", ok: false },
+        { text: "Wärmedehnung als kosmetischen Mangel abtun.", ok: false }
+      ], explain: "Metall braucht definierte Gleitpunkte, um Temperaturdehnungen abzubauen." },
+    { id: "dd-17", cat: "Sockel", title: "Quellender Sockelanschluss", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Unterkante quillt nach Regen. Befund: Spritzwasserzone nur 5 cm über Kiesbett.“",
+      options: [
+        { text: "Spritzwasserabstand, Abdichtung und Kapillarunterbrechung prüfen.", ok: true },
+        { text: "Nur groben Kies ohne Abdichtung nachfüllen.", ok: false },
+        { text: "Sockelkante mit Gips glätten.", ok: false }
+      ], explain: "Im Spritzwasserbereich braucht es normgerechte Abdichtung und Abstand." },
+    { id: "dd-18", cat: "PV-Montage", title: "Tropfen am Sparren nach Montage", reward: 2100, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Nach PV-Installation tropft es. Befund: Haken sitzt auf dem Ziegelrücken ohne Aussparung.“",
+      options: [
+        { text: "Haken-Aussparung, Lastabtrag und Manschetten-Dichtheit prüfen.", ok: true },
+        { text: "Solarkabel einfach durch die Bahn führen.", ok: false },
+        { text: "Unterspannbahn im Montagefeld weglassen.", ok: false }
+      ], explain: "Druck auf den Deckstein und fehlende Durchdringungssicherung führen zu Undichtigkeiten." },
+    { id: "dd-19", cat: "Korrosion", title: "Lochfraß am Rinnenübergang", reward: 2000, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Lochfraß nahe dem Ablauf. Befund: Kupfer-Fallrohr oberhalb von Zink-Rinne montiert.“",
+      options: [
+        { text: "Kontaktkorrosion abstellen und Werkstoffreihenfolge korrigieren.", ok: true },
+        { text: "Stelle mit Malerkrepp abkleben.", ok: false },
+        { text: "Als normale Patina verbuchen.", ok: false }
+      ], explain: "Edelmetall im Oberwasser kann unedlere Metalle im Unterwasser zersetzen." },
+    { id: "dd-20", cat: "Gründach", title: "Staunässe im Substrat", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Substrat bleibt tagelang nass. Befund: Kontrollschacht mit Feinteilen zugesetzt.“",
+      options: [
+        { text: "Dränage, Filtervlies und Kontrollschächte spülen und prüfen.", ok: true },
+        { text: "Substrat stärker verdichten.", ok: false },
+        { text: "Kontrollschächte überdecken.", ok: false }
+      ], explain: "Verstopfte Dränagen verhindern den Abfluss und belasten die Abdichtung." },
+    { id: "dd-21", cat: "Holzschutz", title: "Weiche Traufpfette", reward: 2300, penalty: 2650, repLoss: 18, repGain: 5,
+      desc: "„Pfette gibt beim Stechbeitel nach. Befund: Feuchtequelle war ein Riss im Traufblech.“",
+      options: [
+        { text: "Feuchteursache dauerhaft abstellen und Tragfähigkeit sanieren.", ok: true },
+        { text: "Nur mit Holzschutzfarbe überstreichen.", ok: false },
+        { text: "Deckung sofort wieder schließen.", ok: false }
+      ], explain: "Geschädigtes Tragholz muss fachgerecht beurteilt und ggf. ersetzt werden." },
+    { id: "dd-22", cat: "Wärmeschutz", title: "Überhitzung im Dachstudio", reward: 1900, penalty: 2150, repLoss: 14, repGain: 5,
+      desc: "„Im Juli 31 °C innen. Befund: Südfenster ohne außenliegenden Sonnenschutz.“",
+      options: [
+        { text: "Außenliegenden Sonnenschutz und Dämmstärke/Flächenmasse prüfen.", ok: true },
+        { text: "Nur dünne Stoffgardinen innen aufhängen.", ok: false },
+        { text: "Nachtauskühlung komplett sperren.", ok: false }
+      ], explain: "Außenliegender Sonnenschutz stoppt Strahlung, bevor sie ins Gebäude gelangt." },
+    { id: "dd-23", cat: "Schallschutz", title: "Trommeln bei Platzregen", reward: 1800, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Kunde klagt über Lärm. Befund: Dünnes Blech direkt auf Lattung ohne Trennlage.“",
+      options: [
+        { text: "Akustische Entkopplung, Trennlage und Aufbaugewicht prüfen.", ok: true },
+        { text: "Befestigungsschrauben maximal anziehen.", ok: false },
+        { text: "Nur die Innenwand neu streichen.", ok: false }
+      ], explain: "Schallbrücken und zu geringe Masse verstärken Regentrommeln." },
+    { id: "dd-24", cat: "Brandschutz", title: "Offene Fuge an der Brandwand", reward: 2400, penalty: 2850, repLoss: 22, repGain: 5,
+      desc: "„Fuge bis zur Lattung offen. Befund: Keine zugelassene Brandschutz-Abschottung.“",
+      options: [
+        { text: "Brandschutzvorgaben und geprüfte Baustoffe strikt einhalten.", ok: true },
+        { text: "Einfachen Bauschaum einbringen.", ok: false },
+        { text: "Wand nur bis Unterkante Sparren führen.", ok: false }
+      ], explain: "Brandwände müssen den Überschlag zuverlässig verhindern." },
+    { id: "dd-25", cat: "Flachdach", title: "Randablösung am Kiesfang", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Randstreifen hebt sich. Befund: Zu geringe Überlappungsbreite am Klemmprofil.“",
+      options: [
+        { text: "Klemmprofil-System, Anpressdruck und Randfixierung prüfen.", ok: true },
+        { text: "Kies vom Rand wegschieben und so lassen.", ok: false },
+        { text: "Nur die Ecken mit Dichtstoff tupfen.", ok: false }
+      ], explain: "Randfixierungen müssen Zug- und Scherkräften dauerhaft standhalten." },
+    { id: "dd-26", cat: "Kehle", title: "Moosstau in der Kehle", reward: 1900, penalty: 2150, repLoss: 14, repGain: 5,
+      desc: "„Wasser läuft über die Ziegelkante. Befund: Kehle mit Laub und Moos verdichtet.“",
+      options: [
+        { text: "Reinigung, Abflussquerschnitt und ggf. Laubschutz prüfen.", ok: true },
+        { text: "Kehlensteine mit Mörtel verstreichen.", ok: false },
+        { text: "Nur den First höher legen.", ok: false }
+      ], explain: "Verstopfte Kehlen stauen Wasser unter die angrenzende Deckung." },
+    { id: "dd-27", cat: "Bauphysik", title: "Schimmel in der Raumecke", reward: 2250, penalty: 2600, repLoss: 18, repGain: 5,
+      desc: "„Dunkler Fleck oben links. Befund: Möbel steht bündig, Oberflächentemperatur 11 °C.“",
+      options: [
+        { text: "Wärmebrücke, Luftzirkulation und Raumfeuchte gemeinsam bewerten.", ok: true },
+        { text: "Nur mit Chlorbleiche überstreichen.", ok: false },
+        { text: "Fenster im Winter dauerhaft kippen.", ok: false }
+      ], explain: "Schimmel entsteht durch Feuchte an kalten Oberflächen – reine Kosmetik hält nicht." },
+    { id: "dd-28", cat: "Schornstein", title: "Versottung am Kaminfuß", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Dunkle Verfärbung am Dachboden. Befund: Feiner Rußgeruch bei Kaminbetrieb.“",
+      options: [
+        { text: "Schornsteinfeger/Fachbetrieb einbinden und Einfassung auf Dichtheit prüfen.", ok: true },
+        { text: "Einfassung mit Gipskarton verkleiden.", ok: false },
+        { text: "Nur die äußere Blechschürze tauschen.", ok: false }
+      ], explain: "Bei Abgas-/Versottungsverdacht gehört die Prüfung immer in abgestimmte Hände." },
+    { id: "dd-29", cat: "Sturmsicherung", title: "Klappernde Firststeine", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Bei Böen klappert der First. Befund: Klammern fehlen an mehreren Firstreitern.“",
+      options: [
+        { text: "Firstbefestigung und Klammern nach Herstellervorgabe ergänzen.", ok: true },
+        { text: "Firststeine mit Silikon an den Grat kleben.", ok: false },
+        { text: "Nur den ersten Stein verschrauben.", ok: false }
+      ], explain: "Lose Firststeine sind ein typisches Sturmrisiko und müssen mechanisch gesichert sein." },
+    { id: "dd-30", cat: "Schiefer", title: "Rissige Gebinde am Traufstoß", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Feine Risse an der Traufe. Befund: Nagel zu nah am Plattenrand gesetzt.“",
+      options: [
+        { text: "Befestigungsabstände und Deckungsbild fachgerecht instand setzen.", ok: true },
+        { text: "Risse mit Acryl ausfüllen.", ok: false },
+        { text: "Traufreihe komplett weglassen.", ok: false }
+      ], explain: "Zu knappe Randabstände führen bei Last oder Frost zu Rissen im Stein." },
+    { id: "dd-31", cat: "Dachfenster", title: "Zugluft am Rollladenkasten", reward: 1900, penalty: 2150, repLoss: 14, repGain: 5,
+      desc: "„Kalter Luftzug am Fenster. Befund: Dämmkeil verrutscht, Fuge offen.“",
+      options: [
+        { text: "Dämmung und luftdichte Anschlussebene neu ausrichten.", ok: true },
+        { text: "Rollladen dauerhaft geschlossen halten.", ok: false },
+        { text: "Nur die Innenleiste fester nageln.", ok: false }
+      ], explain: "Zugluft deutet auf Leckagen in der luftdichten Ebene hin." },
+    { id: "dd-32", cat: "Traufe", title: "Überlaufende Rinne bei Platzregen", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Rinne läuft vorn über. Befund: Einlauftrichter sitzt zu nah am Giebel.“",
+      options: [
+        { text: "Gefälle, Rinnengröße und Ablaufposition prüfen.", ok: true },
+        { text: "Vorderen Rinnenrand nach oben biegen.", ok: false },
+        { text: "Rinne tiefer hängen ohne Gefälle.", ok: false }
+      ], explain: "Unterdimensionierte oder falsch geneigte Rinnen laufen bei Starkregen über." },
+    { id: "dd-33", cat: "First", title: "Undichter Gratanschluss", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Feuchte am Gratsparren. Befund: Gratband an der Kehle unterbrochen.“",
+      options: [
+        { text: "Gratband-Anschluss und Überdeckung sauber schließen.", ok: true },
+        { text: "Grat mit Bitumenspray einsprühen.", ok: false },
+        { text: "Nur die Dachfläche neu decken.", ok: false }
+      ], explain: "Übergänge am Grat müssen regensicher überlappt sein." },
+    { id: "dd-34", cat: "Schneelast", title: "Abrutschende Schneepakete", reward: 2100, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Schnee rutscht über den Gehweg. Befund: Glatte Deckung ohne Schneerückhalt.“",
+      options: [
+        { text: "Schneerückhaltesystem nach Neigung und Verkehrslage planen.", ok: true },
+        { text: "Nur ein Warnschild aufstellen.", ok: false },
+        { text: "Decksteine aufrauen.", ok: false }
+      ], explain: "Bei glatten Flächen und Verkehrswegen ist Schneerückhalt besonders wichtig." },
+    { id: "dd-35", cat: "VOB", title: "Unklare Leistungsbeschreibung", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Position ‚Anschlussarbeiten‘ ohne Materialangabe. Befund: Streit über Umfang.“",
+      options: [
+        { text: "Leistungsumfang vor Ausführung schriftlich klären und dokumentieren.", ok: true },
+        { text: "Einfach die billigste Variante einbauen.", ok: false },
+        { text: "Arbeit kommentarlos verweigern.", ok: false }
+      ], explain: "Klare Absprachen vorab vermeiden Nachtragsstreit und Mängelrügen." },
+    { id: "dd-36", cat: "Arbeitsschutz", title: "Fehlender Leiter-Kopfschutz", reward: 2150, penalty: 2550, repLoss: 18, repGain: 5,
+      desc: "„Anlegeleiter rutscht seitlich. Befund: Keine Sicherung gegen Verrutschen.“",
+      options: [
+        { text: "Leiter sichern, Überstand prüfen oder Gerüst nutzen.", ok: true },
+        { text: "Leiter auf Pappe stellen.", ok: false },
+        { text: "Nur langsam steigen.", ok: false }
+      ], explain: "Anlegeleitern müssen gegen Wegrutschen und Verdrehen gesichert sein." },
+    { id: "dd-37", cat: "Entwässerung", title: "Gluckern im Fallrohr", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Starkes Gluckern bei Regen. Befund: Belüftung/Dimensionierung am Übergang knapp.“",
+      options: [
+        { text: "Entwässerungsstrang und Übergänge auf Rückstau prüfen.", ok: true },
+        { text: "Rohrschellen fester anziehen.", ok: false },
+        { text: "Fallrohr unten verschließen.", ok: false }
+      ], explain: "Gluckern kann auf ungünstige Strömungs- oder Druckverhältnisse hinweisen." },
+    { id: "dd-38", cat: "Attika", title: "Abgehobenes Attikablech", reward: 2200, penalty: 2550, repLoss: 18, repGain: 5,
+      desc: "„Blech klappert nach Sturm. Befund: Haftstreifen-Abstand zu groß.“",
+      options: [
+        { text: "Haftstreifen-Raster und Einfassung neu befestigen.", ok: true },
+        { text: "Blech mit Silikon auf die Mauer kleben.", ok: false },
+        { text: "Kanten nach innen biegen.", ok: false }
+      ], explain: "Attikaabdeckungen brauchen ausreichende mechanische Halterung." },
+    { id: "dd-39", cat: "Fassade", title: "Ausblühungen an Fugen", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Weiße Ränder an den Plattenstößen. Befund: Schlagregen dringt in offene Fuge.“",
+      options: [
+        { text: "Fugenausbildung und Feuchteeintrag prüfen.", ok: true },
+        { text: "Ausblühungen mit Drahtbürste auf die Fläche reiben.", ok: false },
+        { text: "Platten mit Klarlack sperren.", ok: false }
+      ], explain: "Ausblühungen zeigen Feuchtetransport an – Ursache zuerst klären." },
+    { id: "dd-40", cat: "Metalldach", title: "Undichte Falz-Kreuzung", reward: 2250, penalty: 2550, repLoss: 18, repGain: 5,
+      desc: "„Tropfen am Kreuzungspunkt. Befund: Falz nicht sauber nachgearbeitet.“",
+      options: [
+        { text: "Falzgeometrie und Überlappung am Kreuzungspunkt instand setzen.", ok: true },
+        { text: "Kreuzung mit Dichtmasse zukleistern.", ok: false },
+        { text: "Nur die Schar daneben tauschen.", ok: false }
+      ], explain: "Kreuzungspunkte sind kritische Stellen und brauchen exakte Ausführung." },
+    { id: "dd-41", cat: "Sockel", title: "Feuchte Fliesen am Eingang", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Eingangsbereich bleibt nass. Befund: Traufwasser prallt auf Podestkante.“",
+      options: [
+        { text: "Tropfkante, Gefälle und Spritzschutz anpassen.", ok: true },
+        { text: "Podest mit Imprägnier-Spray fluten.", ok: false },
+        { text: "Rinne abbauen.", ok: false }
+      ], explain: "Wasserführung und Gefälle müssen vom Gebäude weggeleitet werden." },
+    { id: "dd-42", cat: "PV-Montage", title: "Gequetschte Unterspannbahn", reward: 2150, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Bahn liegt auf der Dämmung auf. Befund: Haken-Ausleger zu lang gewählt.“",
+      options: [
+        { text: "Auslegerlänge anpassen und Bahn wieder sauber führen.", ok: true },
+        { text: "Lattung komplett auf 60 mm aufdoppeln.", ok: false },
+        { text: "Quetschstelle mit Aluband überkleben und ignorieren.", ok: false }
+      ], explain: "Wenn Haken die Bahn auf die Dämmung drücken, fehlt der Ablaufabstand." },
+    { id: "dd-43", cat: "Korrosion", title: "Weißrost an neuem Blech", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Grau-weiße Beläge auf gestapelten Blechen. Befund: Pakete standen eng und feucht verpackt.“",
+      options: [
+        { text: "Pakete öffnen, belüften und Oberflächen auf Schutzschicht prüfen.", ok: true },
+        { text: "Mit Drahtbürste kräftig blank schleifen.", ok: false },
+        { text: "Nur die Oberseite mit Klarlack versiegeln.", ok: false }
+      ], explain: "Stehende Feuchte zwischen dicht gepackten Lagen erzeugt Weißrost." },
+    { id: "dd-44", cat: "Gründach", title: "Wurzeln an der Aufkantung", reward: 2300, penalty: 2650, repLoss: 18, repGain: 5,
+      desc: "„Triebe wachsen an der Attika hoch. Befund: Wurzelbahn nicht bis über den Wasserspiegel geführt.“",
+      options: [
+        { text: "Durchwurzelungsfeste Abdichtung und Hochzug bis zur Endhöhe prüfen.", ok: true },
+        { text: "Triebe nur bodennah abschneiden.", ok: false },
+        { text: "Substrat am Rand komplett abtragen.", ok: false }
+      ], explain: "Ohne durchgehenden Wurzelschutz am Hochzug können Triebe unterwandern." },
+    { id: "dd-45", cat: "Holzschutz", title: "Bläue und Risse an Sparren", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Dunkle Verfärbung an der Konterlatte. Befund: Holzfeuchte 22 %, Dach war lange ungedeckt.“",
+      options: [
+        { text: "Trocknung abwarten/sicherstellen und Tragfähigkeit vor Deckung prüfen.", ok: true },
+        { text: "Feuchtes Holz direkt mit Dampfsperre einschließen.", ok: false },
+        { text: "Nur die sichtbare Stirnseite streichen.", ok: false }
+      ], explain: "Eingeschlossene Baufeuchte im Holz erhöht das Risiko für Pilzbefall." },
+    { id: "dd-46", cat: "Wärmeschutz", title: "Kalte Deckenplatte im Bad", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Baddecke fühlt sich eiskalt an. Befund: Dämmung an der Gaubenwange unterbrochen.“",
+      options: [
+        { text: "Dämm- und Luftdichtheitsebene an der Gaube lückenlos anschließen.", ok: true },
+        { text: "Raumtemperatur auf 26 °C anheben.", ok: false },
+        { text: "Nur einen größeren Heizkörper montieren.", ok: false }
+      ], explain: "Wärmebrücken an Gaubenanschlüssen lassen sich nur durch sauberen Anschluss beheben." },
+    { id: "dd-47", cat: "Schallschutz", title: "Körperschall durch Haustechnik", reward: 1900, penalty: 2150, repLoss: 14, repGain: 5,
+      desc: "„Brummen im Obergeschoss. Befund: Klimaleitung starr an den Dachstuhl geschraubt.“",
+      options: [
+        { text: "Schallentkoppelte Schellen einsetzen und Körperschallbrücken trennen.", ok: true },
+        { text: "Sparren mit zusätzlichen Kopfbändern versteifen.", ok: false },
+        { text: "Nur die Dachdeckung schwerer wählen.", ok: false }
+      ], explain: "Starre Befestigungen übertragen Schwingungen direkt in die Holzkonstruktion." },
+    { id: "dd-48", cat: "Brandschutz", title: "Dämmstoff an Lichtkuppel", reward: 2350, penalty: 2800, repLoss: 20, repGain: 5,
+      desc: "„Auflagekranz ohne Brandriegel. Befund: Vorgabe verlangt Brandüberschlagschutz.“",
+      options: [
+        { text: "Zugelassene Brandschutz-Details und Randausbildung nach Vorgabe ausführen.", ok: true },
+        { text: "Nur den äußeren Lichtkuppelflügel tauschen.", ok: false },
+        { text: "Fuge mit normalem Montageschaum schließen.", ok: false }
+      ], explain: "Öffnungen im Dach müssen brandschutztechnisch zum Gesamtkonzept passen." },
+    { id: "dd-49", cat: "Flachdach", title: "Ablösung nach Verklebung", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Bahn löst sich streifenweise. Befund: Untergrund war bei Montage stark verstaubt.“",
+      options: [
+        { text: "Untergrund reinigen, Voranstrich/System prüfen und neu verkleben.", ok: true },
+        { text: "Mit Sandsäcken dauerhaft beschweren.", ok: false },
+        { text: "Nur die Kanten mit Heißluft anheften.", ok: false }
+      ], explain: "Haftung scheitert oft an Staub, Trennmitteln oder unpassendem Systemaufbau." },
+    { id: "dd-50", cat: "Kehle", title: "Versatz am Kehlenstoß", reward: 2100, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Wasser läuft seitlich aus. Befund: Kehlenbleche stoßen stumpf ohne Überlappung.“",
+      options: [
+        { text: "Überlappung in Fließrichtung herstellen und Kapillarführung sichern.", ok: true },
+        { text: "Stoß mit Silikonstreifen überziehen.", ok: false },
+        { text: "Kehlensteine enger zusammenschieben.", ok: false }
+      ], explain: "Stumpfe Stöße ohne Überlappung halten Schlagregen und Rückstau nicht stand." }
+];const DD_CASES = [
+    { id: "dd-01", cat: "Flachdach", title: "Blasen unter der Oberlage", reward: 2100, penalty: 2400, repLoss: 18, repGain: 5,
+      desc: "„Nach Mittagshitze wölben sich Kissen. Befund: Dämmung oben trocken, Dampfsperr-Stoß nicht verklebt.“",
+      options: [
+        { text: "Feuchte aus dem Innenraum über undichte Dampfsperr-Stöße prüfen.", ok: true },
+        { text: "Nur die Oberlage mit UV-Schutzlack nachrollen.", ok: false },
+        { text: "Kiesballast auf 120 kg/m² erhöhen und abwarten.", ok: false }
+      ], explain: "Undichte Dampfsperr-Stöße lassen Raumluft/Feuchte in den Aufbau wandern." },
+    { id: "dd-02", cat: "Kehle", title: "Feuchte an der Kehlen-Innenwand", reward: 2200, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Bei Starkregen feuchtet der Gips an der Kehle durch. Befund: Rinne frei, Aufkantungen 6 cm.“",
+      options: [
+        { text: "Seitenüberdeckung der Decksteine und Wasserführung im Kehlblech prüfen.", ok: true },
+        { text: "Fallrohr-Nennweite auf DN 120 aufbohren.", ok: false },
+        { text: "Kehlensteine mit PU-Schaum fixieren.", ok: false }
+      ], explain: "Bei hohen Abflussspitzen entscheiden Seitenüberdeckung und Zusatzabdichtung." },
+    { id: "dd-03", cat: "Bauphysik", title: "Tauwasser am Sparrenkopf", reward: 2400, penalty: 2700, repLoss: 20, repGain: 5,
+      desc: "„Nach Frost sind Sparrenköpfe feucht. Befund: 62 % Luftfeuchte innen, Unterspannbahn intakt.“",
+      options: [
+        { text: "Luftdichte Anbindung der Dampfbremse an Pfetten und Giebel prüfen.", ok: true },
+        { text: "Dunklere Decksteine bestellen für mehr Strahlungswärme.", ok: false },
+        { text: "Sparren mit diffusionsdichtem Lack versiegeln.", ok: false }
+      ], explain: "Konvektion feuchter Raumluft erzeugt Tauwasser an kalten Anschlüssen." },
+    { id: "dd-04", cat: "Schornstein", title: "Laufspur an der Kaminwange", reward: 1950, penalty: 2200, repLoss: 15, repGain: 5,
+      desc: "„Bei Westwind läuft Wasser am Kamin ab. Befund: Bleischürze sitzt, Kappleiste zeigt Haarriss.“",
+      options: [
+        { text: "Nuten-Einbindung und Kappleiste neu abdichten sowie Überlappungen prüfen.", ok: true },
+        { text: "Kamin um vier Schichten kürzen.", ok: false },
+        { text: "Nur den äußeren Ziegelstoß mit Silikon glätten.", ok: false }
+      ], explain: "Haarrisse an der Kappleiste oder offene Nuten lassen Schlagregen hinter die Einfassung." },
+    { id: "dd-05", cat: "Sturmsicherung", title: "Fehlende Steine am Ortgang", reward: 2150, penalty: 2500, repLoss: 20, repGain: 5,
+      desc: "„Nach Böen fehlen 9 Steine am Ortgang. Befund: Flächenmitte unversehrt, Klammern nur an jedem 3. Stein.“",
+      options: [
+        { text: "Windsog-Verklammerung nach Windzone und Rand-/Eckabstand nachrüsten.", ok: true },
+        { text: "Alle verbleibenden Klammern lösen für Druckausgleich.", ok: false },
+        { text: "Nur die Firstpfannen mit Mörtel festsetzen.", ok: false }
+      ], explain: "Rand- und Eckzonen tragen die höchsten Soglasten und brauchen lückenlose Sicherung." },
+    { id: "dd-06", cat: "Schiefer", title: "Abplatzungen an der Giebelfläche", reward: 2200, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Nach Frost platzen Platten ab. Befund: Nagelköpfe bündig, Hinterlüftungsspalt unter 15 mm.“",
+      options: [
+        { text: "Überdeckung, Hinterlüftungsquerschnitt und Befestigung im System prüfen.", ok: true },
+        { text: "Platten flächig mit Montagekleber ansetzen.", ok: false },
+        { text: "Auf die unterste Reihe verzichten.", ok: false }
+      ], explain: "Zu geringe Hinterlüftung und knappe Überdeckung begünstigen Frostsprengungen." },
+    { id: "dd-07", cat: "Dachfenster", title: "Kondensat am unteren Glasrand", reward: 1900, penalty: 2150, repLoss: 15, repGain: 5,
+      desc: "„Morgens steht Wasser auf der Fensterbank. Befund: Eindeckrahmen dicht, Laibung unten senkrecht.“",
+      options: [
+        { text: "Laibungsausbildung, Dampfbrems-Anschluss und Raumlüftung kontrollieren.", ok: true },
+        { text: "Eindeckrahmen um 180° gedreht montieren.", ok: false },
+        { text: "Dampfbremse am Rahmen bündig abschneiden.", ok: false }
+      ], explain: "Fehlende Warmluftführung an der unteren Laibung kühlt die Glasrandzone stark ab." },
+    { id: "dd-08", cat: "Traufe", title: "Nasses Stirnbrett trotz Rinne", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Nach Landregen tropft es vom Stirnbrett. Befund: Rinne sauber, Tropfblech endet vor dem Wulst.“",
+      options: [
+        { text: "Tropfblech-Ausladung und Führung der Unterspannbahn in die Rinne korrigieren.", ok: true },
+        { text: "Rinne mit Gegengefälle zum Ortgang hängen.", ok: false },
+        { text: "Rinneneisen-Abstand auf 1,20 m vergrößern.", ok: false }
+      ], explain: "Ohne ausreichende Tropfkante in die Rinne läuft Wasser kapillar zurück." },
+    { id: "dd-09", cat: "First", title: "Pulverschnee unter dem First", reward: 1850, penalty: 2100, repLoss: 12, repGain: 5,
+      desc: "„Nach Schneetreiben liegt Schnee auf der Dämmung. Befund: Firstband staubig, Rand verklebt.“",
+      options: [
+        { text: "Untergrund reinigen, Firstband-Breite und Andruck der Firststeine prüfen.", ok: true },
+        { text: "Firstlüftung komplett mit Dichtband schließen.", ok: false },
+        { text: "Nur die beiden Endsteine verschrauben.", ok: false }
+      ], explain: "Staubige Klebeflächen verlieren Haftung; Schlagregen und Schneestaub finden Lücken." },
+    { id: "dd-10", cat: "Schneelast", title: "Durchgebogenes Schneefanggitter", reward: 2300, penalty: 2700, repLoss: 20, repGain: 5,
+      desc: "„Nach Nassschnee verbiegt sich das Gitter. Befund: Stützen nur in der Lattung verschraubt.“",
+      options: [
+        { text: "Tragfähige Anbindung an Sparren/Konstruktion und Stützenraster nach Norm prüfen.", ok: true },
+        { text: "Gitter nur in die Decksteine einhängen.", ok: false },
+        { text: "Schneelastzone für die Sanierung ignorieren.", ok: false }
+      ], explain: "Schneerückhalt muss die Lasten sicher in tragende Bauteile ableiten." },
+    { id: "dd-11", cat: "VOB", title: "Bauherr wünscht Sonderaufbau", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Der Kunde will eine Dachneigung unter Regeldachneigung ohne Zusatzmaßnahmen.“",
+      options: [
+        { text: "Bedenken schriftlich und nachvollziehbar nach VOB/B anmelden.", ok: true },
+        { text: "Mündlich warnen und den Wunsch sofort ausführen.", ok: false },
+        { text: "Abnahmeprotokoll ohne Hinweis unterzeichnen.", ok: false }
+      ], explain: "Nur schriftliche Bedenken entlasten den Betrieb bei mangelhaften Vorgaben." },
+    { id: "dd-12", cat: "Arbeitsschutz", title: "Offene Absturzkante am Start", reward: 2250, penalty: 2800, repLoss: 22, repGain: 5,
+      desc: "„Kolonne steht bereit, Seitenschutz fehlt noch. Befund: Traufhöhe 6,2 m, kein Fangnetz.“",
+      options: [
+        { text: "Arbeiten unterbrechen, bis Seitenschutz oder PSAgA-Konzept steht.", ok: true },
+        { text: "Schnell zwei Reihen decken, dann sichern.", ok: false },
+        { text: "Verantwortung auf den Polier abwälzen.", ok: false }
+      ], explain: "Absturzsicherung ist vor Beginn der Dacharbeiten zwingend." },
+    { id: "dd-13", cat: "Entwässerung", title: "Stauwasser am Notüberlauf", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Nach Gewitter steht 8 cm Wasser. Befund: Hauptablauf teilverstopft, Notüberlauf liegt 10 cm hoch.“",
+      options: [
+        { text: "Höhenlage des Notüberlaufs, Gefälle und Wartungszugänge prüfen.", ok: true },
+        { text: "Notüberlauf verschließen, um Druck aufzubauen.", ok: false },
+        { text: "Kies über den Gully aufschütten.", ok: false }
+      ], explain: "Notentwässerungen müssen so liegen, dass keine unzulässigen Wasserlasten entstehen." },
+    { id: "dd-14", cat: "Attika", title: "Dunkler Streifen an der Decke", reward: 1950, penalty: 2150, repLoss: 15, repGain: 5,
+      desc: "„Im Winter zeichnet sich innen ein kalter Rand ab. Befund: Brüstungsdämmung unterbrochen.“",
+      options: [
+        { text: "Dämmebene an Attika und Decke lückenlos schließen.", ok: true },
+        { text: "Attikablech außen neu pulverbeschichten.", ok: false },
+        { text: "Dampfsperre als Ersatz für Dämmung nutzen.", ok: false }
+      ], explain: "Unterbrochene Dämmung an der Attika erzeugt Wärmebrücken mit Tauwassergefahr." },
+    { id: "dd-15", cat: "Fassade", title: "Feuchte hinter Bekleidung", reward: 2100, penalty: 2400, repLoss: 15, repGain: 5,
+      desc: "„Messung zeigt 24 % Holzfeuchte hinter der Fassade. Befund: Zu-/Abluftschlitze verputzt.“",
+      options: [
+        { text: "Hinterlüftungsquerschnitt sowie Zu- und Abluftöffnungen freilegen.", ok: true },
+        { text: "Alle Plattenfugen dauerelastisch versiegeln.", ok: false },
+        { text: "Bekleidung direkt auf das Mauerwerk schrauben.", ok: false }
+      ], explain: "Ohne Luftwechsel staut sich Feuchte hinter der Bekleidung." },
+    { id: "dd-16", cat: "Metalldach", title: "Wellenbildung am Nachmittag", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Bei Sonne werfen Bahnen Wellen. Befund: Hafte an beiden Enden starr verschraubt.“",
+      options: [
+        { text: "Gleitpunkte und thermische Längenausdehnung konstruktiv ermöglichen.", ok: true },
+        { text: "Schraubenanzahl verdoppeln für mehr Halt.", ok: false },
+        { text: "Wärmedehnung als kosmetischen Mangel abtun.", ok: false }
+      ], explain: "Metall braucht definierte Gleitpunkte, um Temperaturdehnungen abzubauen." },
+    { id: "dd-17", cat: "Sockel", title: "Quellender Sockelanschluss", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Unterkante quillt nach Regen. Befund: Spritzwasserzone nur 5 cm über Kiesbett.“",
+      options: [
+        { text: "Spritzwasserabstand, Abdichtung und Kapillarunterbrechung prüfen.", ok: true },
+        { text: "Nur groben Kies ohne Abdichtung nachfüllen.", ok: false },
+        { text: "Sockelkante mit Gips glätten.", ok: false }
+      ], explain: "Im Spritzwasserbereich braucht es normgerechte Abdichtung und Abstand." },
+    { id: "dd-18", cat: "PV-Montage", title: "Tropfen am Sparren nach Montage", reward: 2100, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Nach PV-Installation tropft es. Befund: Haken sitzt auf dem Ziegelrücken ohne Aussparung.“",
+      options: [
+        { text: "Haken-Aussparung, Lastabtrag und Manschetten-Dichtheit prüfen.", ok: true },
+        { text: "Solarkabel einfach durch die Bahn führen.", ok: false },
+        { text: "Unterspannbahn im Montagefeld weglassen.", ok: false }
+      ], explain: "Druck auf den Deckstein und fehlende Durchdringungssicherung führen zu Undichtigkeiten." },
+    { id: "dd-19", cat: "Korrosion", title: "Lochfraß am Rinnenübergang", reward: 2000, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Lochfraß nahe dem Ablauf. Befund: Kupfer-Fallrohr oberhalb von Zink-Rinne montiert.“",
+      options: [
+        { text: "Kontaktkorrosion abstellen und Werkstoffreihenfolge korrigieren.", ok: true },
+        { text: "Stelle mit Malerkrepp abkleben.", ok: false },
+        { text: "Als normale Patina verbuchen.", ok: false }
+      ], explain: "Edelmetall im Oberwasser kann unedlere Metalle im Unterwasser zersetzen." },
+    { id: "dd-20", cat: "Gründach", title: "Staunässe im Substrat", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Substrat bleibt tagelang nass. Befund: Kontrollschacht mit Feinteilen zugesetzt.“",
+      options: [
+        { text: "Dränage, Filtervlies und Kontrollschächte spülen und prüfen.", ok: true },
+        { text: "Substrat stärker verdichten.", ok: false },
+        { text: "Kontrollschächte überdecken.", ok: false }
+      ], explain: "Verstopfte Dränagen verhindern den Abfluss und belasten die Abdichtung." },
+    { id: "dd-21", cat: "Holzschutz", title: "Weiche Traufpfette", reward: 2300, penalty: 2650, repLoss: 18, repGain: 5,
+      desc: "„Pfette gibt beim Stechbeitel nach. Befund: Feuchtequelle war ein Riss im Traufblech.“",
+      options: [
+        { text: "Feuchteursache dauerhaft abstellen und Tragfähigkeit sanieren.", ok: true },
+        { text: "Nur mit Holzschutzfarbe überstreichen.", ok: false },
+        { text: "Deckung sofort wieder schließen.", ok: false }
+      ], explain: "Geschädigtes Tragholz muss fachgerecht beurteilt und ggf. ersetzt werden." },
+    { id: "dd-22", cat: "Wärmeschutz", title: "Überhitzung im Dachstudio", reward: 1900, penalty: 2150, repLoss: 14, repGain: 5,
+      desc: "„Im Juli 31 °C innen. Befund: Südfenster ohne außenliegenden Sonnenschutz.“",
+      options: [
+        { text: "Außenliegenden Sonnenschutz und Dämmstärke/Flächenmasse prüfen.", ok: true },
+        { text: "Nur dünne Stoffgardinen innen aufhängen.", ok: false },
+        { text: "Nachtauskühlung komplett sperren.", ok: false }
+      ], explain: "Außenliegender Sonnenschutz stoppt Strahlung, bevor sie ins Gebäude gelangt." },
+    { id: "dd-23", cat: "Schallschutz", title: "Trommeln bei Platzregen", reward: 1800, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Kunde klagt über Lärm. Befund: Dünnes Blech direkt auf Lattung ohne Trennlage.“",
+      options: [
+        { text: "Akustische Entkopplung, Trennlage und Aufbaugewicht prüfen.", ok: true },
+        { text: "Befestigungsschrauben maximal anziehen.", ok: false },
+        { text: "Nur die Innenwand neu streichen.", ok: false }
+      ], explain: "Schallbrücken und zu geringe Masse verstärken Regentrommeln." },
+    { id: "dd-24", cat: "Brandschutz", title: "Offene Fuge an der Brandwand", reward: 2400, penalty: 2850, repLoss: 22, repGain: 5,
+      desc: "„Fuge bis zur Lattung offen. Befund: Keine zugelassene Brandschutz-Abschottung.“",
+      options: [
+        { text: "Brandschutzvorgaben und geprüfte Baustoffe strikt einhalten.", ok: true },
+        { text: "Einfachen Bauschaum einbringen.", ok: false },
+        { text: "Wand nur bis Unterkante Sparren führen.", ok: false }
+      ], explain: "Brandwände müssen den Überschlag zuverlässig verhindern." },
+    { id: "dd-25", cat: "Flachdach", title: "Randablösung am Kiesfang", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Randstreifen hebt sich. Befund: Zu geringe Überlappungsbreite am Klemmprofil.“",
+      options: [
+        { text: "Klemmprofil-System, Anpressdruck und Randfixierung prüfen.", ok: true },
+        { text: "Kies vom Rand wegschieben und so lassen.", ok: false },
+        { text: "Nur die Ecken mit Dichtstoff tupfen.", ok: false }
+      ], explain: "Randfixierungen müssen Zug- und Scherkräften dauerhaft standhalten." },
+    { id: "dd-26", cat: "Kehle", title: "Moosstau in der Kehle", reward: 1900, penalty: 2150, repLoss: 14, repGain: 5,
+      desc: "„Wasser läuft über die Ziegelkante. Befund: Kehle mit Laub und Moos verdichtet.“",
+      options: [
+        { text: "Reinigung, Abflussquerschnitt und ggf. Laubschutz prüfen.", ok: true },
+        { text: "Kehlensteine mit Mörtel verstreichen.", ok: false },
+        { text: "Nur den First höher legen.", ok: false }
+      ], explain: "Verstopfte Kehlen stauen Wasser unter die angrenzende Deckung." },
+    { id: "dd-27", cat: "Bauphysik", title: "Schimmel in der Raumecke", reward: 2250, penalty: 2600, repLoss: 18, repGain: 5,
+      desc: "„Dunkler Fleck oben links. Befund: Möbel steht bündig, Oberflächentemperatur 11 °C.“",
+      options: [
+        { text: "Wärmebrücke, Luftzirkulation und Raumfeuchte gemeinsam bewerten.", ok: true },
+        { text: "Nur mit Chlorbleiche überstreichen.", ok: false },
+        { text: "Fenster im Winter dauerhaft kippen.", ok: false }
+      ], explain: "Schimmel entsteht durch Feuchte an kalten Oberflächen – reine Kosmetik hält nicht." },
+    { id: "dd-28", cat: "Schornstein", title: "Versottung am Kaminfuß", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Dunkle Verfärbung am Dachboden. Befund: Feiner Rußgeruch bei Kaminbetrieb.“",
+      options: [
+        { text: "Schornsteinfeger/Fachbetrieb einbinden und Einfassung auf Dichtheit prüfen.", ok: true },
+        { text: "Einfassung mit Gipskarton verkleiden.", ok: false },
+        { text: "Nur die äußere Blechschürze tauschen.", ok: false }
+      ], explain: "Bei Abgas-/Versottungsverdacht gehört die Prüfung immer in abgestimmte Hände." },
+    { id: "dd-29", cat: "Sturmsicherung", title: "Klappernde Firststeine", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Bei Böen klappert der First. Befund: Klammern fehlen an mehreren Firstreitern.“",
+      options: [
+        { text: "Firstbefestigung und Klammern nach Herstellervorgabe ergänzen.", ok: true },
+        { text: "Firststeine mit Silikon an den Grat kleben.", ok: false },
+        { text: "Nur den ersten Stein verschrauben.", ok: false }
+      ], explain: "Lose Firststeine sind ein typisches Sturmrisiko und müssen mechanisch gesichert sein." },
+    { id: "dd-30", cat: "Schiefer", title: "Rissige Gebinde am Traufstoß", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Feine Risse an der Traufe. Befund: Nagel zu nah am Plattenrand gesetzt.“",
+      options: [
+        { text: "Befestigungsabstände und Deckungsbild fachgerecht instand setzen.", ok: true },
+        { text: "Risse mit Acryl ausfüllen.", ok: false },
+        { text: "Traufreihe komplett weglassen.", ok: false }
+      ], explain: "Zu knappe Randabstände führen bei Last oder Frost zu Rissen im Stein." },
+    { id: "dd-31", cat: "Dachfenster", title: "Zugluft am Rollladenkasten", reward: 1900, penalty: 2150, repLoss: 14, repGain: 5,
+      desc: "„Kalter Luftzug am Fenster. Befund: Dämmkeil verrutscht, Fuge offen.“",
+      options: [
+        { text: "Dämmung und luftdichte Anschlussebene neu ausrichten.", ok: true },
+        { text: "Rollladen dauerhaft geschlossen halten.", ok: false },
+        { text: "Nur die Innenleiste fester nageln.", ok: false }
+      ], explain: "Zugluft deutet auf Leckagen in der luftdichten Ebene hin." },
+    { id: "dd-32", cat: "Traufe", title: "Überlaufende Rinne bei Platzregen", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Rinne läuft vorn über. Befund: Einlauftrichter sitzt zu nah am Giebel.“",
+      options: [
+        { text: "Gefälle, Rinnengröße und Ablaufposition prüfen.", ok: true },
+        { text: "Vorderen Rinnenrand nach oben biegen.", ok: false },
+        { text: "Rinne tiefer hängen ohne Gefälle.", ok: false }
+      ], explain: "Unterdimensionierte oder falsch geneigte Rinnen laufen bei Starkregen über." },
+    { id: "dd-33", cat: "First", title: "Undichter Gratanschluss", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Feuchte am Gratsparren. Befund: Gratband an der Kehle unterbrochen.“",
+      options: [
+        { text: "Gratband-Anschluss und Überdeckung sauber schließen.", ok: true },
+        { text: "Grat mit Bitumenspray einsprühen.", ok: false },
+        { text: "Nur die Dachfläche neu decken.", ok: false }
+      ], explain: "Übergänge am Grat müssen regensicher überlappt sein." },
+    { id: "dd-34", cat: "Schneelast", title: "Abrutschende Schneepakete", reward: 2100, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Schnee rutscht über den Gehweg. Befund: Glatte Deckung ohne Schneerückhalt.“",
+      options: [
+        { text: "Schneerückhaltesystem nach Neigung und Verkehrslage planen.", ok: true },
+        { text: "Nur ein Warnschild aufstellen.", ok: false },
+        { text: "Decksteine aufrauen.", ok: false }
+      ], explain: "Bei glatten Flächen und Verkehrswegen ist Schneerückhalt besonders wichtig." },
+    { id: "dd-35", cat: "VOB", title: "Unklare Leistungsbeschreibung", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Position ‚Anschlussarbeiten‘ ohne Materialangabe. Befund: Streit über Umfang.“",
+      options: [
+        { text: "Leistungsumfang vor Ausführung schriftlich klären und dokumentieren.", ok: true },
+        { text: "Einfach die billigste Variante einbauen.", ok: false },
+        { text: "Arbeit kommentarlos verweigern.", ok: false }
+      ], explain: "Klare Absprachen vorab vermeiden Nachtragsstreit und Mängelrügen." },
+    { id: "dd-36", cat: "Arbeitsschutz", title: "Fehlender Leiter-Kopfschutz", reward: 2150, penalty: 2550, repLoss: 18, repGain: 5,
+      desc: "„Anlegeleiter rutscht seitlich. Befund: Keine Sicherung gegen Verrutschen.“",
+      options: [
+        { text: "Leiter sichern, Überstand prüfen oder Gerüst nutzen.", ok: true },
+        { text: "Leiter auf Pappe stellen.", ok: false },
+        { text: "Nur langsam steigen.", ok: false }
+      ], explain: "Anlegeleitern müssen gegen Wegrutschen und Verdrehen gesichert sein." },
+    { id: "dd-37", cat: "Entwässerung", title: "Gluckern im Fallrohr", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Starkes Gluckern bei Regen. Befund: Belüftung/Dimensionierung am Übergang knapp.“",
+      options: [
+        { text: "Entwässerungsstrang und Übergänge auf Rückstau prüfen.", ok: true },
+        { text: "Rohrschellen fester anziehen.", ok: false },
+        { text: "Fallrohr unten verschließen.", ok: false }
+      ], explain: "Gluckern kann auf ungünstige Strömungs- oder Druckverhältnisse hinweisen." },
+    { id: "dd-38", cat: "Attika", title: "Abgehobenes Attikablech", reward: 2200, penalty: 2550, repLoss: 18, repGain: 5,
+      desc: "„Blech klappert nach Sturm. Befund: Haftstreifen-Abstand zu groß.“",
+      options: [
+        { text: "Haftstreifen-Raster und Einfassung neu befestigen.", ok: true },
+        { text: "Blech mit Silikon auf die Mauer kleben.", ok: false },
+        { text: "Kanten nach innen biegen.", ok: false }
+      ], explain: "Attikaabdeckungen brauchen ausreichende mechanische Halterung." },
+    { id: "dd-39", cat: "Fassade", title: "Ausblühungen an Fugen", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Weiße Ränder an den Plattenstößen. Befund: Schlagregen dringt in offene Fuge.“",
+      options: [
+        { text: "Fugenausbildung und Feuchteeintrag prüfen.", ok: true },
+        { text: "Ausblühungen mit Drahtbürste auf die Fläche reiben.", ok: false },
+        { text: "Platten mit Klarlack sperren.", ok: false }
+      ], explain: "Ausblühungen zeigen Feuchtetransport an – Ursache zuerst klären." },
+    { id: "dd-40", cat: "Metalldach", title: "Undichte Falz-Kreuzung", reward: 2250, penalty: 2550, repLoss: 18, repGain: 5,
+      desc: "„Tropfen am Kreuzungspunkt. Befund: Falz nicht sauber nachgearbeitet.“",
+      options: [
+        { text: "Falzgeometrie und Überlappung am Kreuzungspunkt instand setzen.", ok: true },
+        { text: "Kreuzung mit Dichtmasse zukleistern.", ok: false },
+        { text: "Nur die Schar daneben tauschen.", ok: false }
+      ], explain: "Kreuzungspunkte sind kritische Stellen und brauchen exakte Ausführung." },
+    { id: "dd-41", cat: "Sockel", title: "Feuchte Fliesen am Eingang", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Eingangsbereich bleibt nass. Befund: Traufwasser prallt auf Podestkante.“",
+      options: [
+        { text: "Tropfkante, Gefälle und Spritzschutz anpassen.", ok: true },
+        { text: "Podest mit Imprägnier-Spray fluten.", ok: false },
+        { text: "Rinne abbauen.", ok: false }
+      ], explain: "Wasserführung und Gefälle müssen vom Gebäude weggeleitet werden." },
+    { id: "dd-42", cat: "PV-Montage", title: "Gequetschte Unterspannbahn", reward: 2150, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Bahn liegt auf der Dämmung auf. Befund: Haken-Ausleger zu lang gewählt.“",
+      options: [
+        { text: "Auslegerlänge anpassen und Bahn wieder sauber führen.", ok: true },
+        { text: "Lattung komplett auf 60 mm aufdoppeln.", ok: false },
+        { text: "Quetschstelle mit Aluband überkleben und ignorieren.", ok: false }
+      ], explain: "Wenn Haken die Bahn auf die Dämmung drücken, fehlt der Ablaufabstand." },
+    { id: "dd-43", cat: "Korrosion", title: "Weißrost an neuem Blech", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Grau-weiße Beläge auf gestapelten Blechen. Befund: Pakete standen eng und feucht verpackt.“",
+      options: [
+        { text: "Pakete öffnen, belüften und Oberflächen auf Schutzschicht prüfen.", ok: true },
+        { text: "Mit Drahtbürste kräftig blank schleifen.", ok: false },
+        { text: "Nur die Oberseite mit Klarlack versiegeln.", ok: false }
+      ], explain: "Stehende Feuchte zwischen dicht gepackten Lagen erzeugt Weißrost." },
+    { id: "dd-44", cat: "Gründach", title: "Wurzeln an der Aufkantung", reward: 2300, penalty: 2650, repLoss: 18, repGain: 5,
+      desc: "„Triebe wachsen an der Attika hoch. Befund: Wurzelbahn nicht bis über den Wasserspiegel geführt.“",
+      options: [
+        { text: "Durchwurzelungsfeste Abdichtung und Hochzug bis zur Endhöhe prüfen.", ok: true },
+        { text: "Triebe nur bodennah abschneiden.", ok: false },
+        { text: "Substrat am Rand komplett abtragen.", ok: false }
+      ], explain: "Ohne durchgehenden Wurzelschutz am Hochzug können Triebe unterwandern." },
+    { id: "dd-45", cat: "Holzschutz", title: "Bläue und Risse an Sparren", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Dunkle Verfärbung an der Konterlatte. Befund: Holzfeuchte 22 %, Dach war lange ungedeckt.“",
+      options: [
+        { text: "Trocknung abwarten/sicherstellen und Tragfähigkeit vor Deckung prüfen.", ok: true },
+        { text: "Feuchtes Holz direkt mit Dampfsperre einschließen.", ok: false },
+        { text: "Nur die sichtbare Stirnseite streichen.", ok: false }
+      ], explain: "Eingeschlossene Baufeuchte im Holz erhöht das Risiko für Pilzbefall." },
+    { id: "dd-46", cat: "Wärmeschutz", title: "Kalte Deckenplatte im Bad", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Baddecke fühlt sich eiskalt an. Befund: Dämmung an der Gaubenwange unterbrochen.“",
+      options: [
+        { text: "Dämm- und Luftdichtheitsebene an der Gaube lückenlos anschließen.", ok: true },
+        { text: "Raumtemperatur auf 26 °C anheben.", ok: false },
+        { text: "Nur einen größeren Heizkörper montieren.", ok: false }
+      ], explain: "Wärmebrücken an Gaubenanschlüssen lassen sich nur durch sauberen Anschluss beheben." },
+    { id: "dd-47", cat: "Schallschutz", title: "Körperschall durch Haustechnik", reward: 1900, penalty: 2150, repLoss: 14, repGain: 5,
+      desc: "„Brummen im Obergeschoss. Befund: Klimaleitung starr an den Dachstuhl geschraubt.“",
+      options: [
+        { text: "Schallentkoppelte Schellen einsetzen und Körperschallbrücken trennen.", ok: true },
+        { text: "Sparren mit zusätzlichen Kopfbändern versteifen.", ok: false },
+        { text: "Nur die Dachdeckung schwerer wählen.", ok: false }
+      ], explain: "Starre Befestigungen übertragen Schwingungen direkt in die Holzkonstruktion." },
+    { id: "dd-48", cat: "Brandschutz", title: "Dämmstoff an Lichtkuppel", reward: 2350, penalty: 2800, repLoss: 20, repGain: 5,
+      desc: "„Auflagekranz ohne Brandriegel. Befund: Vorgabe verlangt Brandüberschlagschutz.“",
+      options: [
+        { text: "Zugelassene Brandschutz-Details und Randausbildung nach Vorgabe ausführen.", ok: true },
+        { text: "Nur den äußeren Lichtkuppelflügel tauschen.", ok: false },
+        { text: "Fuge mit normalem Montageschaum schließen.", ok: false }
+      ], explain: "Öffnungen im Dach müssen brandschutztechnisch zum Gesamtkonzept passen." },
+    { id: "dd-49", cat: "Flachdach", title: "Ablösung nach Verklebung", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Bahn löst sich streifenweise. Befund: Untergrund war bei Montage stark verstaubt.“",
+      options: [
+        { text: "Untergrund reinigen, Voranstrich/System prüfen und neu verkleben.", ok: true },
+        { text: "Mit Sandsäcken dauerhaft beschweren.", ok: false },
+        { text: "Nur die Kanten mit Heißluft anheften.", ok: false }
+      ], explain: "Haftung scheitert oft an Staub, Trennmitteln oder unpassendem Systemaufbau." },
+    { id: "dd-50", cat: "Kehle", title: "Versatz am Kehlenstoß", reward: 2100, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Wasser läuft seitlich aus. Befund: Kehlenbleche stoßen stumpf ohne Überlappung.“",
+      options: [
+        { text: "Überlappung in Fließrichtung herstellen und Kapillarführung sichern.", ok: true },
+        { text: "Stoß mit Silikonstreifen überziehen.", ok: false },
+        { text: "Kehlensteine enger zusammenschieben.", ok: false }
+      ], explain: "Stumpfe Stöße ohne Überlappung halten Schlagregen und Rückstau nicht stand." },
+           { id: "dd-51", cat: "Bauphysik", title: "Durchfeuchtete Einblasdämmung", reward: 2300, penalty: 2650, repLoss: 18, repGain: 5,
+      desc: "„Setzungen im Gefach. Befund: Dampfbremse an Kabeldurchführung eingerissen.“",
+      options: [
+        { text: "Leckage abdichten, Feuchte prüfen und Gefach fachgerecht nachfüllen.", ok: true },
+        { text: "Von außen ein Entlüftungsrohr einbohren.", ok: false },
+        { text: "Nur die Gipskartonplatte austauschen.", ok: false }
+      ], explain: "Eingerissene Dampfbremsen lassen Feuchte eindringen und führen zu Setzungen." },
+    { id: "dd-52", cat: "Schornstein", title: "Lockeres Blech am Kamin", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Kaminverkleidung klappert. Befund: Haftstreifen fehlen an der Wetterseite.“",
+      options: [
+        { text: "Befestigungspunkte ergänzen und Kappleiste auf festen Sitz prüfen.", ok: true },
+        { text: "Blech mit Bauschaum unterfüttern.", ok: false },
+        { text: "Nur die Ecke mit Klebeband sichern.", ok: false }
+      ], explain: "Schlaffe Blechverkleidungen ermüden durch Winddruck und reißen an den Rändern." },
+    { id: "dd-53", cat: "Sturmsicherung", title: "Lose Ortgangblende", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Blende steht ab. Befund: Schrauben nur in weiches Stirnbrett ohne Halt gegriffen.“",
+      options: [
+        { text: "Tragfähige Befestigung und verdeckte Halterung instand setzen.", ok: true },
+        { text: "Blende mit Baukleber anpressen.", ok: false },
+        { text: "Überstand um 10 cm kürzen.", ok: false }
+      ], explain: "Haltlose Verschraubungen lösen sich bei Böen zuerst." },
+    { id: "dd-54", cat: "Schiefer", title: "Dunkle Feuchte unter Fensterbank", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Fleck unter Gaubenfenster. Befund: Seitliche Aufkantung der Fensterbank zu niedrig.“",
+      options: [
+        { text: "Aufkantungen, Tropfkante und Anschlussabdichtung erneuern.", ok: true },
+        { text: "Fassade mit Hydrophobierung streichen.", ok: false },
+        { text: "Fensterbank nach innen kippen.", ok: false }
+      ], explain: "Zu niedrige Aufkantungen lassen Wasser seitlich in die Wand laufen." },
+    { id: "dd-55", cat: "Dachfenster", title: "Klemmender Flügel nach Sanierung", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Fenster schließt schief. Befund: Rahmen beim Einbau verspannt verschraubt.“",
+      options: [
+        { text: "Rahmen lösen, ausrichten, fachgerecht unterfüttern und neu befestigen.", ok: true },
+        { text: "Dichtungsgummi entfernen.", ok: false },
+        { text: "Mit Gewalt zuziehen.", ok: false }
+      ], explain: "Verspannte Rahmen führen zu Undichtigkeiten und Beschlagsschäden." },
+    { id: "dd-56", cat: "Traufe", title: "Riss im Rinnenboden", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Wasser tropft mittig. Befund: Längenausdehnung durch fehlenden Ausdehnungsausgleich.“",
+      options: [
+        { text: "Riss fachgerecht instand setzen und Dehnungsausgleich prüfen.", ok: true },
+        { text: "Nur ein Stück Dachpappe einlegen.", ok: false },
+        { text: "Rinneneisen entfernen.", ok: false }
+      ], explain: "Fehlende Ausdehnungsmöglichkeiten reißen Rinnenstöße und Böden auf." },
+    { id: "dd-57", cat: "First", title: "Abgeplatzter Mörtel am Grat", reward: 1850, penalty: 2100, repLoss: 13, repGain: 5,
+      desc: "„Brösel auf dem Dach. Befund: Alter Mörtelgrat gerissen und durchfeuchtet.“",
+      options: [
+        { text: "Alten Mörtel entfernen und auf mechanisch gesicherten Trockenfirst umrüsten.", ok: true },
+        { text: "Frischen Mörtel dünn über den alten streichen.", ok: false },
+        { text: "Nur die Kanten abkehren.", ok: false }
+      ], explain: "Rissiger Mörtel bietet keinen dauerhaften Sturm- und Schlagregenschutz." },
+    { id: "dd-58", cat: "Schneelast", title: "Eingedrückte Rinne nach Lawine", reward: 2250, penalty: 2600, repLoss: 18, repGain: 5,
+      desc: "„Rinne verbogen. Befund: Kein Schneerückhalt oberhalb der Traufe vorhanden.“",
+      options: [
+        { text: "Rinne/Halter erneuern und Schneerückhalt im System ergänzen.", ok: true },
+        { text: "Rinne mit Wagenheber hochdrücken.", ok: false },
+        { text: "Auf die Rinne verzichten.", ok: false }
+      ], explain: "Ohne Schneerückhalt überlasten abrutschende Massen die Traufentwässerung." },
+    { id: "dd-59", cat: "VOB", title: "Fehlende Fotodoku bei Mangel", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Streit über Vorleistung. Befund: Schadensstelle wurde vor Dokumentation geschlossen.“",
+      options: [
+        { text: "Aktuellen Zustand sauber protokollieren und Rücksprache mit Bauleitung halten.", ok: true },
+        { text: "Erinnerungsfoto aus einem anderen Projekt nachreichen.", ok: false },
+        { text: "Rechnung kommentarlos mahnen.", ok: false }
+      ], explain: "Saubere Beweissicherung ist im Mängelstreit entscheidend." },
+    { id: "dd-60", cat: "Arbeitsschutz", title: "Ungeprüftes Gerüstfeld", reward: 2200, penalty: 2650, repLoss: 20, repGain: 5,
+      desc: "„Belagbohlen fehlen an einer Ecke. Befund: Freigabe-Aushang fehlt.“",
+      options: [
+        { text: "Bereich sperren, Gerüstbauer informieren und Freigabe abwarten.", ok: true },
+        { text: "Nur über die Mitte laufen.", ok: false },
+        { text: "Bohlen aus Restmaterial selbst zuschneiden.", ok: false }
+      ], explain: "Nicht freigegebene oder unvollständige Gerüstfelder dürfen nicht betreten werden." },
+    { id: "dd-61", cat: "Flachdach", title: "Offene Naht am Gefälledämmstoß", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Stufenbildung im Belag. Befund: Nahtfahne der Vorlage nicht verschweißt.“",
+      options: [
+        { text: "Nahtbereich öffnen, trocknen und fachgerecht nachschweißen.", ok: true },
+        { text: "Fuge mit Bitumen-Spachtel glattziehen.", ok: false },
+        { text: "Kieslage über den Stoß schieben.", ok: false }
+      ], explain: "Offene Nähte lassen Feuchte unter die Bahn laufen und lösen den Belag." },
+    { id: "dd-62", cat: "Kehle", title: "Wasser hinter dem Kehlstein", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Feuchte am Sparren neben der Kehle. Befund: Aufkantung zu flach für die Dachneigung.“",
+      options: [
+        { text: "Aufkantungsprofil anpassen und Einbindung in die Unterdeckung prüfen.", ok: true },
+        { text: "Nur die Rinne im Garten reinigen.", ok: false },
+        { text: "Kehlsteine enger zusammenpressen.", ok: false }
+      ], explain: "Bei flachen Neigungen braucht die Kehle höhere Aufkantungen." },
+    { id: "dd-63", cat: "Bauphysik", title: "Feuchte Dämmung an der Kehlbalkenlage", reward: 2250, penalty: 2550, repLoss: 18, repGain: 5,
+      desc: "„Dämmstoff klamm. Befund: Überlappung der Dampfbremse am Balken nicht abgeklebt.“",
+      options: [
+        { text: "Luftdichtheit mit Systemklebeband herstellen und Feuchte kontrollieren.", ok: true },
+        { text: "Dampfbremse mit Tackerklammern dichten.", ok: false },
+        { text: "Nur die Deckenverkleidung streichen.", ok: false }
+      ], explain: "Tackerklammern allein dichten nicht; Stöße müssen verklebt sein." },
+    { id: "dd-64", cat: "Schornstein", title: "Rissige Abdeckplatte am Kamin", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Durchfeuchtung im oberen Mauerwerk. Befund: Betonplatte ohne Tropfnase gerissen.“",
+      options: [
+        { text: "Abdeckung mit Tropfkante erneuern und Anschlussfuge ausbilden.", ok: true },
+        { text: "Riss mit Gips verstreichen.", ok: false },
+        { text: "Kaminkopf mit Folie umwickeln.", ok: false }
+      ], explain: "Ohne Tropfnase läuft Wasser in die Kaminwange und sprengt bei Frost." },
+    { id: "dd-65", cat: "Sturmsicherung", title: "Aufgebogene Ortgangpfannen", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Kante steht hoch. Befund: Ortgangklammern an der Windseite vergessen.“",
+      options: [
+        { text: "Ortgangpfannen ausrichten und systemgerecht verklammern/verschrauben.", ok: true },
+        { text: "Mit Bauschaum unterlegen.", ok: false },
+        { text: "Nur den Firststein schwerer wählen.", ok: false }
+      ], explain: "Ungesicherte Ortgangpfannen heben sich bei Böen zuerst." },
+    { id: "dd-66", cat: "Schiefer", title: "Klappernde Gebinde bei Föhn", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Rasseln am Giebel. Befund: Schieferstifte an drei Platten gelockert.“",
+      options: [
+        { text: "Befestigung erneuern und Deckung auf Sitz prüfen.", ok: true },
+        { text: "Gebinde mit Silikon an der Lattung fixieren.", ok: false },
+        { text: "Nur die untere Reihe tauschen.", ok: false }
+      ], explain: "Gelockerte Stifte führen zu Bewegung und Bruch bei Wind." },
+    { id: "dd-67", cat: "Dachfenster", title: "Tauwasser am Blendrahmen", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Tropfen an der inneren Laibung. Befund: Dämmkragen falsch herum montiert.“",
+      options: [
+        { text: "Dämmkragen korrekt einbauen und Wärmebrücke beseitigen.", ok: true },
+        { text: "Fenster komplett zuschäumen.", ok: false },
+        { text: "Nur den Griff nachstellen.", ok: false }
+      ], explain: "Ein falsch sitzender Dämmkragen lässt Kälte an den Rahmen." },
+    { id: "dd-68", cat: "Traufe", title: "Verstopfter Rinneneinlauf", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Wasser steht in der Rinne. Befund: Laubfangkorb komplett zugesetzt.“",
+      options: [
+        { text: "Rinne und Einlauf reinigen, Wartungsintervall festlegen.", ok: true },
+        { text: "Fallrohr unten abschneiden.", ok: false },
+        { text: "Rinne höher hängen.", ok: false }
+      ], explain: "Freie Einläufe sind Voraussetzung für sichere Entwässerung." },
+    { id: "dd-69", cat: "First", title: "Abrutschender Firstreiter", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Firststein wandert seitlich. Befund: Firstlatte nicht hoch genug gesetzt.“",
+      options: [
+        { text: "Firstlatte/Halterung nach Vorgabe ausrichten und neu befestigen.", ok: true },
+        { text: "Steine mit Mörtel festkleben.", ok: false },
+        { text: "Nur den Mittelstein verschrauben.", ok: false }
+      ], explain: "Fehlende Höhen- und Seitensicherung lässt Firststeine wandern." },
+    { id: "dd-70", cat: "Schneelast", title: "Ausgerissene Schneefangstütze", reward: 2300, penalty: 2650, repLoss: 18, repGain: 5,
+      desc: "„Halter aus dem Dach gerissen. Befund: Zu kurze Schrauben nur in der Schalung.“",
+      options: [
+        { text: "Tragfähige Befestigung im Sparren herstellen und Bruchstelle abdichten.", ok: true },
+        { text: "Loch nur mit Dichtmasse füllen.", ok: false },
+        { text: "Stütze weglassen.", ok: false }
+      ], explain: "Schneefangstützen müssen in tragfähigem Holz verankert sein." },
+    { id: "dd-71", cat: "VOB", title: "Nachtrag ohne Freigabe ausgeführt", reward: 2150, penalty: 2500, repLoss: 17, repGain: 5,
+      desc: "„Zusatzarbeit erledigt, Kunde zahlt nicht. Befund: Keine schriftliche Vereinbarung.“",
+      options: [
+        { text: "Künftig Nachträge vor Ausführung schriftlich ankündigen und freigeben lassen.", ok: true },
+        { text: "Mahnbescheid ohne Nachweis schicken.", ok: false },
+        { text: "Baustelle einfach schließen.", ok: false }
+      ], explain: "Vorherige Abstimmung schützt vor Zahlungsausfällen." },
+    { id: "dd-72", cat: "Arbeitsschutz", title: "Fehlende Dachfanggerüste", reward: 2250, penalty: 2700, repLoss: 20, repGain: 5,
+      desc: "„Steile Sanierung ohne Fanggerüst. Befund: Neigung 48°, Absturzhöhe 5,5 m.“",
+      options: [
+        { text: "Fanggerüst bzw. geeignete Absturzsicherung vorab aufbauen.", ok: true },
+        { text: "Nur mit flachen Schuhen arbeiten.", ok: false },
+        { text: "Auf die Traufe verzichten.", ok: false }
+      ], explain: "Bei steilen Dächern sind Fangmaßnahmen Pflicht." },
+    { id: "dd-73", cat: "Entwässerung", title: "Rückstau am Gully-Kragen", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Feuchte unter dem Gully. Befund: Anschlussmanschette nicht plan verklebt.“",
+      options: [
+        { text: "Gully ausbauen, Untergrund prüfen und Manschette sauber einbinden.", ok: true },
+        { text: "Von oben mit Teer vergießen.", ok: false },
+        { text: "Kies auf den Gully schütten.", ok: false }
+      ], explain: "Undichte Gully-Flansche führen zu Durchfeuchtung im Aufbau." },
+    { id: "dd-74", cat: "Attika", title: "Rissige Eckausbildung am Blech", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Ecke aufgerissen. Befund: Scharfkantige Biegung ohne Ausdehnungsreserve.“",
+      options: [
+        { text: "Eckstück mit passender Dehnung/Überlappung neu anfertigen.", ok: true },
+        { text: "Riss mit Klebeband überziehen.", ok: false },
+        { text: "Nur die Ecke abschneiden.", ok: false }
+      ], explain: "Ecken an Attiken brauchen saubere Radien und Überlappungen." },
+    { id: "dd-75", cat: "Fassade", title: "Algenbildung an Nordfassade", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Grüner Belag im Schatten. Befund: Kein baulicher Schaden, nur Feuchtefilm.“",
+      options: [
+        { text: "Schonend reinigen, Tropfkanten prüfen und ggf. Pflegeschutz abstimmen.", ok: true },
+        { text: "Mit Hochdruck direkt in die Fugen strahlen.", ok: false },
+        { text: "Platten komplett abreißen.", ok: false }
+      ], explain: "Zu hoher Druck kann Fugen und Oberflächen beschädigen." },
+    { id: "dd-76", cat: "Metalldach", title: "Klappern der Falzscharen bei Wind", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Schlagende Geräusche nachts. Befund: Haftstreifen zu weit auseinander.“",
+      options: [
+        { text: "Haftabstände prüfen und mechanische Sicherung ergänzen.", ok: true },
+        { text: "Scharen mit Silikon an die Schalung kleben.", ok: false },
+        { text: "Nur die Traufe beschweren.", ok: false }
+      ], explain: "Zu große Haftabstände lassen Scharen im Wind schwingen." },
+    { id: "dd-77", cat: "Sockel", title: "Aufsteigende Feuchte am Putz", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Putz bröselt 30 cm über Boden. Befund: Querschnittsabdichtung fehlt.“",
+      options: [
+        { text: "Abdichtungsebene prüfen und Sockelaufbau fachgerecht sanieren.", ok: true },
+        { text: "Nur neuen Gipsputz aufziehen.", ok: false },
+        { text: "Mit Fassadenfarbe streichen.", ok: false }
+      ], explain: "Ohne Abdichtung zieht Feuchte immer wieder in den Putz." },
+    { id: "dd-78", cat: "PV-Montage", title: "Gebrochener Deckstein am Haken", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Splitter unter der Modulreihe. Befund: Haken drückt direkt auf den Stein.“",
+      options: [
+        { text: "Stein tauschen, Aussparung nacharbeiten und Lastabtrag prüfen.", ok: true },
+        { text: "Bruchstücke mit Klebeband fixieren.", ok: false },
+        { text: "Nur den Haken fester anziehen.", ok: false }
+      ], explain: "Gebrochene Decksteine müssen ersetzt werden, sonst dringt Wasser ein." },
+    { id: "dd-79", cat: "Korrosion", title: "Rost an Schraubköpfen", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Braune Läufer am Blech. Befund: Falsche Schraubenqualität ohne Korrosionsschutz.“",
+      options: [
+        { text: "Ungeeignete Schrauben tauschen und Dichtscheiben prüfen.", ok: true },
+        { text: "Nur mit Lack übertupfen.", ok: false },
+        { text: "Schrauben weiter eindrehen.", ok: false }
+      ], explain: "Materialverträglichkeit gilt auch für Befestiger und Dichtscheiben." },
+    { id: "dd-80", cat: "Gründach", title: "Ausspülungen am Rand", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Substrat wandert in die Rinne. Befund: Filterschicht am Kiesstreifen unterbrochen.“",
+      options: [
+        { text: "Filtervlies und Kiesstreifen lückenlos wiederherstellen.", ok: true },
+        { text: "Rinne mit Substrat auffüllen.", ok: false },
+        { text: "Nur die Pflanzen dichter setzen.", ok: false }
+      ], explain: "Filter- und Kiesstreifen halten Substrat von Entwässerungen fern." },
+    { id: "dd-81", cat: "Holzschutz", title: "Verzogene Konterlatte", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Welliges Deckbild. Befund: Latten zu spät montiert, Feuchte ungleichmäßig.“",
+      options: [
+        { text: "Verzogene Latten tauschen und Ebene vor Deckung ausrichten.", ok: true },
+        { text: "Decksteine mit Gewalt flach klopfen.", ok: false },
+        { text: "Nur den First ausgleichen.", ok: false }
+      ], explain: "Ein sauberes Lattenraster ist Pflicht für ein dichtes Deckbild." },
+    { id: "dd-82", cat: "Wärmeschutz", title: "Zugige Dämmfugen am Kniestock", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Kalte Zone hinter Fußleiste. Befund: Dämmplatten gestoßen ohne Versatz.“",
+      options: [
+        { text: "Dämmung dicht gestoßen ausführen und Anschlussfugen schließen.", ok: true },
+        { text: "Nur die Fußleiste dicker wählen.", ok: false },
+        { text: "Heizung im Flur abschalten.", ok: false }
+      ], explain: "Offene Fugen in der Dämmebene mindern den Wärmeschutz deutlich." },
+    { id: "dd-83", cat: "Schallschutz", title: "Lärm durch Dachrinne bei Regen", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Lautes Plätschern am Schlafzimmer. Befund: Fallrohr ohne Schalldämmung an Wand.“",
+      options: [
+        { text: "Schallgedämmte Rohrschellen und Einlaufberuhigung prüfen.", ok: true },
+        { text: "Fallrohr mit Schaum füllen.", ok: false },
+        { text: "Rinne abbauen.", ok: false }
+      ], explain: "Entkoppelte Schellen reduzieren Körperschall an der Fassade." },
+    { id: "dd-84", cat: "Brandschutz", title: "Fehlende Abschottung an Kabeln", reward: 2350, penalty: 2750, repLoss: 20, repGain: 5,
+      desc: "„Leitungsbündel durch Brandwand. Befund: Keine Brandabschottung vorhanden.“",
+      options: [
+        { text: "Zugelassene Abschottung nach Vorgabe einbauen lassen.", ok: true },
+        { text: "Loch mit normalem Silikon schließen.", ok: false },
+        { text: "Kabel kürzen.", ok: false }
+      ], explain: "Durchführungen durch Brandwände müssen brandschutztechnisch gesichert sein." },
+    { id: "dd-85", cat: "Flachdach", title: "Blasen nach Heißbitumen-Arbeiten", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Kleine Blasen auf der Fläche. Befund: Restfeuchte auf der Unterlage.“",
+      options: [
+        { text: "Untergrundtrocknung sicherstellen und schadhafte Stellen sanieren.", ok: true },
+        { text: "Mit Heißluft einfach plattdrücken.", ok: false },
+        { text: "Kies doppelt so hoch aufbringen.", ok: false }
+      ], explain: "Feuchte unter Heißbitumen verdampft und wirft Blasen." },
+    { id: "dd-86", cat: "Kehle", title: "Rissige Kehlenauskleidung", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Tropfen am Dachboden. Befund: Blechstoß durch Temperaturwechsel eingerissen.“",
+      options: [
+        { text: "Schadhaften Bereich erneuern und Dehnungsausgleich einplanen.", ok: true },
+        { text: "Riss mit Dichtband überkleben.", ok: false },
+        { text: "Nur die Ziegel daneben tauschen.", ok: false }
+      ], explain: "Risse in der Kehlenauskleidung müssen fachgerecht instand gesetzt werden." },
+    { id: "dd-87", cat: "Bauphysik", title: "Feuchte an der Sparren-Unterseite", reward: 2200, penalty: 2500, repLoss: 17, repGain: 5,
+      desc: "„Kondensatbildung im Winter. Befund: Dampfbremse nicht an Mauerwerk angeschlossen.“",
+      options: [
+        { text: "Anschluss mit geeignetem Dichtstoff/Kleber luftdicht herstellen.", ok: true },
+        { text: "Sparren mit Klarlack streichen.", ok: false },
+        { text: "Nur den Raum stärker heizen.", ok: false }
+      ], explain: "Ohne dichten Mauerwerksanschluss dringt feuchte Raumluft ein." },
+    { id: "dd-88", cat: "Schornstein", title: "Feuchte Flecken unter Kaminblech", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Fleck an der Decke. Befund: Schürze zu kurz über die Deckung geführt.“",
+      options: [
+        { text: "Schürzenlänge und Überdeckung nach Fachregel korrigieren.", ok: true },
+        { text: "Fleck mit Wandfarbe überdecken.", ok: false },
+        { text: "Kamin neu verputzen.", ok: false }
+      ], explain: "Zu kurze Schürzen lassen Schlagregen unter die Deckung laufen." },
+    { id: "dd-89", cat: "Sturmsicherung", title: "Lose Decksteine in der Eckzone", reward: 2200, penalty: 2550, repLoss: 18, repGain: 5,
+      desc: "„Steine klappern bei Wind. Befund: Nur jeder 4. Stein verklammert.“",
+      options: [
+        { text: "Eckzone nach Windlast-Vorgabe lückenlos verklammern.", ok: true },
+        { text: "Steine mit Silikonpunkten sichern.", ok: false },
+        { text: "Nur die Firststeine verschrauben.", ok: false }
+      ], explain: "In Eckzonen ist die Verklammerungsdichte besonders hoch." },
+    { id: "dd-90", cat: "Schiefer", title: "Abplatzende Kanten an Platten", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Splitter am Boden. Befund: Zu scharfe Schneidwerkzeuge oder falsche Lagerung.“",
+      options: [
+        { text: "Beschädigte Platten tauschen und Zuschnitt/Lagerung prüfen.", ok: true },
+        { text: "Kanten mit Schleifpapier runden und lassen.", ok: false },
+        { text: "Nur die Rinne reinigen.", ok: false }
+      ], explain: "Beschädigte Platten können Feuchte aufnehmen und abplatzen." },
+    { id: "dd-91", cat: "Dachfenster", title: "Wasser am unteren Flügel", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Tropfen nach Regen. Befund: Entwässerungskanäle am Rahmen verstopft.“",
+      options: [
+        { text: "Entwässerungskanäle reinigen und Eindeckrahmen prüfen.", ok: true },
+        { text: "Flügel dauerhaft verriegeln.", ok: false },
+        { text: "Dichtungsgummi abschneiden.", ok: false }
+      ], explain: "Verstopfte Kanäle stauen Regenwasser am Rahmen." },
+    { id: "dd-92", cat: "Traufe", title: "Rücklaufendes Wasser am Stirnbrett", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Holz gammelt unter Rinne. Befund: Tropfkante fehlt komplett.“",
+      options: [
+        { text: "Tropfblech nachrüsten und sauber in die Rinne führen.", ok: true },
+        { text: "Stirnbrett mit Folie verkleiden.", ok: false },
+        { text: "Rinne tiefer hängen.", ok: false }
+      ], explain: "Eine Tropfkante verhindert kapillaren Rücklauf ans Holz." },
+    { id: "dd-93", cat: "First", title: "Schlagregen unter Firstband", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Feuchte auf der Dämmung. Befund: Firstband an einer Seite abgelöst.“",
+      options: [
+        { text: "Firstband erneuern, Untergrund säubern und anpressen.", ok: true },
+        { text: "Firststeine mit Mörtel einschlämmen.", ok: false },
+        { text: "Nur die Endkappen tauschen.", ok: false }
+      ], explain: "Abgelöste Firstbänder lassen Schlagregen eindringen." },
+    { id: "dd-94", cat: "Schneelast", title: "Durchgebogene Schneefangrohre", reward: 2250, penalty: 2600, repLoss: 18, repGain: 5,
+      desc: "„Rohre hängen durch. Befund: Stützenabstand zu groß für Schneelastzone.“",
+      options: [
+        { text: "Stützenabstand verkleinern und System nach Vorgabe auslegen.", ok: true },
+        { text: "Rohre mit Draht hochbinden.", ok: false },
+        { text: "Nur die Enden kürzen.", ok: false }
+      ], explain: "Zu große Stützenabstände führen zu Durchbiegung und Ausfall." },
+    { id: "dd-95", cat: "VOB", title: "Unvollständige Mängelrüge", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Kunde rügt pauschal ‚Dach undicht‘. Befund: Keine genaue Lokalisierung.“",
+      options: [
+        { text: "Gemeinsame Begehung vereinbaren und Befund schriftlich festhalten.", ok: true },
+        { text: "Mängelrüge pauschal ablehnen.", ok: false },
+        { text: "Sofort das ganze Dach neu decken.", ok: false }
+      ], explain: "Eine klare Bestandsaufnahme schafft Rechtssicherheit für beide Seiten." },
+    { id: "dd-96", cat: "Arbeitsschutz", title: "Fehlende PSA bei Dacharbeiten", reward: 2200, penalty: 2650, repLoss: 20, repGain: 5,
+      desc: "„Mitarbeiter ohne Schutzhelm/Schuhe. Befund: Baustellenstart läuft.“",
+      options: [
+        { text: "PSA vollständig ausgeben bzw. Arbeit bis dahin stoppen.", ok: true },
+        { text: "Nur bei Kontrollen tragen.", ok: false },
+        { text: "Auf den Helm verzichten.", ok: false }
+      ], explain: "Persönliche Schutzausrüstung ist verbindlich." },
+    { id: "dd-97", cat: "Entwässerung", title: "Verstopftes Fallrohr am Knie", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Wasser läuft oben über. Befund: Laubstopfen im Kniebereich.“",
+      options: [
+        { text: "Rohr reinigen, Revisionsöffnung prüfen und Laubschutz anpassen.", ok: true },
+        { text: "Fallrohr unten verschließen.", ok: false },
+        { text: "Rinne abbauen.", ok: false }
+      ], explain: "Verstopfungen im Knie stauen das Wasser bis in die Rinne." },
+    { id: "dd-98", cat: "Attika", title: "Feuchte unter Attika-Abdeckung", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Mauerwerk feucht. Befund: Abdichtung nicht über die Attika geführt.“",
+      options: [
+        { text: "Abdichtung bis über die Attika führen und Blechanschluss prüfen.", ok: true },
+        { text: "Nur außen streichen.", ok: false },
+        { text: "Blech mit Silikon abdichten.", ok: false }
+      ], explain: "Ohne durchgehende Abdichtung dringt Wasser in die Brüstung." },
+    { id: "dd-99", cat: "Fassade", title: "Risse an Plattenstößen", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Haarrisse an Fugen. Befund: Fehlende Dehnfuge bei großen Platten.“",
+      options: [
+        { text: "Fugenbild und Befestigung nach Herstellervorgabe prüfen.", ok: true },
+        { text: "Risse mit Gips glätten.", ok: false },
+        { text: "Nur überstreichen.", ok: false }
+      ], explain: "Fehlende Dehnfugen führen zu Spannungsrissen." },
+    { id: "dd-100", cat: "Metalldach", title: "Undichter Traufanschluss", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Tropfen an der Traufe. Befund: Scharen nicht sauber umgebördelt.“",
+      options: [
+        { text: "Traufausbildung und Bördelung fachgerecht instand setzen.", ok: true },
+        { text: "Mit Dichtmasse zukleben.", ok: false },
+        { text: "Nur die Rinne tauschen.", ok: false }
+      ], explain: "Saubere Bördelungen an der Traufe verhindern Rücklauf und Leckagen." },
+           { id: "dd-101", cat: "Flachdach", title: "Aufgewölbte Naht am Dachrand", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Naht steht hoch. Befund: Zu geringe Überlappungsbreite bei der Kaltschweißung.“",
+      options: [
+        { text: "Nahtbereich öffnen, säubern und systemgerecht neu verschweißen.", ok: true },
+        { text: "Kante mit Bitumenpaste glattstreichen.", ok: false },
+        { text: "Kies über den Nahtstreifen schaufeln.", ok: false }
+      ], explain: "Zu schmale oder mangelhaft geschlossene Nähte lösen sich unter Wind- und Feuchtelast." },
+    { id: "dd-102", cat: "Kehle", title: "Feuchte im Sparrenwinkel", reward: 2100, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Flecken nach Schauer. Befund: Kehlblech-Aufkantung durch Laub abgedeckt.“",
+      options: [
+        { text: "Kehle reinigen, Seitenüberdeckung prüfen und Wasserführung freilegen.", ok: true },
+        { text: "Rinne unten mit Stopfen verschließen.", ok: false },
+        { text: "Kehlensteine mit Mörtel verpressen.", ok: false }
+      ], explain: "Aufgestauter Schmutz lenkt Wasser seitlich über die Aufkantung." },
+    { id: "dd-103", cat: "Bauphysik", title: "Feuchter Dämmkeil am First", reward: 2250, penalty: 2550, repLoss: 17, repGain: 5,
+      desc: "„Kondensat am Spitzboden. Befund: Dampfbremse am Firststoß nicht verklebt.“",
+      options: [
+        { text: "Stoß mit Systemklebeband luftdicht schließen und Trocknung prüfen.", ok: true },
+        { text: "Firstlüftung komplett mit Folie zukleben.", ok: false },
+        { text: "Nur die Gipskartonplatte neu streichen.", ok: false }
+      ], explain: "Undichte Firststöße lassen warme Raumluft in den kalten Bereich strömen." },
+    { id: "dd-104", cat: "Schornstein", title: "Abplatzender Putz an der Wange", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Putz löst sich über dem Dach. Befund: Kehlnut nicht fachgerecht verschlossen.“",
+      options: [
+        { text: "Kehlnut ausräumen, neu abdichten und Kappleiste kontrollieren.", ok: true },
+        { text: "Riss mit Acryl überziehen.", ok: false },
+        { text: "Nur außen mit Fassadenfarbe rollen.", ok: false }
+      ], explain: "Eindringendes Wasser sprengt bei Frost den Putz von der Wange." },
+        { id: "dd-105", cat: "Sturmsicherung", title: "Verschobene Steine im Randfeld", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Reihe wirkt schief. Befund: Klammern nur an jedem zweiten Stein gesetzt.“",
+      options: [
+        { text: "Randfeld nach Windzone neu ausrichten und Verklammerung ergänzen.", ok: true },
+        { text: "Nur die unterste Reihe mit Mörtel sichern.", ok: false },
+        { text: "Klammern komplett entfernen.", ok: false }
+      ], explain: "Im Randfeld wirken hohe Sogkräfte; die Klammerdichte muss passen." },
+    { id: "dd-106", cat: "Schiefer", title: "Riss an der Ortgangplatte", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Ecke abgebrochen. Befund: Stift zu nah am Rand eingeschlagen.“",
+      options: [
+        { text: "Platte ersetzen, Randabstand einhalten und Deckung prüfen.", ok: true },
+        { text: "Bruchstück mit Montagekleber ankleben.", ok: false },
+        { text: "Nur die Fuge mit Dichtstoff füllen.", ok: false }
+      ], explain: "Zu geringe Randabstände schwächen die Schieferplatte bei Lastwechseln." },
+    { id: "dd-107", cat: "Dachfenster", title: "Schwitzwasser an der Dichtung", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Perlenbildung am Rahmen. Befund: Hohe Luftfeuchte im Bad, Lüftung unzureichend.“",
+      options: [
+        { text: "Lüftungskonzept prüfen und Anschlüsse auf Wärmebrücken kontrollieren.", ok: true },
+        { text: "Dichtungsgummi mit Fett komplett zukleben.", ok: false },
+        { text: "Flügel dauerhaft auf Kipplüftung lassen.", ok: false }
+      ], explain: "Dauerhafte Feuchtespitzen schlagen sich zuerst an den kältesten Randzonen nieder." },
+    { id: "dd-108", cat: "Traufe", title: "Wasser hinter dem Traufblech", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Feuchte an der Schalung. Befund: Unterspannbahn endet vor dem Traufblech.“",
+      options: [
+        { text: "Bahn sauber in das Traufblech führen und Tropfkante herstellen.", ok: true },
+        { text: "Traufblech nach unten biegen und so lassen.", ok: false },
+        { text: "Rinne tiefer setzen ohne Gefälle.", ok: false }
+      ], explain: "Ohne saubere Führung der Unterspannbahn läuft Wasser in die Schalung." },
+    { id: "dd-109", cat: "First", title: "Loses Firstanschlussstück", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Endstück wackelt. Befund: Schraube im weichen Kunststoffdübel ausgerissen.“",
+      options: [
+        { text: "Tragfähige Befestigung erneuern und Sitz aller Firststeine prüfen.", ok: true },
+        { text: "Endstück mit Silikon anpressen.", ok: false },
+        { text: "Nur den Nachbarstein festkleben.", ok: false }
+      ], explain: "Firstabschlüsse müssen mechanisch sicher verankert sein." },
+    { id: "dd-110", cat: "Schneelast", title: "Verformte Schneefanghalter", reward: 2250, penalty: 2600, repLoss: 18, repGain: 5,
+      desc: "„Halter nach Tauwetter verbogen. Befund: Zu geringe Materialstärke für die Zone.“",
+      options: [
+        { text: "System auf passende Tragfähigkeit umrüsten und Dachhaut prüfen.", ok: true },
+        { text: "Halter mit Hammer gerade klopfen.", ok: false },
+        { text: "Nur die äußeren Rohre entfernen.", ok: false }
+      ], explain: "Unterdimensionierte Halter versagen bei Nassschnee und gefährden die Deckung." },
+    { id: "dd-111", cat: "VOB", title: "Abweichende Materialstärke geliefert", reward: 2100, penalty: 2400, repLoss: 15, repGain: 5,
+      desc: "„Blech hat 0,6 mm statt 0,7 mm. Befund: Noch nicht eingebaut.“",
+      options: [
+        { text: "Einbau stoppen, Reklamation auslösen und Freigabe/Tausch klären.", ok: true },
+        { text: "Trotzdem einbauen und später Rabatt fordern.", ok: false },
+        { text: "Nur auf der Rechnung verschweigen.", ok: false }
+      ], explain: "Vor dem Einbau lässt sich eine falsche Materialstärke sauber klären." },
+    { id: "dd-112", cat: "Arbeitsschutz", title: "Fehlende Ausstiegssicherung", reward: 2200, penalty: 2650, repLoss: 20, repGain: 5,
+      desc: "„Leiterausstieg ohne Geländer. Befund: Absturzkante direkt neben dem Ausstieg.“",
+      options: [
+        { text: "Ausstieg mit Seitenschutz sichern oder sicheren Zugang herstellen.", ok: true },
+        { text: "Nur zügig aussteigen.", ok: false },
+        { text: "Leiter schräg an die Rinne stellen.", ok: false }
+      ], explain: "Der Übergang vom Zugang aufs Dach ist eine typische Unfallstelle." },
+    { id: "dd-113", cat: "Entwässerung", title: "Pfützenbildung am Innenablauf", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Wasser bleibt 2 cm hoch stehen. Befund: Gefälledämmung am Gully falsch verlegt.“",
+      options: [
+        { text: "Gefälle zum Ablauf prüfen und Aufbau/Abdichtung beurteilen.", ok: true },
+        { text: "Kieshügel um den Gully aufschütten.", ok: false },
+        { text: "Ablaufsieb entfernen.", ok: false }
+      ], explain: "Stehendes Wasser belastet Nähte und beschleunigt Verschmutzung." },
+    { id: "dd-114", cat: "Attika", title: "Blasen an der Attika-Bahn", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Wölbungen am Hochzug. Befund: Keine vollflächige Anbindung an der Ecke.“",
+      options: [
+        { text: "Hochzug fachgerecht prüfen, öffnen und neu verkleben/verschweißen.", ok: true },
+        { text: "Blasen mit Nadel aufstechen und lassen.", ok: false },
+        { text: "Nur das Deckblech fester drücken.", ok: false }
+      ], explain: "Hohlräume am Hochzug begünstigen mechanische Beschädigung und Feuchte." },
+    { id: "dd-115", cat: "Fassade", title: "Verfärbung unter Lüftungsschlitz", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Dunkle Fahne nach Regen. Befund: Fehlende Tropfkante am Profil.“",
+      options: [
+        { text: "Tropfkante ergänzen und Luftspalt auf Verschmutzung prüfen.", ok: true },
+        { text: "Schlitz mit Dichtmasse schließen.", ok: false },
+        { text: "Nur den Putz neu streichen.", ok: false }
+      ], explain: "Ohne Tropfkante läuft Wasser an der Fassade entlang und verschmutzt sie." },
+    { id: "dd-116", cat: "Metalldach", title: "Undichte Falz-Endkappe", reward: 2100, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Tropfen an der Traufe. Befund: Falzabschluss nicht sauber umgefalzt.“",
+      options: [
+        { text: "Falzabschluss öffnen, nacharbeiten und dicht verschließen.", ok: true },
+        { text: "Mit Silikon von außen zukleben.", ok: false },
+        { text: "Nur die Rinne tauschen.", ok: false }
+      ], explain: "Offene Falzenden lassen Schlagregen und Kapillarwasser eindringen." },
+    { id: "dd-117", cat: "Sockel", title: "Abplatzender Sockelputz", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Schalen lösen sich. Befund: Sockelabdichtung nicht bis über Spritzwasser geführt.“",
+      options: [
+        { text: "Abdichtungshöhe prüfen und Sockelaufbau fachgerecht erneuern.", ok: true },
+        { text: "Nur neuen Reibeputz aufziehen.", ok: false },
+        { text: "Mit Tiefgrund einsprühen.", ok: false }
+      ], explain: "Feuchte im Sockel sprengt ungeeignete Putze ab." },
+    { id: "dd-118", cat: "PV-Montage", title: "Scheuerstelle an Solarkabeln", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Kabel liegt auf scharfer Kante. Befund: Keine Befestigung/Schutzführung.“",
+      options: [
+        { text: "Kabel sauber fixieren, scheuersicher führen und Mantel prüfen.", ok: true },
+        { text: "Kabel mit Isolierband umwickeln und liegen lassen.", ok: false },
+        { text: "Nur die Module höher setzen.", ok: false }
+      ], explain: "Scheuernde Leitungen sind ein Brand- und Ausfallrisiko." },
+    { id: "dd-119", cat: "Korrosion", title: "Dunkle Flecken an Zinkrinne", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Verfärbung unter Blitzableiter. Befund: Ungeeigneter Kontaktwerkstoff.“",
+      options: [
+        { text: "Werkstoffverträglichkeit prüfen und Trennung/Ersatz abstimmen.", ok: true },
+        { text: "Flecken mit Stahlwolle abschrubben.", ok: false },
+        { text: "Als normale Alterung ignorieren.", ok: false }
+      ], explain: "Fremdmetalle im Kontakt können Korrosion auslösen." },
+    { id: "dd-120", cat: "Gründach", title: "Unkrautdurchwuchs am Kiesrand", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Tiefwurzelnde Pflanzen im Randstreifen. Befund: Substrat in den Kies geweht.“",
+      options: [
+        { text: "Pflanzen entfernen, Kiesstreifen reinigen und Wurzelschutz prüfen.", ok: true },
+        { text: "Herbizid direkt auf die Abdichtung sprühen.", ok: false },
+        { text: "Randstreifen mit Beton vergießen.", ok: false }
+      ], explain: "Saubere Randstreifen halten Bewuchs von Anschlüssen fern." },
+    { id: "dd-121", cat: "Holzschutz", title: "Feuchte Sparrenfüße", reward: 2250, penalty: 2600, repLoss: 18, repGain: 5,
+      desc: "„Weiches Holz an der Traufe. Befund: Rinnenüberlauf über Jahre.“",
+      options: [
+        { text: "Entwässerung instand setzen und Holzschaden fachgerecht sanieren.", ok: true },
+        { text: "Nur die Rinne höher hängen.", ok: false },
+        { text: "Sparren mit Dichtmasse umhüllen.", ok: false }
+      ], explain: "Dauerhafte Nässe schädigt die Tragstruktur." },
+    { id: "dd-122", cat: "Wärmeschutz", title: "Kalte Zone am Dachschrägen-Stoß", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Temperaturabfall um 4 K. Befund: Dämmung an der Kehle gestaucht.“",
+      options: [
+        { text: "Dämmstoff lückenlos und ungestaucht einbauen.", ok: true },
+        { text: "Nur die Tapete wechseln.", ok: false },
+        { text: "Raumthermostat höher drehen.", ok: false }
+      ], explain: "Gestauchte Dämmung verliert Wärmeschutzleistung." },
+    { id: "dd-123", cat: "Schallschutz", title: "Dröhnen am Lichtband", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Vibrieren bei Wind. Befund: Stegplatten ohne ausreichende Klemmung.“",
+      options: [
+        { text: "Befestigung und Dichtprofile nach Herstellervorgabe prüfen.", ok: true },
+        { text: "Platten mit Bauschaum fixieren.", ok: false },
+        { text: "Nur die Ränder abkleben.", ok: false }
+      ], explain: "Lose Lichtbänder schwingen und können ausreißen." },
+    { id: "dd-124", cat: "Brandschutz", title: "Fehlende Trennung an Dachgaube", reward: 2300, penalty: 2700, repLoss: 19, repGain: 5,
+      desc: "„Gaubenwange ohne Brandschutzlage. Befund: Nachbarhaus direkt angrenzend.“",
+      options: [
+        { text: "Brandschutzanforderungen prüfen und geeigneten Aufbau herstellen.", ok: true },
+        { text: "Nur außen streichen.", ok: false },
+        { text: "Fuge mit Acryl füllen.", ok: false }
+      ], explain: "Bei Grenzbebauung sind Brandschutzdetails besonders streng." },
+    { id: "dd-125", cat: "Flachdach", title: "Rissige Bitumenbahn am Knick", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Haarrisse an der Kante. Befund: Zu scharfer Biegeradius ohne Kehle.“",
+      options: [
+        { text: "Bereich sanieren und Übergänge fachgerecht ausbilden.", ok: true },
+        { text: "Riss mit Kaltkleber überpinseln.", ok: false },
+        { text: "Kies auf die Kante schütten.", ok: false }
+      ], explain: "Scharfe Kanten überdehnen die Abdichtung." },
+    { id: "dd-126", cat: "Kehle", title: "Stauwasser am Kehlenauslauf", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Wasser läuft über die Traufe. Befund: Übergang in Rinne verengt.“",
+      options: [
+        { text: "Auslaufquerschnitt vergrößern/reinigen und Rinnenanschluss prüfen.", ok: true },
+        { text: "Rinne abbauen.", ok: false },
+        { text: "Kehlsteine hochdrücken.", ok: false }
+      ], explain: "Engstellen am Auslauf führen zu Rückstau." },
+    { id: "dd-127", cat: "Bauphysik", title: "Durchfeuchtete Unterspannbahn", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Feuchte auf der Oberseite. Befund: Überlappung gegen Wind/Schlagregen offen.“",
+      options: [
+        { text: "Überlappungen und Verklebungen nach Vorgabe schließen.", ok: true },
+        { text: "Bahn von unten trocknen und so lassen.", ok: false },
+        { text: "Nur die Lattung tauschen.", ok: false }
+      ], explain: "Offene Bahnstöße lassen Feuchte in die Konstruktion." },
+    { id: "dd-128", cat: "Schornstein", title: "Feuchte am Kamin-Anschlussblech", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Tropfen nach Regen. Befund: Blechschürze nicht bis in die Fuge geführt.“",
+      options: [
+        { text: "Einbindung in die Fuge herstellen und Kappleiste prüfen.", ok: true },
+        { text: "Nur mit Silikon abdichten.", ok: false },
+        { text: "Kamin neu streichen.", ok: false }
+      ], explain: "Ohne saubere Einbindung läuft Wasser hinter das Blech." },
+    { id: "dd-129", cat: "Sturmsicherung", title: "Abgehobene Firststeine nach Sturm", reward: 2200, penalty: 2550, repLoss: 18, repGain: 5,
+      desc: "„Mehrere Firststeine fehlen. Befund: Keine Klammern montiert.“",
+      options: [
+        { text: "Firststeine ersetzen und durchgehend verklammern/verschrauben.", ok: true },
+        { text: "Nur die Endsteine festkleben.", ok: false },
+        { text: "Firstlatte entfernen.", ok: false }
+      ], explain: "Firststeine müssen mechanisch gesichert sein." },
+    { id: "dd-130", cat: "Schiefer", title: "Abgeplatzte Spitzen an Traufe", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Kanten splittern. Befund: Falsche Nagelposition bei Montage.“",
+      options: [
+        { text: "Beschädigte Platten tauschen und Befestigung korrigieren.", ok: true },
+        { text: "Spitzen mit Lack versiegeln.", ok: false },
+        { text: "Nur die Rinne reinigen.", ok: false }
+      ], explain: "Falsche Befestigung führt zu Spannungen und Bruch." },
+    { id: "dd-131", cat: "Dachfenster", title: "Zugluft am Rahmenstoß", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Kalter Luftzug innen. Befund: Anschlussband nicht umlaufend verklebt.“",
+      options: [
+        { text: "Anschlussband umlaufend und luftdicht nacharbeiten.", ok: true },
+        { text: "Nur die Scheibe putzen.", ok: false },
+        { text: "Fenster dauerhaft schließen.", ok: false }
+      ], explain: "Lücken in der Anschlussfolie verursachen Zugluft und Tauwasser." },
+    { id: "dd-132", cat: "Traufe", title: "Schiefe Dachrinne", reward: 1850, penalty: 2100, repLoss: 13, repGain: 5,
+      desc: "„Wasser steht in der Mitte. Befund: Rinneneisen durchgebogen.“",
+      options: [
+        { text: "Gefälle neu ausrichten und Rinneneisen nachrüsten/tauschen.", ok: true },
+        { text: "Rinne mit Steinen beschweren.", ok: false },
+        { text: "Ablauf höher setzen.", ok: false }
+      ], explain: "Ein gleichmäßiges Gefälle verhindert stehendes Wasser." },
+    { id: "dd-133", cat: "First", title: "Moosbewuchs unter Firstband", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Band hebt sich an. Befund: Bewuchs unterwandert die Klebefläche.“",
+      options: [
+        { text: "Reinigen, Firstband erneuern und Belüftung prüfen.", ok: true },
+        { text: "Moos mit Spachtel glattdrücken.", ok: false },
+        { text: "Nur die Firststeine tauschen.", ok: false }
+      ], explain: "Bewuchs zerstört die Haftung und staut Feuchte." },
+    { id: "dd-134", cat: "Schneelast", title: "Lockeres Schneefanggitter", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Gitter wackelt. Befund: Stützen nur in Decksteinen eingehängt.“",
+      options: [
+        { text: "Auf tragfähige Befestigung im Sparren/System umbauen.", ok: true },
+        { text: "Gitter mit Draht sichern.", ok: false },
+        { text: "Nur die Enden verschrauben.", ok: false }
+      ], explain: "Decksteine allein tragen keine Schneelast." },
+    { id: "dd-135", cat: "VOB", title: "Fehlende Abnahmeprotokollierung", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Nachträgliche Mängelbehauptung. Befund: Keine schriftliche Abnahme.“",
+      options: [
+        { text: "Künftig Abnahmen schriftlich mit Mängel-/Restpunkteliste festhalten.", ok: true },
+        { text: "Nur mündlich widersprechen.", ok: false },
+        { text: "Sofort neue Rechnung stellen.", ok: false }
+      ], explain: "Ein sauberes Abnahmeprotokoll klärt Fristen und Beweislast." },
+    { id: "dd-136", cat: "Arbeitsschutz", title: "Unzureichende Sicherung am Dachrand", reward: 2250, penalty: 2700, repLoss: 20, repGain: 5,
+      desc: "„Kein Seitenschutz an der Traufe. Befund: Arbeiten laufen bereits.“",
+      options: [
+        { text: "Arbeiten stoppen und Seitenschutz/PSAgA vor Fortsetzung herstellen.", ok: true },
+        { text: "Nur noch in der Mitte gehen.", ok: false },
+        { text: "Warnschild aufstellen und weitermachen.", ok: false }
+      ], explain: "Absturzsicherung hat Vorrang vor Tempo." },
+    { id: "dd-137", cat: "Entwässerung", title: "Verstopfter Dachablauf", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Wasser steht auf dem Flachdach. Befund: Laubkorb komplett blockiert.“",
+      options: [
+        { text: "Ablauf reinigen, Kiesfang prüfen und Wartung empfehlen.", ok: true },
+        { text: "Ablauf mit Stange durchstoßen und ignorieren.", ok: false },
+        { text: "Notüberlauf zukleben.", ok: false }
+      ], explain: "Blockierte Abläufe führen zu unzulässigen Wasserlasten." },
+    { id: "dd-138", cat: "Attika", title: "Wellen im Attikablech", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Blech wirft Wellen. Befund: Zu lange Stücke ohne Dehnungsstoß.“",
+      options: [
+        { text: "Dehnungsstöße einplanen und Befestigung prüfen.", ok: true },
+        { text: "Blech mit Schrauben festnageln.", ok: false },
+        { text: "Nur die Kanten biegen.", ok: false }
+      ], explain: "Temperaturdehnung braucht konstruktiven Ausgleich." },
+    { id: "dd-139", cat: "Fassade", title: "Abplatzende Beschichtung", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Farbe blättert ab. Befund: Feuchter Untergrund beim Anstrich.“",
+      options: [
+        { text: "Feuchteursache klären, Untergrund vorbereiten und neu beschichten.", ok: true },
+        { text: "Nur lose Schuppen übermalen.", ok: false },
+        { text: "Mit Klarlack fixieren.", ok: false }
+      ], explain: "Auf feuchtem Untergrund hält keine Beschichtung." },
+    { id: "dd-140", cat: "Metalldach", title: "Undichte Naht am Ortgang", reward: 2100, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Feuchte am Giebel. Befund: Ortgangblech nicht sauber überlappt.“",
+      options: [
+        { text: "Überlappung in Fließrichtung herstellen und abdichten.", ok: true },
+        { text: "Nur mit Silikon abziehen.", ok: false },
+        { text: "Blech kürzen.", ok: false }
+      ], explain: "Richtige Überlappungen verhindern Schlagregeneintritt." },
+    { id: "dd-141", cat: "Sockel", title: "Feuchte am Kellerfenster-Anschluss", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Wasser läuft in den Schacht. Befund: Abdichtung am Rahmen unterbrochen.“",
+      options: [
+        { text: "Anschlussabdichtung erneuern und Entwässerung des Schachts prüfen.", ok: true },
+        { text: "Schacht mit Kies füllen.", ok: false },
+        { text: "Fenster zuschäumen.", ok: false }
+      ], explain: "Lichtschächte brauchen funktionierende Entwässerung und Abdichtung." },
+    { id: "dd-142", cat: "PV-Montage", title: "Undichte Kabeldurchführung", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Tropfen am Dachboden. Befund: Manschette nicht dicht an der Leitung.“",
+      options: [
+        { text: "Passende Durchführungs-Manschette einsetzen und dicht einbinden.", ok: true },
+        { text: "Loch mit Bauschaum füllen.", ok: false },
+        { text: "Kabel umlegen ohne Abdichtung.", ok: false }
+      ], explain: "Kabeldurchführungen müssen wasserdicht verschlossen sein." },
+    { id: "dd-143", cat: "Korrosion", title: "Rost an Dachhaken", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Braune Spuren am Ziegel. Befund: Unverzinkte Haken im Außenbereich.“",
+      options: [
+        { text: "Korrosionsbeständige Haken einsetzen und Deckung prüfen.", ok: true },
+        { text: "Haken mit Öl einreiben.", ok: false },
+        { text: "Nur den Ziegel putzen.", ok: false }
+      ], explain: "Im Außenbereich sind geeignete Werkstoffe Pflicht." },
+    { id: "dd-144", cat: "Gründach", title: "Staunässe an der Drainage", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Wasser zieht nicht ab. Befund: Dränagematten durch Schlamm zugesetzt.“",
+      options: [
+        { text: "Dränage prüfen, spülen oder erneuern und Filterlage kontrollieren.", ok: true },
+        { text: "Substrat abtragen und weglassen.", ok: false },
+        { text: "Nur die Pflanzen kürzen.", ok: false }
+      ], explain: "Verstopfte Dränagen führen zu dauerhafter Durchfeuchtung." },
+    { id: "dd-145", cat: "Holzschutz", title: "Risse in der Pfette", reward: 2200, penalty: 2550, repLoss: 18, repGain: 5,
+      desc: "„Längsriss sichtbar. Befund: Trocknungsriss ohne Tragfähigkeitsverlust oder Schaden?“",
+      options: [
+        { text: "Tragfähigkeit fachgerecht prüfen lassen und ggf. Verstärkung planen.", ok: true },
+        { text: "Riss mit Acryl füllen.", ok: false },
+        { text: "Sofort ignorieren.", ok: false }
+      ], explain: "Bei tragenden Hölzern entscheidet die fachliche Prüfung über den weiteren Schritt." },
+    { id: "dd-146", cat: "Wärmeschutz", title: "Kältebrücke am Kniestock-Eck", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Kalte Ecke im Zimmer. Befund: Dämmung nicht bis an die Außenwand geführt.“",
+      options: [
+        { text: "Dämmebene lückenlos schließen und Anschluss prüfen.", ok: true },
+        { text: "Nur die Ecke streichen.", ok: false },
+        { text: "Heizung voll aufdrehen.", ok: false }
+      ], explain: "Unterbrochene Dämmung führt zu Wärmeverlusten und Tauwasser." },
+    { id: "dd-147", cat: "Schallschutz", title: "Vibrationen an Lüftungsrohr", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Brummen beim Einschalten. Befund: Rohr ohne Gummieinlage befestigt.“",
+      options: [
+        { text: "Schalldämmende Schellen einsetzen und Befestigung entkoppeln.", ok: true },
+        { text: "Rohr fester anziehen.", ok: false },
+        { text: "Lüftung abschalten.", ok: false }
+      ], explain: "Entkopplung verhindert Körperschallübertragung." },
+    { id: "dd-148", cat: "Brandschutz", title: "Offener Spalt am Dachüberstand", reward: 2300, penalty: 2700, repLoss: 19, repGain: 5,
+      desc: "„Spalt zur Nachbarwand. Befund: Brandschutzanforderung nicht erfüllt.“",
+      options: [
+        { text: "Vorgaben prüfen und geeignete Brandschutz-Abschottung herstellen.", ok: true },
+        { text: "Spalt mit Holzleiste schließen.", ok: false },
+        { text: "Nur überstreichen.", ok: false }
+      ], explain: "Offene Spalte können Feuer und Rauch übertragen." },
+    { id: "dd-149", cat: "Flachdach", title: "Ablösung am Kiesfangprofil", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Profil löst sich. Befund: Befestigungsabstände zu groß.“",
+      options: [
+        { text: "Profil neu befestigen und Abdichtungsanschluss prüfen.", ok: true },
+        { text: "Nur mit Dichtstoff anheften.", ok: false },
+        { text: "Kies entfernen.", ok: false }
+      ], explain: "Mechanische Befestigung sichert den Randabschluss." },
+    { id: "dd-150", cat: "Kehle", title: "Undichter Kehlen-Übergang", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Feuchte am Dachboden. Befund: Überlappung zu kurz.“",
+      options: [
+        { text: "Überlappung vergrößern und Wasserführung sichern.", ok: true },
+        { text: "Nur von außen abdichten.", ok: false },
+        { text: "Kehlensteine enger setzen.", ok: false }
+      ], explain: "Ausreichende Überlappung verhindert Rückstau und Leckagen." },
+           { id: "dd-151", cat: "Flachdach", title: "Kiesverlagerung nach Böen", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Dachfläche teilweise freigelegt. Befund: Randbereiche nicht ausreichend gesichert.“",
+      options: [
+        { text: "Kiesauflast nach Windlastzone neu verteilen und Randfixierung prüfen.", ok: true },
+        { text: "Nur mit dem Besen grob zusammenschieben.", ok: false },
+        { text: "Kies komplett entfernen und Bahn blank lassen.", ok: false }
+      ], explain: "In Rand- und Eckzonen braucht es angepasste Ballast- bzw. Randlösungen." },
+    { id: "dd-152", cat: "Kehle", title: "Abgeplatzte Kehlensteine", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Bruchstücke in der Rinne. Befund: Steine zu knapp geschnitten und verspannt.“",
+      options: [
+        { text: "Beschädigte Steine tauschen und Schnittspiel/Lagerung prüfen.", ok: true },
+        { text: "Bruchstücke mit Klebeband fixieren.", ok: false },
+        { text: "Nur die Rinne öfter leeren.", ok: false }
+      ], explain: "Verspannte Zuschnitte reißen bei Temperatur- und Schneelasten." },
+    { id: "dd-153", cat: "Bauphysik", title: "Feuchte Dämmung an der Traufe", reward: 2250, penalty: 2550, repLoss: 17, repGain: 5,
+      desc: "„Dämmstoff klamm. Befund: Dampfbremse nicht bis zur Außenkante geführt.“",
+      options: [
+        { text: "Luftdichtheitsebene an der Traufe sauber anschließen und trocknen lassen.", ok: true },
+        { text: "Von außen mit Bauschaum abdichten.", ok: false },
+        { text: "Nur die Deckenverkleidung erneuern.", ok: false }
+      ], explain: "Offene Anschlüsse an der Traufe lassen feuchte Raumluft eindringen." },
+    { id: "dd-154", cat: "Schornstein", title: "Riss in der Kappleiste", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Feuchte an der Kaminwange. Befund: Dehnfuge an der Kappe fehlt.“",
+      options: [
+        { text: "Kappleiste fachgerecht erneuern und Einbindung in die Nut prüfen.", ok: true },
+        { text: "Riss mit Silikon glattziehen.", ok: false },
+        { text: "Nur die Ziegelreihe darunter tauschen.", ok: false }
+      ], explain: "Gerissene Kappleisten leiten Schlagregen hinter die Einfassung." },
+    { id: "dd-155", cat: "Sturmsicherung", title: "Fehlende Sturmklammern im Feld", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Nach Sturm mehrere Steine locker. Befund: Zu geringe Klammerquote für die Lage.“",
+      options: [
+        { text: "Verklammerung nach Norm/Hersteller ergänzen und Sitz prüfen.", ok: true },
+        { text: "Steine mit Mörtel festdrücken.", ok: false },
+        { text: "Nur den First verschrauben.", ok: false }
+      ], explain: "Ausreichende Verklammerung verhindert Abheben bei Böen." },
+    { id: "dd-156", cat: "Schiefer", title: "Durchfeuchtete Gebinde am Grat", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Dunkle Verfärbung am Grat. Befund: Überdeckung am Gratstoß zu knapp.“",
+      options: [
+        { text: "Gratdeckung prüfen, Überdeckungen anpassen und schadhafte Platten tauschen.", ok: true },
+        { text: "Grat mit Klarlack versiegeln.", ok: false },
+        { text: "Nur die Rinne reinigen.", ok: false }
+      ], explain: "Knappe Überdeckungen am Grat begünstigen Schlagregeneintritt." },
+    { id: "dd-157", cat: "Dachfenster", title: "Beschlagene Scheibe zwischen Glas", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Feuchte im Scheibenzwischenraum. Befund: Randverbund undicht.“",
+      options: [
+        { text: "Verglasungseinheit bzw. Flügel durch Fachbetrieb tauschen lassen.", ok: true },
+        { text: "Von innen mit Föhn trocknen.", ok: false },
+        { text: "Dichtungsgummi fester drücken.", ok: false }
+      ], explain: "Undichter Randverbund lässt sich nicht dauerhaft durch Lüften beheben." },
+    { id: "dd-158", cat: "Traufe", title: "Tropfblech zu kurz montiert", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Wasser läuft hinter die Rinne. Befund: Kein Überstand in den Rinnenquerschnitt.“",
+      options: [
+        { text: "Tropfblech passend ausbilden und sauber in die Rinne führen.", ok: true },
+        { text: "Rinne näher an die Wand schieben.", ok: false },
+        { text: "Stirnbrett mit Silikon streichen.", ok: false }
+      ], explain: "Ohne Überstand in die Rinne entsteht kapillarer Rücklauf." },
+    { id: "dd-159", cat: "First", title: "Verschobener Firststein am Ende", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Endstein steht schief. Befund: Befestigungsschraube locker.“",
+      options: [
+        { text: "Befestigung erneuern und Sitz des Firstanschlusses prüfen.", ok: true },
+        { text: "Mit Bauschaum unterfüttern.", ok: false },
+        { text: "Nur den Nachbarstein verklammern.", ok: false }
+      ], explain: "Lose Firststeine sind ein Sicherheits- und Feuchterisiko." },
+    { id: "dd-160", cat: "Schneelast", title: "Vereiste Rinne mit Überlauf", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Eiszapfen und Rückstau. Befund: Tauwasser gefriert am kalten Auslauf.“",
+      options: [
+        { text: "Entwässerung und Schneerückhalt prüfen; ggf. geeignete Begleitheizung abstimmen.", ok: true },
+        { text: "Eis mit Spitzhacke abschlagen.", ok: false },
+        { text: "Rinne komplett demontieren.", ok: false }
+      ], explain: "Mechanisches Abschlagen beschädigt Rinne und Deckung." },
+    { id: "dd-161", cat: "VOB", title: "Fehlender Hinweis auf Zusatzkosten", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
+      desc: "„Kunde reklamiert Nachtragshöhe. Befund: Keine Vorab-Information.“",
+      options: [
+        { text: "Künftig Mehrkosten transparent und schriftlich vor Ausführung ankündigen.", ok: true },
+        { text: "Auf die AGB verweisen und nicht reagieren.", ok: false },
+        { text: "Sofort Mahnung verschicken.", ok: false }
+      ], explain: "Transparenz vorab verhindert Streit bei der Abrechnung." },
+    { id: "dd-162", cat: "Arbeitsschutz", title: "Fehlende Anschlagpunkte", reward: 2250, penalty: 2700, repLoss: 20, repGain: 5,
+      desc: "„PSAgA ohne geprüften Anschlagpunkt. Befund: Nur an Rinnenhalter eingehängt.“",
+      options: [
+        { text: "Arbeit stoppen und geprüfte Anschlagpunkte bzw. Kollektivschutz nutzen.", ok: true },
+        { text: "Nur kurze Wege gehen.", ok: false },
+        { text: "Seil um den Schornstein legen.", ok: false }
+      ], explain: "Rinnenhalter und Kamine sind keine zulässigen Anschlagpunkte." },
+    { id: "dd-163", cat: "Entwässerung", title: "Fehlender Notüberlauf am Flachdach", reward: 2350, penalty: 2800, repLoss: 21, repGain: 5,
+      desc: "„Nur ein Hauptablauf vorhanden. Befund: Keine Notentwässerung geplant.“",
+      options: [
+        { text: "Entwässerungskonzept prüfen und Notentwässerung nach Norm ergänzen.", ok: true },
+        { text: "Hauptablauf vergrößern und so lassen.", ok: false },
+        { text: "Kies am Rand wegschieben.", ok: false }
+      ], explain: "Bei Starkregen schützt die Notentwässerung vor Überlastung." },
+    { id: "dd-164", cat: "Attika", title: "Abplatzender Putz unter Attika", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Putz löst sich oben. Befund: Tropfkante am Attikablech zu kurz.“",
+      options: [
+        { text: "Tropfkante verlängern und Anschlussabdichtung prüfen.", ok: true },
+        { text: "Nur den Putz neu glätten.", ok: false },
+        { text: "Mit Fassadenfarbe überstreichen.", ok: false }
+      ], explain: "Ohne Tropfkante läuft Wasser an der Brüstung entlang." },
+    { id: "dd-165", cat: "Fassade", title: "Feuchte Fuge an Eckprofil", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Dunkler Streifen an der Ecke. Befund: Profilstoß nicht hinterlegt.“",
+      options: [
+        { text: "Eckausbildung prüfen und Hinterlegung/Abdichtung nacharbeiten.", ok: true },
+        { text: "Fuge mit Acryl füllen.", ok: false },
+        { text: "Nur die Ecke neu streichen.", ok: false }
+      ], explain: "Offene Eckstöße lassen Schlagregen eindringen." },
+    { id: "dd-166", cat: "Metalldach", title: "Kondensat unter Blechdach", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Tropfen auf der Schalung. Befund: Keine Trenn-/Dränagebahn unter dem Blech.“",
+      options: [
+        { text: "Aufbau und Belüftung prüfen; geeignete Trenn-/Schutzlage vorsehen.", ok: true },
+        { text: "Blech mit Bauschaum unterspritzen.", ok: false },
+        { text: "Nur die Raumtemperatur erhöhen.", ok: false }
+      ], explain: "Ohne geeignete Trenn- und Belüftungsebene staut sich Kondensat." },
+    { id: "dd-167", cat: "Sockel", title: "Wasser im Lichtschacht", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Schacht steht nach Regen voll. Befund: Ablauf verstopft, Abdichtung knapp.“",
+      options: [
+        { text: "Ablauf reinigen, Schachtentwässerung und Anschlussabdichtung prüfen.", ok: true },
+        { text: "Schacht mit Kies auffüllen.", ok: false },
+        { text: "Fenster von innen abdichten.", ok: false }
+      ], explain: "Stehendes Wasser im Schacht belastet Fenster und Wandanschluss." },
+    { id: "dd-168", cat: "PV-Montage", title: "Lockerer Dachhaken nach Böen", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Haken hat Spiel. Befund: Zu kurze Schrauben oder Randfaser geschädigt.“",
+      options: [
+        { text: "Befestigung im Sparren erneuern und Decksteine auf Risse prüfen.", ok: true },
+        { text: "Haken mit Dichtmasse fixieren.", ok: false },
+        { text: "Nur die Modulklemmung nachziehen.", ok: false }
+      ], explain: "Lose Haken gefährden sowohl PV-Anlage als auch Dachhaut." },
+    { id: "dd-169", cat: "Korrosion", title: "Verfärbung an Kupferfallrohr", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Dunkle Patina nahe Boden. Befund: Spritzwasser aus Erdreich.“",
+      options: [
+        { text: "Schutzabstand/Einlauf prüfen; Materialzustand beurteilen.", ok: true },
+        { text: "Rohr mit Schleifpapier polieren.", ok: false },
+        { text: "Rohr abbauen.", ok: false }
+      ], explain: "Oberflächenverfärbung allein ist nicht immer ein Schaden." },
+    { id: "dd-170", cat: "Gründach", title: "Rissige Wurzelbahn am Stoß", reward: 2300, penalty: 2650, repLoss: 18, repGain: 5,
+      desc: "„Feuchte unter dem Substrat. Befund: Überlappung nicht sauber geschlossen.“",
+      options: [
+        { text: "Schadstelle freilegen, abdichten und Durchwurzelungsschutz prüfen.", ok: true },
+        { text: "Nur mehr Substrat auftragen.", ok: false },
+        { text: "Drainage blockieren.", ok: false }
+      ], explain: "Undichte Wurzelschutzbahnen gefährden die gesamte Abdichtung." },
+    { id: "dd-171", cat: "Holzschutz", title: "Pilzbefall an Schalbrettern", reward: 2350, penalty: 2750, repLoss: 20, repGain: 5,
+      desc: "„Weißer Belag und weiches Holz. Befund: Langfristige Durchfeuchtung.“",
+      options: [
+        { text: "Feuchtequelle abstellen, befallene Bretter tauschen und Umgebung prüfen.", ok: true },
+        { text: "Nur mit Farbe überstreichen.", ok: false },
+        { text: "Dampfsperre davor kleben.", ok: false }
+      ], explain: "Befallenes Holz muss entfernt und die Ursache beseitigt werden." },
+    { id: "dd-172", cat: "Wärmeschutz", title: "Zugluft an Dachbodentreppe", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Kalte Zugluft im Flur. Befund: Lukendichtung porös, Anschlussfuge offen.“",
+      options: [
+        { text: "Dichtungen erneuern und Lukenkasten luftdicht anschließen.", ok: true },
+        { text: "Treppe dauerhaft verriegeln.", ok: false },
+        { text: "Nur die Stufe neu streichen.", ok: false }
+      ], explain: "Undichte Luken erzeugen Wärmeverluste und Tauwasser." },
+    { id: "dd-173", cat: "Schallschutz", title: "Klappernde Abdeckkappe", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Klicken bei Wind. Befund: Kappe ohne Dämpfung aufgesteckt.“",
+      options: [
+        { text: "Sitz prüfen und geeignete Befestigung/Entkopplung ergänzen.", ok: true },
+        { text: "Kappe mit Silikon festkleben.", ok: false },
+        { text: "Kappe weglassen.", ok: false }
+      ], explain: "Sauberer Sitz verhindert Geräusche und Verlust bei Sturm." },
+    { id: "dd-174", cat: "Brandschutz", title: "Fehlender Brandriegel in Dämmung", reward: 2300, penalty: 2700, repLoss: 19, repGain: 5,
+      desc: "„Durchgehende Dämmebene ohne Unterbrechung. Befund: Vorgabe verlangt Riegel.“",
+      options: [
+        { text: "Brandschutzvorgaben prüfen und Brandriegel fachgerecht einbauen.", ok: true },
+        { text: "Nur die Außenhaut wechseln.", ok: false },
+        { text: "Fuge mit Acryl schließen.", ok: false }
+      ], explain: "Brandriegel verzögern die Brandausbreitung in der Dämmebene." },
+    { id: "dd-175", cat: "Flachdach", title: "Blasenbildung am Gully-Rand", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Wölbung um den Ablauf. Befund: Feuchte unter der Anschlussbahn.“",
+      options: [
+        { text: "Anschluss öffnen, trocknen und fachgerecht neu einbinden.", ok: true },
+        { text: "Blase mit Messer aufschneiden und lassen.", ok: false },
+        { text: "Kies über die Blase schieben.", ok: false }
+      ], explain: "Feuchte unter dem Gully-Anschluss löst die Abdichtung." },
+    { id: "dd-176", cat: "Kehle", title: "Wasser an der Kehlen-Spitze", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Tropfen am Schnittpunkt. Befund: Kehlenblech nicht sauber ausgeklinkt.“",
+      options: [
+        { text: "Ausbildung und Überdeckung am Schnittpunkt korrigieren.", ok: true },
+        { text: "Mit Dichtmasse zukleben.", ok: false },
+        { text: "Nur die Rinne reinigen.", ok: false }
+      ], explain: "Schnittpunkte sind kritisch und brauchen exakte Wasserführung." },
+    { id: "dd-177", cat: "Bauphysik", title: "Feuchte an Sparren-Durchdringung", reward: 2200, penalty: 2500, repLoss: 17, repGain: 5,
+      desc: "„Kondensat um Rohr. Befund: Manschette nicht luftdicht verklebt.“",
+      options: [
+        { text: "Dichtmanschette sauber verkleben und Dämmung lückenlos schließen.", ok: true },
+        { text: "Rohr mit Klebeband umwickeln.", ok: false },
+        { text: "Nur die Decke streichen.", ok: false }
+      ], explain: "Durchdringungen müssen in der Luftdichtheitsebene geschlossen sein." },
+    { id: "dd-178", cat: "Schornstein", title: "Rissige Fuge an Kamin-Einfassung", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Feuchte nach Regen. Befund: Dichtstoff gerissen und unterwandert.“",
+      options: [
+        { text: "Alten Dichtstoff entfernen, Einfassung prüfen und fachgerecht abdichten.", ok: true },
+        { text: "Frischen Dichtstoff einfach darüberziehen.", ok: false },
+        { text: "Nur den Kamin putzen.", ok: false }
+      ], explain: "Reiner Dichtstoff ersetzt keine mechanische/konstruktive Einfassung." },
+    { id: "dd-179", cat: "Sturmsicherung", title: "Lose Ortgangsteine nach Böen", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Steine klappern. Befund: Befestigungsschrauben fehlen.“",
+      options: [
+        { text: "Ortgangsteine neu ausrichten und systemgerecht verschrauben.", ok: true },
+        { text: "Nur mit Silikon sichern.", ok: false },
+        { text: "Steine weglassen.", ok: false }
+      ], explain: "Ortgangsteine müssen mechanisch gesichert sein." },
+    { id: "dd-180", cat: "Schiefer", title: "Abplatzungen an Fensterlaibung", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Platten platzen ab. Befund: Zu knappe Überdeckung an der Kante.“",
+      options: [
+        { text: "Laibungsdeckung prüfen und schadhafte Platten ersetzen.", ok: true },
+        { text: "Kanten mit Spachtel glätten.", ok: false },
+        { text: "Nur die Scheibe reinigen.", ok: false }
+      ], explain: "Knappe Überdeckungen an Öffnungen begünstigen Feuchteschäden." },
+    { id: "dd-181", cat: "Dachfenster", title: "Klemmende Rollade nach Frost", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Behang fährt nicht hoch. Befund: Eisbildung in den Führungsschienen.“",
+      options: [
+        { text: "Schonend auftauen, Schienen prüfen und Ursache für Feuchte klären.", ok: true },
+        { text: "Mit Gewalt hochziehen.", ok: false },
+        { text: "Schienen mit Öl fluten.", ok: false }
+      ], explain: "Gewalt beschädigt Lamellen und Antrieb." },
+    { id: "dd-182", cat: "Traufe", title: "Rinnenstoß tropft", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Tropfen am Verbinder. Befund: Dichtung verrutscht oder Stoß verspannt.“",
+      options: [
+        { text: "Stoß lösen, Dichtung/Lötung prüfen und fachgerecht schließen.", ok: true },
+        { text: "Von außen mit Klebeband umwickeln.", ok: false },
+        { text: "Rinne abbauen.", ok: false }
+      ], explain: "Undichte Rinnenstöße müssen dauerhaft geschlossen werden." },
+    { id: "dd-183", cat: "First", title: "Fehlende Firstlüftung", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Feuchte im Spitzboden. Befund: Firstband ohne Lüftungsquerschnitt.“",
+      options: [
+        { text: "Belüftungskonzept prüfen und geeignetes Firstsystem einbauen.", ok: true },
+        { text: "Nur ein Fenster öffnen.", ok: false },
+        { text: "Firststeine weglassen.", ok: false }
+      ], explain: "Ausreichende Belüftung hilft, Feuchte abzuführen." },
+    { id: "dd-184", cat: "Schneelast", title: "Überlastete Dachschräge", reward: 2300, penalty: 2700, repLoss: 19, repGain: 5,
+      desc: "„Durchbiegung nach Schneefall. Befund: Tragfähigkeit prüfen lassen.“",
+      options: [
+        { text: "Statik/Tragfähigkeit prüfen lassen und ggf. Schnee räumen/abstimmen.", ok: true },
+        { text: "Einfach weiterarbeiten.", ok: false },
+        { text: "Nur die Ziegel tauschen.", ok: false }
+      ], explain: "Bei Durchbiegung ist die Tragfähigkeit zuerst zu klären." },
+    { id: "dd-185", cat: "VOB", title: "Unklare Gewährleistungsfrist", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Diskussion über Fristen. Befund: Vertragliche Regelung prüfen.“",
+      options: [
+        { text: "Vertragsunterlagen prüfen und ggf. rechtlich/fachlich klären.", ok: true },
+        { text: "Pauschal ablehnen.", ok: false },
+        { text: "Ohne Prüfung nachbessern.", ok: false }
+      ], explain: "Klare Prüfung der Vertragsgrundlage vermeidet Fehlentscheidungen." },
+    { id: "dd-186", cat: "Arbeitsschutz", title: "Rutschige Dachfläche bei Reif", reward: 2200, penalty: 2650, repLoss: 20, repGain: 5,
+      desc: "„Morgens Glätte auf dem Dach. Befund: Begehung geplant.“",
+      options: [
+        { text: "Arbeiten verschieben, bis sichere Bedingungen herrschen.", ok: true },
+        { text: "Sand streuen und sofort starten.", ok: false },
+        { text: "Nur ohne PSAgA steigen.", ok: false }
+      ], explain: "Glätte erhöht die Absturzgefahr massiv." },
+    { id: "dd-187", cat: "Entwässerung", title: "Verstopftes Fallrohr-Sieb", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Wasser staut sich am Ablauf. Befund: Blätterdeckel voll.“",
+      options: [
+        { text: "Reinigen und Wartungsintervall mit dem Kunden abstimmen.", ok: true },
+        { text: "Sieb entfernen und offen lassen.", ok: false },
+        { text: "Rinne höher hängen.", ok: false }
+      ], explain: "Regelmäßige Reinigung hält die Entwässerung frei." },
+    { id: "dd-188", cat: "Attika", title: "Undichte Ecke am Attikablech", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Tropfen an der Fassade. Befund: Eckstoß offen.“",
+      options: [
+        { text: "Eckausbildung erneuern und Überlappung/Abdichtung prüfen.", ok: true },
+        { text: "Mit Silikon zukleben.", ok: false },
+        { text: "Nur streichen.", ok: false }
+      ], explain: "Offene Ecken lassen Wasser hinter die Verkleidung laufen." },
+    { id: "dd-189", cat: "Fassade", title: "Ausgeblichene Platten", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Farbunterschied auf Südseite. Befund: UV-Belastung ohne Feuchteschaden.“",
+      options: [
+        { text: "Zustand dokumentieren und ggf. Pflege/Sanierung mit Kunden besprechen.", ok: true },
+        { text: "Platten sofort abreißen.", ok: false },
+        { text: "Mit Klarlack sprühen.", ok: false }
+      ], explain: "UV-Ausbleichung ist primär ein optisches Thema." },
+    { id: "dd-190", cat: "Metalldach", title: "Lose Haftstreifen", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Schar hebt sich leicht. Befund: Haftstreifen ausgerissen.“",
+      options: [
+        { text: "Befestigung erneuern und Schar auf Beschädigung prüfen.", ok: true },
+        { text: "Mit Klebeband sichern.", ok: false },
+        { text: "Nur die Ränder biegen.", ok: false }
+      ], explain: "Defekte Haftstreifen gefährden die Windsogsicherheit." },
+    { id: "dd-191", cat: "Sockel", title: "Feuchte an der Terrasse", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Sockel bleibt nass. Befund: Belagshöhe zu nah am Türanschluss.“",
+      options: [
+        { text: "Anschlusshöhen und Entwässerung prüfen; ggf. Rinne/Drainage vorsehen.", ok: true },
+        { text: "Nur Fugen mit Acryl füllen.", ok: false },
+        { text: "Tür von innen abdichten.", ok: false }
+      ], explain: "Zu geringe Anschlusshöhen begünstigen Feuchteeintrag." },
+    { id: "dd-192", cat: "PV-Montage", title: "Verschattung durch Kamin", reward: 1850, penalty: 2050, repLoss: 12, repGain: 5,
+      desc: "„Ertragseinbruch am Nachmittag. Befund: Modulreihe zu nah am Kamin.“",
+      options: [
+        { text: "Belegungsplan/Abstände prüfen und mit Fachbetrieb abstimmen.", ok: true },
+        { text: "Kamin abreißen.", ok: false },
+        { text: "Module mit Folie abdecken.", ok: false }
+      ], explain: "Saubere Planung vermeidet Ertragsverluste und Hotspots." },
+    { id: "dd-193", cat: "Korrosion", title: "Rost an Schnittkanten", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Braune Ränder am Zuschnitt. Befund: Schnittkanten nicht geschützt.“",
+      options: [
+        { text: "Schnittkanten-Schutz prüfen und betroffene Teile beurteilen/tauschen.", ok: true },
+        { text: "Mit Drahtbürste großflächig aufrauen.", ok: false },
+        { text: "Ignorieren.", ok: false }
+      ], explain: "Ungeschützte Schnittkanten sind anfällig für Korrosion." },
+    { id: "dd-194", cat: "Gründach", title: "Verrottetes Vlies am Rand", reward: 2050, penalty: 2300, repLoss: 15, repGain: 5,
+      desc: "„Filterschicht löst sich auf. Befund: Ungeeignetes Material eingesetzt.“",
+      options: [
+        { text: "Filtervlies erneuern und Systemaufbau prüfen.", ok: true },
+        { text: "Nur Substrat nachfüllen.", ok: false },
+        { text: "Drainage weglassen.", ok: false }
+      ], explain: "Geeignete Filterlagen halten den Aufbau funktionsfähig." },
+    { id: "dd-195", cat: "Holzschutz", title: "Feuchte Konterlatte nach Regen", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+      desc: "„Holzfeuchte erhöht. Befund: Dach war vor Deckung offen.“",
+      options: [
+        { text: "Trocknung abwarten/prüfen und vor Deckung Zustand bewerten.", ok: true },
+        { text: "Sofort dicht verschließen.", ok: false },
+        { text: "Nur außen streichen.", ok: false }
+      ], explain: "Eingeschlossene Feuchte kann zu Folgeschäden führen." },
+    { id: "dd-196", cat: "Wärmeschutz", title: "Kalte Deckenkante am Giebel", reward: 1950, penalty: 2200, repLoss: 14, repGain: 5,
+      desc: "„Temperaturabfall am Rand. Befund: Dämmung nicht bündig verlegt.“",
+      options: [
+        { text: "Dämmung sauber ausrichten und Anschlussfugen schließen.", ok: true },
+        { text: "Nur streichen.", ok: false },
+        { text: "Raumlüftung sperren.", ok: false }
+      ], explain: "Saubere Verlegung verhindert Wärmebrücken." },
+    { id: "dd-197", cat: "Schallschutz", title: "Dröhnen bei Hagel", reward: 1900, penalty: 2150, repLoss: 13, repGain: 5,
+      desc: "„Lautes Geräusch bei Unwetter. Befund: Keine schalldämpfende Unterlage.“",
+      options: [
+        { text: "Aufbau und Unterlage prüfen; geeignete Dämpfung bei Sanierung planen.", ok: true },
+        { text: "Schrauben fester anziehen.", ok: false },
+        { text: "Nur die Decke abhängen.", ok: false }
+      ], explain: "Aufbau und Entkopplung bestimmen die Geräuschentwicklung." },
+    { id: "dd-198", cat: "Brandschutz", title: "Undichte Abschottung am Rohr", reward: 2300, penalty: 2700, repLoss: 19, repGain: 5,
+      desc: "„Spalt um Durchdringung. Befund: Brandschutzmanschette beschädigt.“",
+      options: [
+        { text: "Manschette fachgerecht erneuern und Zulassung prüfen.", ok: true },
+        { text: "Mit Bauschaum schließen.", ok: false },
+        { text: "Rohr kürzen.", ok: false }
+      ], explain: "Beschädigte Abschottungen erfüllen ihre Schutzfunktion nicht." },
+    { id: "dd-199", cat: "Flachdach", title: "Rissige Kante am Kiesfang", reward: 2100, penalty: 2400, repLoss: 16, repGain: 5,
+      desc: "„Kante bricht aus. Befund: Mechanische Belastung ohne Schutz.“",
+      options: [
+        { text: "Kante instand setzen und Randausbildung prüfen.", ok: true },
+        { text: "Mit Klebeband überziehen.", ok: false },
+        { text: "Kies weglassen.", ok: false }
+      ], explain: "Beschädigte Randbereiche müssen fachgerecht repariert werden." },
+    { id: "dd-200", cat: "Kehle", title: "Feuchte am Kehlen-Anschluss", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+      desc: "„Wasser läuft hinter die Deckung. Befund: Überdeckung nicht ausreichend.“",
+      options: [
+        { text: "Überdeckung und Einbindung prüfen und fachgerecht korrigieren.", ok: true },
+        { text: "Nur von innen streichen.", ok: false },
+        { text: "Kehlensteine enger drücken.", ok: false }
+      ], explain: "Ausreichende Überdeckung schützt vor Schlagregen und Rückstau." }
+];
         let ddRecentCats = [];
         let ddRound = 0, ddCycle = 1, ddCap = 10000, ddRep = 100, ddAnswered = false, ddCurrent = null;
 
