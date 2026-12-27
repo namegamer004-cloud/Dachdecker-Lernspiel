@@ -1580,7 +1580,130 @@
                 ? "Neuer Highscore! Deine Aufmaße sitzen wie aus der Pistole geschossen."
                 : "Starke Runde! Merk dir die 1-Zeilen-Formeln und knacke beim nächsten Mal den Bestscore.";
         }
+const HAGEL_HISTORY_KEY = "dach_hagel_seen_v1";
 
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function randInt(min, max, step = 1) {
+  const count = Math.floor((max - min) / step) + 1;
+  return min + Math.floor(Math.random() * count) * step;
+}
+
+// Parametrisierte Rechen-/Aufmaß-Aufgaben (Zahlen wechseln, Formel bleibt stabil)
+function generateCalcQuestion() {
+  const type = randInt(0, 2);
+
+  if (type === 0) {
+    const laenge = randInt(8, 18, 1);
+    const breite = randInt(6, 14, 1);
+    const verschnittPct = [5, 10][randInt(0, 1)];
+    const basis = laenge * breite;
+    const gesamt = +(basis * (1 + verschnittPct / 100)).toFixed(1);
+    const distractors = [
+      basis.toFixed(1),
+      +(basis * 1.15).toFixed(1),
+      +(laenge + breite).toFixed(1)
+    ];
+    const options = shuffleArray([`${gesamt} m²`, ...distractors.map((d) => `${d} m²`)]);
+
+    return {
+      id: `calc-area-${laenge}-${breite}-${verschnittPct}`,
+      category: "Aufmaß",
+      prompt: `Dachfläche ${laenge} m × ${breite} m, Zuschlag ${verschnittPct} %. Wie groß ist der Bedarfswert?`,
+      options,
+      answer: `${gesamt} m²`,
+      note: "Rechenvariante (Zuschlag/Rundung je nach Gewerk & Vorgabe prüfen)."
+    };
+  }
+
+  if (type === 1) {
+    const hoehe = randInt(150, 420, 10); // cm
+    const laenge = randInt(600, 1400, 50); // cm
+    const pct = Math.round((hoehe / laenge) * 100);
+    const opts = shuffleArray([
+      `${pct} %`,
+      `${Math.max(1, pct - 6)} %`,
+      `${pct + 7} %`,
+      `${Math.max(1, Math.round(pct / 2))} %`
+    ]);
+
+    return {
+      id: `calc-slope-${hoehe}-${laenge}`,
+      category: "Gefälle",
+      prompt: `Höhendifferenz ${hoehe} cm auf ${laenge} cm Länge. Welches Gefälle entspricht das ungefähr?`,
+      options: opts,
+      answer: `${pct} %`,
+      note: "Rechenvariante: Gefälle (%) = Höhe / Länge × 100."
+    };
+  }
+
+  const flaeche = randInt(40, 140, 5);
+  const pack = [10, 12, 15][randInt(0, 2)];
+  const pakete = Math.ceil(flaeche / pack);
+  const opts = shuffleArray([
+    `${pakete} Pakete`,
+    `${Math.max(1, pakete - 2)} Pakete`,
+    `${pakete + 3} Pakete`,
+    `${Math.max(1, Math.floor(flaeche / (pack * 2)))} Pakete`
+  ]);
+
+  return {
+    id: `calc-packs-${flaeche}-${pack}`,
+    category: "Material",
+    prompt: `${flaeche} m² Bahnware, ${pack} m² pro Paket (ohne Zusatz-Verschnitt). Mindestanzahl Pakete?`,
+    options: opts,
+    answer: `${pakete} Pakete`,
+    note: "Rechenvariante: Aufrunden auf volle Pakete."
+  };
+}
+
+function createFragenHagelStream(staticQuestions = [], cooldown = 35) {
+  let seen = [];
+  try {
+    seen = JSON.parse(localStorage.getItem(HAGEL_HISTORY_KEY) || "[]");
+  } catch (_) {
+    seen = [];
+  }
+
+  let queue = [];
+
+  function refillQueue() {
+    const blocked = new Set(seen.slice(-cooldown));
+    const calcBatch = Array.from({ length: 8 }, () => generateCalcQuestion());
+    const combined = [...staticQuestions, ...calcBatch];
+
+    const fresh = combined.filter((q) => !blocked.has(q.id));
+    const fallback = combined.filter((q) => blocked.has(q.id));
+    queue = [...shuffleArray(fresh), ...shuffleArray(fallback)];
+  }
+
+  return {
+    next() {
+      if (queue.length === 0) refillQueue();
+      const q = queue.pop();
+      seen.push(q.id);
+      seen = seen.slice(-120);
+      try {
+        localStorage.setItem(HAGEL_HISTORY_KEY, JSON.stringify(seen));
+      } catch (_) {}
+      return q;
+    },
+    resetHistory() {
+      seen = [];
+      queue = [];
+      try {
+        localStorage.removeItem(HAGEL_HISTORY_KEY);
+      } catch (_) {}
+    }
+  };
+}
         // Initialisierung
         updateHubBadges();
     </script>
