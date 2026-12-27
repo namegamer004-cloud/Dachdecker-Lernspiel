@@ -7,63 +7,37 @@
     <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2318181b'/%3E%3Cpolygon points='90,34 150,88 132,88 132,142 48,142 48,88 30,88' fill='%23f97316'/%3E%3Crect x='74' y='100' width='32' height='42' rx='4' fill='%2318181b'/%3E%3C/svg%3E">
     <style>
         :root {
-            --bg: #18181b;
-            --card: #27272a;
-            --card-hover: #323236;
-            --border: #3f3f46;
-            --accent: #f97316;
-            --accent-light: #fb923c;
-            --accent-glow: rgba(249, 115, 22, 0.22);
-            --text: #f4f4f5;
-            --muted: #a1a1aa;
-            --ok: #22c55e;
-            --ok-bg: rgba(34, 197, 94, 0.16);
-            --bad: #ef4444;
-            --bad-bg: rgba(239, 68, 68, 0.16);
-            --warn: #eab308;
-            --radius: 18px;
-            --shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+            --bg: #18181b; --card: #27272a; --card-hover: #323236; --border: #3f3f46;
+            --accent: #f97316; --accent-light: #fb923c; --accent-glow: rgba(249, 115, 22, 0.22);
+            --text: #f4f4f5; --muted: #a1a1aa; --ok: #22c55e; --ok-bg: rgba(34, 197, 94, 0.16);
+            --bad: #ef4444; --bad-bg: rgba(239, 68, 68, 0.16); --warn: #eab308;
+            --radius: 18px; --shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
         }
-
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
         html, body {
-            background-color: var(--bg);
-            color: var(--text);
+            background-color: var(--bg); color: var(--text);
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            min-height: 100dvh;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
+            min-height: 100dvh; overflow-x: hidden; -webkit-font-smoothing: antialiased;
         }
-
         body {
             background-image:
                 linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-            background-size: 26px 26px;
-            display: flex;
-            justify-content: center;
+            background-size: 26px 26px; display: flex; justify-content: center;
             padding: env(safe-area-inset-top, 10px) 12px env(safe-area-inset-bottom, 14px);
         }
-
         .app { width: 100%; max-width: 480px; min-height: calc(100dvh - 24px); display: flex; flex-direction: column; gap: 12px; }
         .hidden { display: none !important; }
-
-        @keyframes fadeSlide {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .fade-in { animation: fadeSlide 0.25s ease-out forwards; }
-
         .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 2px 2px; }
         .back-btn {
             background: var(--card); border: 1px solid var(--border); color: var(--text);
-            font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 13px;
-            border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+            font-size: 13px; font-weight: 700; padding: 8px 13px; border-radius: 12px;
+            display: inline-flex; align-items: center; gap: 6px;
         }
         .back-btn:hover { background: var(--card-hover); border-color: var(--accent); }
         .topbar-title { font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: var(--accent-light); }
-
         button { font-family: inherit; cursor: pointer; outline: none; border: none; }
         .btn-primary {
             width: 100%; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
@@ -75,90 +49,52 @@
             color: var(--text); font-size: 14px; font-weight: 800; padding: 12px 16px;
             border-radius: 14px; margin-top: 8px;
         }
-        .btn-secondary:hover { border-color: var(--accent); }
-
         .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
-
         .hub-header { text-align: center; padding: 18px 8px 10px; }
         .hub-logo {
             width: 60px; height: 60px; border-radius: 18px; background: var(--accent-glow);
-            border: 2px solid rgba(249, 115, 22, 0.45); display: inline-flex;
-            align-items: center; justify-content: center; font-size: 30px; margin-bottom: 10px;
+            border: 2px solid rgba(249, 115, 22, 0.45); display: inline-flex; align-items: center;
+            justify-content: center; font-size: 30px; margin-bottom: 10px;
         }
         .hub-title { font-size: 28px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.1; }
         .hub-title span { color: var(--accent); }
         .hub-sub { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1.1px; margin-top: 6px; }
         .hub-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
-
         .game-tile {
             width: 100%; text-align: left; background: var(--card); border: 1px solid var(--border);
-            border-radius: 20px; padding: 16px; display: flex; align-items: center; gap: 14px;
-            color: var(--text); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+            border-radius: 20px; padding: 16px; display: flex; align-items: center; gap: 14px; color: var(--text);
         }
         .game-tile:hover { border-color: var(--accent); background: var(--card-hover); transform: translateY(-2px); }
-        .tile-icon {
-            width: 54px; height: 54px; border-radius: 15px; background: var(--bg);
-            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
-            font-size: 26px; flex-shrink: 0;
-        }
+        .tile-icon { width: 54px; height: 54px; border-radius: 15px; background: var(--bg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
         .tile-body { flex: 1; min-width: 0; }
         .tile-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
         .tile-name { font-size: 17px; font-weight: 800; }
-        .hs-badge {
-            font-size: 11px; font-weight: 800; color: var(--accent-light); background: var(--accent-glow);
-            border: 1px solid rgba(249, 115, 22, 0.35); padding: 3px 8px; border-radius: 99px; white-space: nowrap;
-        }
+        .hs-badge { font-size: 11px; font-weight: 800; color: var(--accent-light); background: var(--accent-glow); border: 1px solid rgba(249, 115, 22, 0.35); padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
         .tile-desc { font-size: 13px; color: var(--muted); line-height: 1.35; }
         .hub-footer { margin-top: auto; text-align: center; font-size: 12px; color: var(--muted); padding: 10px 4px 4px; }
-
-        .dd-hud {
-            display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: center;
-            background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
-        }
+        .dd-hud { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; }
         .hud-item .lbl { font-size: 10px; text-transform: uppercase; font-weight: 700; color: var(--muted); letter-spacing: 0.4px; }
         .hud-item .val { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; margin-top: 1px; }
         .val-orange { color: var(--accent-light); }
         .val-green { color: var(--ok); }
-
         .case-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-        .tag {
-            font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
-            color: var(--accent-light); background: var(--accent-glow); border: 1px solid rgba(249, 115, 22, 0.35);
-            padding: 4px 9px; border-radius: 99px;
-        }
+        .tag { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent-light); background: var(--accent-glow); border: 1px solid rgba(249, 115, 22, 0.35); padding: 4px 9px; border-radius: 99px; }
         .risk-pills { display: flex; gap: 6px; font-size: 11px; font-weight: 800; }
         .pill-ok { color: var(--ok); background: var(--ok-bg); padding: 3px 7px; border-radius: 8px; }
         .pill-bad { color: var(--bad); background: var(--bad-bg); padding: 3px 7px; border-radius: 8px; }
         .case-title { font-size: 19px; font-weight: 900; line-height: 1.25; margin-bottom: 10px; }
-        .case-desc {
-            background: var(--bg); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0;
-            padding: 12px 13px; font-size: 14px; line-height: 1.5; color: #e4e4e7; margin-bottom: 14px;
-        }
-
+        .case-desc { background: var(--bg); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; padding: 12px 13px; font-size: 14px; line-height: 1.5; color: #e4e4e7; margin-bottom: 14px; }
         .opt-list { display: flex; flex-direction: column; gap: 9px; }
-        .opt-btn {
-            width: 100%; text-align: left; background: var(--bg); border: 2px solid var(--border);
-            color: var(--text); border-radius: 14px; padding: 13px 12px; font-size: 14px;
-            font-weight: 600; line-height: 1.35; display: flex; gap: 10px; align-items: flex-start;
-        }
+        .opt-btn { width: 100%; text-align: left; background: var(--bg); border: 2px solid var(--border); color: var(--text); border-radius: 14px; padding: 13px 12px; font-size: 14px; font-weight: 600; line-height: 1.35; display: flex; gap: 10px; align-items: flex-start; }
         .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #202024; }
-        .opt-btn .letter {
-            width: 24px; height: 24px; border-radius: 7px; background: var(--card); border: 1px solid var(--border);
-            color: var(--accent-light); font-size: 12px; font-weight: 800; display: flex;
-            align-items: center; justify-content: center; flex-shrink: 0;
-        }
+        .opt-btn .letter { width: 24px; height: 24px; border-radius: 7px; background: var(--card); border: 1px solid var(--border); color: var(--accent-light); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .opt-btn.correct { border-color: var(--ok); background: var(--ok-bg); color: #ecfdf5; }
         .opt-btn.wrong { border-color: var(--bad); background: var(--bad-bg); color: #fef2f2; }
         .opt-btn.dimmed { opacity: 0.45; }
-
-        .feedback-box {
-            margin-top: 14px; border-radius: 14px; padding: 13px 14px; border: 1px solid var(--border);
-            background: var(--bg); font-size: 13.5px; line-height: 1.45;
-        }
+        .feedback-box { margin-top: 14px; border-radius: 14px; padding: 13px 14px; border: 1px solid var(--border); background: var(--bg); font-size: 13.5px; line-height: 1.45; }
         .feedback-box.ok { border-color: rgba(34, 197, 94, 0.5); background: var(--ok-bg); }
         .feedback-box.bad { border-color: rgba(239, 68, 68, 0.5); background: var(--bad-bg); }
         .feedback-head { font-size: 14px; font-weight: 900; margin-bottom: 5px; }
-
         .tyc-hud { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 11px 12px; }
         .tyc-top-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
         .tyc-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -170,7 +106,6 @@
         .tyc-fill.over { background: var(--warn); }
         .tyc-stat .slbl { font-size: 9px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
         .tyc-stat .sval { font-size: 11px; font-weight: 800; }
-
         .tyc-card-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; }
         .tyc-char { display: flex; align-items: center; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 11px; margin-bottom: 12px; }
         .tyc-avatar { width: 46px; height: 46px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
@@ -182,13 +117,8 @@
         .delta-chip.pos { color: var(--ok); border-color: rgba(34, 197, 94, 0.4); }
         .delta-chip.neg { color: var(--bad); border-color: rgba(239, 68, 68, 0.4); }
         .tyc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
-        .choice-btn {
-            background: var(--card); border: 2px solid var(--border); color: var(--text); border-radius: 16px;
-            min-height: 76px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center;
-            justify-content: center; text-align: center; gap: 4px; font-size: 13px; font-weight: 700;
-        }
+        .choice-btn { background: var(--card); border: 2px solid var(--border); color: var(--text); border-radius: 16px; min-height: 76px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; font-size: 13px; font-weight: 700; }
         .choice-btn .dir { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--accent-light); }
-
         .am-hud { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
         .am-row { display: flex; align-items: center; justify-content: space-between; }
         .am-timer { font-size: 19px; font-weight: 900; color: var(--accent-light); }
@@ -208,7 +138,6 @@
         .am-btn.correct { border-color: var(--ok); background: var(--ok-bg); }
         .am-btn.wrong { border-color: var(--bad); background: var(--bad-bg); }
         .am-btn.dimmed { opacity: 0.45; }
-
         .end-card { text-align: center; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; margin: auto 0; }
         .end-emoji { font-size: 46px; }
         .end-title { font-size: 24px; font-weight: 900; }
@@ -229,7 +158,6 @@
                 <h1 class="hub-title">MEISTER-<span>ARCADE</span></h1>
                 <p class="hub-sub">Dachdecker-Training</p>
             </header>
-
             <main class="hub-grid">
                 <button class="game-tile" onclick="openGame('detective')">
                     <div class="tile-icon">🔍</div>
@@ -238,10 +166,9 @@
                             <span class="tile-name">Dach-Detective</span>
                             <span class="hs-badge" id="hub-hs-detective">Best: –</span>
                         </div>
-                        <p class="tile-desc">100.000 Fälle · 24 Szenario-Gruppen, strenge Themen- &amp; Verlaufssperre.</p>
+                        <p class="tile-desc">Freier Fall-Generator · keine Material-Klone, harte Sperre.</p>
                     </div>
                 </button>
-
                 <button class="game-tile" onclick="openGame('tycoon')">
                     <div class="tile-icon">⚖️</div>
                     <div class="tile-body">
@@ -249,10 +176,9 @@
                             <span class="tile-name">Meister-Tycoon</span>
                             <span class="hs-badge" id="hub-hs-tycoon">Best: 0 Rd.</span>
                         </div>
-                        <p class="tile-desc">Erweiterter Kartenpool &amp; Generator ohne Wiederholungs-Schleife.</p>
+                        <p class="tile-desc">Freier Karten-Generator · Rollen, Lagen &amp; Sperre.</p>
                     </div>
                 </button>
-
                 <button class="game-tile" onclick="openGame('aufmass')">
                     <div class="tile-icon">📐</div>
                     <div class="tile-body">
@@ -260,11 +186,10 @@
                             <span class="tile-name">Aufmaß-Speedrun</span>
                             <span class="hs-badge" id="hub-hs-aufmass">Best: 0 Pkt</span>
                         </div>
-                        <p class="tile-desc">30 s pro Frage · 9 Rechenformen, SVG-Skizzen &amp; Verlaufssperre.</p>
+                        <p class="tile-desc">30 s pro Frage · 9 Rechenformen &amp; SVG-Skizzen.</p>
                     </div>
                 </button>
             </main>
-
             <footer class="hub-footer">Offline spielbar · Verlauf &amp; Highscores lokal gespeichert</footer>
         </section>
 
@@ -273,22 +198,11 @@
                 <button class="back-btn" onclick="openHub()">← Menü</button>
                 <span class="topbar-title">Dach-Detective</span>
             </div>
-
             <div class="dd-hud">
-                <div class="hud-item">
-                    <div class="lbl">Betriebskapital</div>
-                    <div class="val val-orange" id="dd-capital">10.000 €</div>
-                </div>
-                <div class="hud-item">
-                    <div class="lbl">Meister-Ruf</div>
-                    <div class="val val-green" id="dd-rep">100 %</div>
-                </div>
-                <div class="hud-item" style="text-align:right;">
-                    <div class="lbl">Runde</div>
-                    <div class="val" id="dd-progress">#1</div>
-                </div>
+                <div class="hud-item"><div class="lbl">Betriebskapital</div><div class="val val-orange" id="dd-capital">10.000 €</div></div>
+                <div class="hud-item"><div class="lbl">Meister-Ruf</div><div class="val val-green" id="dd-rep">100 %</div></div>
+                <div class="hud-item" style="text-align:right;"><div class="lbl">Runde</div><div class="val" id="dd-progress">#1</div></div>
             </div>
-
             <div id="dd-play" class="card">
                 <div class="case-meta">
                     <span class="tag" id="dd-category">Kategorie</span>
@@ -300,7 +214,6 @@
                 <h2 class="case-title" id="dd-title">Titel</h2>
                 <p class="case-desc" id="dd-desc">Beschreibung...</p>
                 <div class="opt-list" id="dd-options"></div>
-
                 <div id="dd-feedback" class="feedback-box hidden">
                     <div class="feedback-head" id="dd-fb-head"></div>
                     <div id="dd-fb-text"></div>
@@ -310,7 +223,6 @@
                     </div>
                 </div>
             </div>
-
             <div id="dd-end" class="card end-card hidden">
                 <div class="end-emoji" id="dd-end-emoji">🏆</div>
                 <h2 class="end-title" id="dd-end-title">Abschluss</h2>
@@ -431,20 +343,18 @@
             detective: "dm_arcade_detective_best_cap_v1",
             tycoon: "dm_arcade_tycoon_best_rounds_v1",
             aufmass: "dm_arcade_aufmass_best_score_v1",
-            ddSeen: "dm_arcade_dd_seen_v4",
-            tycSeen: "dm_arcade_tyc_seen_v1",
+            ddSeen: "dm_arcade_dd_seen_v5",
+            tycSeen: "dm_arcade_tyc_seen_v2",
             amSeen: "dm_arcade_am_seen_v1"
         };
 
         try {
-            localStorage.removeItem("dm_arcade_dd_seen_v1");
-            localStorage.removeItem("dm_arcade_dd_seen_v2");
-            localStorage.removeItem("dm_arcade_dd_seen_v3");
+            ["dm_arcade_dd_seen_v1", "dm_arcade_dd_seen_v2", "dm_arcade_dd_seen_v3", "dm_arcade_dd_seen_v4", "dm_arcade_tyc_seen_v1"]
+                .forEach(k => localStorage.removeItem(k));
         } catch (_) {}
 
         const AM_QUESTION_SECONDS = 30;
         const AM_MAX_QUESTIONS = 10;
-
         const euro = (n) => Number(n).toLocaleString("de-DE") + " €";
         const fmt = (n, d = 0) => Number(n).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
 
@@ -456,12 +366,10 @@
             }
             return copy;
         }
-
         function randInt(min, max, step = 1) {
             const count = Math.floor((max - min) / step) + 1;
             return min + Math.floor(Math.random() * count) * step;
         }
-
         function loadSeen(key) {
             try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) { return []; }
         }
@@ -473,22 +381,18 @@
             const ddBest = localStorage.getItem(KEYS.detective);
             const tycBest = Number(localStorage.getItem(KEYS.tycoon) || 0);
             const amBest = Number(localStorage.getItem(KEYS.aufmass) || 0);
-
             document.getElementById("hub-hs-detective").textContent = ddBest !== null ? "Best: " + euro(Number(ddBest)) : "Best: –";
             document.getElementById("hub-hs-tycoon").textContent = `Best: ${tycBest} Rd.`;
             document.getElementById("hub-hs-aufmass").textContent = `Best: ${amBest} Pkt`;
             document.getElementById("am-start-best").textContent = amBest;
             document.getElementById("am-start-limit").textContent = `${AM_QUESTION_SECONDS} s / Frage`;
         }
-
         function openHub() {
-            clearInterval(amTimer);
-            clearTimeout(amNextTimeout);
+            clearInterval(amTimer); clearTimeout(amNextTimeout);
             ["view-detective", "view-tycoon", "view-aufmass"].forEach(id => document.getElementById(id).classList.add("hidden"));
             document.getElementById("view-hub").classList.remove("hidden");
             updateHubBadges();
         }
-
         function openGame(name) {
             document.getElementById("view-hub").classList.add("hidden");
             ["view-detective", "view-tycoon", "view-aufmass"].forEach(id => document.getElementById(id).classList.add("hidden"));
@@ -498,403 +402,155 @@
             if (name === "aufmass") amShowStart();
         }
 
-        const DD_CASES = [
-            { id: "dd-01", cat: "Flachdach", title: "Blasenbildung auf neuer Bitumenbahn", reward: 2000, penalty: 2500, repLoss: 20, repGain: 5,
-              desc: "„Nach dem ersten heißen Sommer schlägt unsere frisch verlegte Bitumen-Abdichtung auf dem Garagendach riesige Blasen.“",
-              options: [
-                { text: "Eingeschlossene Restfeuchte in Dämmung/Untergrund – der Dampfdruck hebt die Bahn bei Hitze an.", ok: true },
-                { text: "Zu viel UV-Reflexion durch die Schieferbestreuung der Oberlage.", ok: false },
-                { text: "Die Attika-Abdeckung wurde zu fest verschraubt.", ok: false }
-              ],
-              explain: "Eingeschlossene Feuchte verdampft bei Hitze. Untergrund trocken halten und Dampfsperre sauber ausführen." },
-            { id: "dd-02", cat: "Steildach / Kehle", title: "Feuchtigkeit in der Kehle", reward: 2200, penalty: 2200, repLoss: 15, repGain: 5,
-              desc: "„Bei starkem Schlagregen tropft es im Bereich einer flach geneigten Kehle ins Dachgeschoss.“",
-              options: [
-                { text: "Zu geringe seitliche Überdeckung / fehlender Wasserfalz bzw. Rückstau unter Regeldachneigung.", ok: true },
-                { text: "Die Dachziegel haben eine zu dunkle Farbe für Kehlen.", ok: false },
-                { text: "Das Kehlblech ist dicker als 0,5 mm.", ok: false }
-              ],
-              explain: "In Kehlen sammelt sich viel Wasser; bei flacher Neigung braucht es saubere Überdeckung und Zusatzmaßnahmen." },
-            { id: "dd-03", cat: "Bauphysik", title: "Falsche Unterspannbahn & Kondensat", reward: 2500, penalty: 3000, repLoss: 20, repGain: 5,
-              desc: "„Ein halbes Jahr nach dem Dachausbau sind die Sparren klitschnass und an der Unterspannbahn bilden sich Tropfen.“",
-              options: [
-                { text: "Undichte Dampfbremse innen oder zu dichte Folienkombination – Raumluft kondensiert als Tauwasser.", ok: true },
-                { text: "Die Dachrinne hat zu wenig Gefälle zum Fallrohr.", ok: false },
-                { text: "Die Ziegel sind im Winter porös.", ok: false }
-              ],
-              explain: "Feuchte Raumluft am Taupunkt führt zu Kondensat. Luftdichtheit und sd-Werte müssen zusammenpassen." },
-            { id: "dd-04", cat: "Anschlüsse", title: "Undichter Schornsteinanschluss", reward: 1500, penalty: 2000, repLoss: 15, repGain: 5,
-              desc: "„Immer wenn Wind den Regen auf die Wetterseite drückt, läuft innen am Kamin Wasser herunter.“",
-              options: [
-                { text: "Fehlende Kappleiste/Nuten-Abdichtung oder falsch überlappte Bleischürze gegen die Fließrichtung.", ok: true },
-                { text: "Am Kamin darf grundsätzlich nur Bauschaum verwendet werden.", ok: false },
-                { text: "Der Schornstein ist zu hoch.", ok: false }
-              ],
-              explain: "Überlappungen in Fließrichtung und eine dichte Nuten-/Kappleisten-Einbindung sind Pflicht." },
-            { id: "dd-05", cat: "Sturmsicherung", title: "Fehlende Ziegel am Ortgang", reward: 2000, penalty: 2400, repLoss: 20, repGain: 5,
-              desc: "„Nach dem ersten Herbststurm liegen 14 Dachziegel im Garten – fast alle am Ortgang und im Eckbereich.“",
-              options: [
-                { text: "Im Eck- und Randbereich wirken hohe Windsogkräfte – die Verklammerung war zu gering.", ok: true },
-                { text: "Ortgangziegel dürfen niemals verklammert werden.", ok: false },
-                { text: "Die Ziegel in der Mitte sind schwerer gegossen.", ok: false }
-              ],
-              explain: "Rand- und Eckzonen brauchen die engste Windsog-Sicherung." },
-            { id: "dd-06", cat: "Schiefer", title: "Ausblühungen & Risse an Altdeutscher Deckung", reward: 2200, penalty: 2400, repLoss: 15, repGain: 5,
-              desc: "„An einer Schieferdeckung platzen nach Frostnächten einzelne Gebinde ab, obwohl die Nagelköpfe sitzen.“",
-              options: [
-                { text: "Zu geringe Überdeckung oder fehlende Hinterlüftung – eingedrungene Feuchte sprengt den Stein bei Frost.", ok: true },
-                { text: "Schiefer darf grundsätzlich nur geklebt und nicht genagelt werden.", ok: false },
-                { text: "Die Dachneigung ist mit 45° zu steil für Schiefer.", ok: false }
-              ],
-              explain: "Bei Schiefer zählen Überdeckung, Nagelposition und Hinterlüftung." },
-            { id: "dd-07", cat: "Schiefer", title: "Laufende Rostspuren unter Schieferplatten", reward: 1800, penalty: 2000, repLoss: 15, repGain: 5,
-              desc: "„Unter der Schieferfläche ziehen sich braune Streifen über die Traufe.“",
-              options: [
-                { text: "Nicht korrosionsbeständige Befestiger statt Edelstahl/Kupfer.", ok: true },
-                { text: "Schiefer gibt bei Regen grundsätzlich Eisenoxid ab.", ok: false },
-                { text: "Die Traufbohle wurde zu breit gewählt.", ok: false }
-              ],
-              explain: "Befestigungsmittel müssen werkstoffgerecht und korrosionsbeständig zur Deckung passen." },
-            { id: "dd-08", cat: "Dachfenster", title: "Tauwasser am unteren Glasrand des Dachfensters", reward: 1900, penalty: 2100, repLoss: 15, repGain: 5,
-              desc: "„Morgens steht Wasser auf der inneren Fensterbank, obwohl das Eindeckrahmen-Blech außen dicht ist.“",
-              options: [
-                { text: "Fehlende Warmluftzirkulation an der Laibung oder zu hohe Raumfeuchte.", ok: true },
-                { text: "Der Eindeckrahmen wurde auf dem Kopf montiert.", ok: false },
-                { text: "Dachfenster brauchen keine Dampfsperre im Leibungsbereich.", ok: false }
-              ],
-              explain: "Laibungen richtig ausbilden und Anschluss an die Dampfbremse luftdicht verkleben." },
-            { id: "dd-09", cat: "Dachfenster", title: "Schlagregen unter der Schürze des Eindeckrahmens", reward: 2300, penalty: 2600, repLoss: 20, repGain: 5,
-              desc: "„Bei Sturm drückt Wasser unter die Blechschürze am unteren Fensterrand.“",
-              options: [
-                { text: "Bleischürze nicht sauber in die Profilierung gedrückt oder Zusatzmanschette vergessen.", ok: true },
-                { text: "Die Schürze muss mit Silikon komplett auf den Ziegel geklebt werden.", ok: false },
-                { text: "Das Fenster sitzt zu hoch in der Sparrenebene.", ok: false }
-              ],
-              explain: "Die Schürze muss formschlüssig anliegen; bei flacher Neigung sind Zusatzabdichtungen Pflicht." },
-            { id: "dd-10", cat: "Details / Traufe", title: "Wasser läuft hinter die Traufbohle", reward: 2000, penalty: 2200, repLoss: 15, repGain: 5,
-              desc: "„An der Traufe tropft es auf das Stirnbrett, obwohl die Rinne sauber hängt.“",
-              options: [
-                { text: "Traufblech endet zu kurz in der Rinne oder die Unterspannbahn ist nicht sauber eingeführt.", ok: true },
-                { text: "Die Rinneneisen haben zu viel Abstand.", ok: false },
-                { text: "Der Dachüberstand ist zu kurz für eine Rinne.", ok: false }
-              ],
-              explain: "Tropfblech und Unterspannbahn müssen Wasser sicher in den Rinnenwulst leiten." },
-            { id: "dd-11", cat: "Details / First", title: "Flugschnee unter dem Trockenfirst", reward: 1700, penalty: 1900, repLoss: 10, repGain: 5,
-              desc: "„Nach Schneetreiben liegt feiner Schnee auf der Dämmung direkt unter dem First.“",
-              options: [
-                { text: "Firstband zu schmal, Klebeflächen verstaubt oder Firstpfanne zu lose.", ok: true },
-                { text: "Ein Trockenfirst darf nicht belüftet sein.", ok: false },
-                { text: "Schnee entsteht durch Kondensat am Firstbalken.", ok: false }
-              ],
-              explain: "Staubfreie Untergründe und ausreichende Andruckkraft sichern den Schlagregenschutz." },
-            { id: "dd-12", cat: "Details / Schneefang", title: "Verbogene Schneefanggitter nach Nassschnee", reward: 2400, penalty: 2800, repLoss: 20, repGain: 5,
-              desc: "„Die Schneefangstützen haben sich aus der Lattung gelöst und die Traufe mitgenommen.“",
-              options: [
-                { text: "Zu große Stützenabstände, fehlende Verstärkung oder ungeeignete Schneelastzone.", ok: true },
-                { text: "Schneefang wird nur in die Ziegel eingehängt.", ok: false },
-                { text: "Schneefang braucht keine Lastverteilung auf die Sparren.", ok: false }
-              ],
-              explain: "Schneerückhaltesysteme müssen auf Schneelast, Neigung und Unterkonstruktion abgestimmt sein." },
-            { id: "dd-13", cat: "Flachdach", title: "Nahtöffnung an der Kunststoff-Dachbahn", reward: 2600, penalty: 3000, repLoss: 20, repGain: 5,
-              desc: "„Bei der Dichtigkeitsprüfung löst sich eine Schweißnaht an der Überlappung.“",
-              options: [
-                { text: "Falsche Temperatur/Geschwindigkeit beim Heißluftschweißen oder Feuchte/Schmutz.", ok: true },
-                { text: "Kunststoffbahnen dürfen nicht mit der Nahtrolle angedrückt werden.", ok: false },
-                { text: "Überlappungen müssen immer genagelt werden.", ok: false }
-              ],
-              explain: "Probenähte, saubere Kanten und Nahtkontrolle sind Pflicht." },
-            { id: "dd-14", cat: "Flachdach", title: "Stehendes Wasser vor dem Notablauf", reward: 2100, penalty: 2300, repLoss: 15, repGain: 5,
-              desc: "„Nach Starkregen steht das Wasser Zentimeter hoch um die Attika-Durchdringung.“",
-              options: [
-                { text: "Gefälle/Gefälledämmung falsch oder Notüberlauf zu hoch/verstopft.", ok: true },
-                { text: "Notabläufe dürfen erst bei 20 cm Stau anspringen.", ok: false },
-                { text: "Kiesballast verhindert stehendes Wasser komplett.", ok: false }
-              ],
-              explain: "Entwässerungspunkte müssen tief sitzen und Notentwässerung muss frei bleiben." },
-            { id: "dd-15", cat: "Flachdach", title: "Wärmebrücke an der Attika-Abdeckung", reward: 1900, penalty: 2100, repLoss: 15, repGain: 5,
-              desc: "„Im Winter zeichnet sich innen an der Deckenkante ein kalter Streifen ab.“",
-              options: [
-                { text: "Dämmung an der Attika unterbrochen oder unzureichend gedämmte Brüstung.", ok: true },
-                { text: "Attikableche aus Aluminium leiten keine Wärme.", ok: false },
-                { text: "Dampfsperren ersetzen die Attika-Dämmung.", ok: false }
-              ],
-              explain: "Dämmebenen an Brüstung und Decke lückenlos aneinander anschließen." },
-            { id: "dd-16", cat: "Fassade", title: "Feuchte Flecken hinter vorgehängter Fassade", reward: 2200, penalty: 2500, repLoss: 15, repGain: 5,
-              desc: "„An der Dämmplatte einer VHF-Fassade bilden sich dunkle Feuchtezonen.“",
-              options: [
-                { text: "Zu schmaler Hinterlüftungsspalt oder blockierte Zu-/Abluftöffnungen.", ok: true },
-                { text: "VHF-Fassaden brauchen keine Luftzirkulation.", ok: false },
-                { text: "Die Dämmung ist zu dick für eine Fassade.", ok: false }
-              ],
-              explain: "Hinterlüftete Fassaden brauchen freie Zuluft unten, Abluft oben und passenden Querschnitt." },
-            { id: "dd-17", cat: "Fassade", title: "Wellenbildung an Metall-Fassadenpaneelen", reward: 1800, penalty: 2000, repLoss: 10, repGain: 5,
-              desc: "„In der Nachmittagssonne wölben sich Fassadenpaneele sichtbar.“",
-              options: [
-                { text: "Fehlende Gleitpunkte/Längendehnung oder zu stramme Verschraubung.", ok: true },
-                { text: "Metall dehnt sich bei Wärme nicht aus.", ok: false },
-                { text: "Paneelstöße dürfen nicht mit Dichtband versehen werden.", ok: false }
-              ],
-              explain: "Längenänderungen durch Fix- und Gleitpunkte aufnehmen." },
-            { id: "dd-18", cat: "Fassade", title: "Sockelbereich saugt Spritzwasser auf", reward: 2000, penalty: 2200, repLoss: 15, repGain: 5,
-              desc: "„Unterkante der Fassadenbekleidung quillt nach Regen auf.“",
-              options: [
-                { text: "Zu geringer Spritzwasserabstand zum Gelände oder fehlende Abdichtung.", ok: true },
-                { text: "Spritzwasser betrifft nur Flachdächer.", ok: false },
-                { text: "Kies am Sockel ersetzt jede Abdichtung.", ok: false }
-              ],
-              explain: "Abstand zur Geländeoberkante einhalten und spritzwasserbelastete Zonen abdichten." },
-            { id: "dd-19", cat: "Details / Durchdringung", title: "Undichte Solar-/Kabeldurchführung", reward: 2100, penalty: 2300, repLoss: 15, repGain: 5,
-              desc: "„Nach der PV-Montage tropft es an einem Sparren.“",
-              options: [
-                { text: "Dachhaken hat den Ziegel gesprengt oder Durchführungsmanschette nicht dicht.", ok: true },
-                { text: "Kabel dürfen einfach durch die Unterspannbahn geschoben werden.", ok: false },
-                { text: "PV-Haken brauchen keine Abdichtung.", ok: false }
-              ],
-              explain: "Jede Durchdringung braucht eine geprüfte, regensichere Manschette." },
-            { id: "dd-20", cat: "Details / Anschluss", title: "Rissbildung am Wandanschlussputz", reward: 1700, penalty: 2000, repLoss: 10, repGain: 5,
-              desc: "„Wo die Fassade auf den Giebel trifft, reißt der Putz.“",
-              options: [
-                { text: "Fehlendes Trenn-/Anputzprofil zwischen unterschiedlichen Bauteilen.", ok: true },
-                { text: "Risse entstehen nur durch zu wenig Zement.", ok: false },
-                { text: "Wandanschlüsse werden nie getrennt.", ok: false }
-              ],
-              explain: "Bauteilfugen und Anschlussprofile trennen unterschiedliche Bewegungen sauber." }
-        ];
-
-        const DD_SCENARIOS = [
-            { cat: "Flachdach", title: "Blasenbildung unter Hitze", reward: 2100, penalty: 2400, repLoss: 15, repGain: 5,
-              areas: ["Garagendach", "Anbau-Flachdach", "Pausenhalle", "Tiefgaragendecke"], layers: ["Bitumen-Oberlage", "PVC-Bahn", "EPDM-Bahn", "FPO-Bahn"],
-              desc: "Auf einem Flachdach mit {layer} werfen sich nach Mittagshitze Blasen ({area}). Was ist die Hauptursache?",
-              ok: "Feuchte/Luft unter der Abdichtung dehnt sich aus – Untergrund und Dampfsperre prüfen.",
-              bad1: "Die Oberseite reflektiert zu stark – einfach mit Fassadenfarbe überstreichen.",
-              bad2: "Randprofile weglassen, damit sich die Bahn frei bewegen kann.",
-              explain: "Eingeschlossene Feuchte verdampft bei Wärme. Ursache ist der Aufbau, nicht das Material-Etikett." },
-            { cat: "Entwässerung", title: "Pfützenbildung & Ablaufstau", reward: 2000, penalty: 2300, repLoss: 15, repGain: 5,
-              areas: ["Attika-Gully", "Notüberlauf", "Dachmitte", "Kehlen-Einlauf"], layers: ["Gefälledämmung", "Bitumen-System", "FPO-Bahn", "Rinnenkasten"],
-              desc: "Nach Starkregen steht Wasser um den Ablauf an der {area} ({layer}). Was prüfst du zuerst?",
-              ok: "Gefälle, Einbauhöhe des Gullys und freien Notüberlauf kontrollieren.",
-              bad1: "Notüberlauf höher setzen, damit erst bei Vollstau Wasser abläuft.",
-              bad2: "Kies aufschütten – darunter verschwindet stehendes Wasser.",
-              explain: "Entwässerungspunkte müssen tief sitzen und Notabläufe dauerhaft frei bleiben." },
-            { cat: "Sturmsicherung", title: "Schlagregen am Randbereich", reward: 2200, penalty: 2500, repLoss: 15, repGain: 5,
-              areas: ["Ortgang", "Traufe", "Kehle", "Eckzone"], layers: ["Betondachstein", "Tonziegel", "Schieferdeckung", "Falzziegel"],
-              desc: "Bei Sturm drückt Wasser am {area} unter die Deckung ({layer}). Worauf achtest du?",
-              ok: "Überdeckung, Windsog-Verklammerung und Zusatzmaßnahmen nach ZVDH prüfen.",
-              bad1: "Alle Klammern lösen, damit Schlagwasser schneller ablaufen kann.",
-              bad2: "Nur die Ziegelfarbe wechseln, die Verlegung bleibt gleich.",
-              explain: "Rand- und Eckzonen brauchen passende Überdeckung und Sicherung gegen Windsog." },
-            { cat: "Dachfenster", title: "Tauwasser & Anschluss", reward: 1900, penalty: 2200, repLoss: 15, repGain: 5,
-              areas: ["Dachstudio", "Kinderzimmer", "Treppenhaus", "Ausbau-Bad"], layers: ["Holz-Schwingfenster", "Kunststoff-Fenster", "Eindeckrahmen", "Dämmset"],
-              desc: "An einem {layer} im Bereich {area} bildet sich Feuchte. Was ist der typische Fehler?",
-              ok: "Luftdichte Dampfbrems-Anbindung, Laibungsführung und Eindeckrahmen prüfen.",
-              bad1: "Den Spalt komplett mit Bauschaum ausspritzen und fertig.",
-              bad2: "Dachfenster brauchen innen keine Dampfsperre.",
-              explain: "Warme Raumluft darf nicht unkontrolliert an kalte Bauteile gelangen." },
-            { cat: "Fassade", title: "Bewegung & Hinterlüftung", reward: 2000, penalty: 2300, repLoss: 15, repGain: 5,
-              areas: ["Wetterseite", "Sockelzone", "Giebeldreieck", "Gaubenwange"], layers: ["VHF-Platten", "Metallpaneele", "Faserzement", "Stehfalzblech"],
-              desc: "An der {area} zeigen sich Verzug oder Feuchte an {layer}. Wie gehst du vor?",
-              ok: "Hinterlüftungsquerschnitt, Gleit-/Fixpunkte und Spritzwasserabstand prüfen.",
-              bad1: "Alle Fugen starr mit Dichtstoff verkleben.",
-              bad2: "Sockelabstand zum Gelände ignorieren.",
-              explain: "Ausdehnungsspielraum und Luftzirkulation verhindern Risse und Durchfeuchtung." },
-            { cat: "Bauphysik", title: "Tauwasser im Sparrenfeld", reward: 2300, penalty: 2600, repLoss: 15, repGain: 5,
-              areas: ["Ausbau-Dach", "Altbau-Sparren", "Gaubenfeld", "Kehlbalkenlage"], layers: ["Unterspannbahn", "Dampfbremse", "Klemmfilz", "Holzfaserplatte"],
-              desc: "Nach dem Winter ist {layer} im Bereich {area} feucht. Was kontrollierst du?",
-              ok: "Luftdichtheit der inneren Ebene, Überlappungen und Hinterlüftung prüfen.",
-              bad1: "Die Sparren mit Lack versiegeln, damit kein Wasser eindringt.",
-              bad2: "Lüftung im Raum komplett abstellen.",
-              explain: "Konvektion feuchter Raumluft ist die häufigste Ursache für Tauwasser im Gefach." },
-            { cat: "Schiefer", title: "Abplatzungen & Nagelköpfe", reward: 2100, penalty: 2400, repLoss: 15, repGain: 5,
-              areas: ["Giebelwand", "Schornsteinwange", "Dachfläche", "Traufbereich"], layers: ["Altdeutsche Deckung", "Rechteckdeckung", "Schuppendeckung", "Bogendeckung"],
-              desc: "An einer {layer} ({area}) lösen sich Platten nach Frost. Woran liegt es?",
-              ok: "Überdeckung, korrosionsbeständige Befestigung und Hinterlüftung prüfen.",
-              bad1: "Platten mit Silikonpunkten an die Schalung kleben.",
-              bad2: "Nägel komplett weglassen.",
-              explain: "Werkstoffgerechte Befestigung und Überdeckung schützen vor Frostschäden." },
-            { cat: "Anschlüsse", title: "Undichte Durchdringung", reward: 1950, penalty: 2250, repLoss: 15, repGain: 5,
-              areas: ["PV-Haken", "Entlüfterrohr", "Antennenmast", "Kabeldurchführung"], layers: ["Manschette", "Bleischürze", "Pfanne", "Dichtkragen"],
-              desc: "Bei Regen tropft es an {area} ({layer}). Was ist die richtige Maßnahme?",
-              ok: "Geprüfte Manschette/Einfassung einsetzen und Ziegel spannungsfrei aussparen.",
-              bad1: "Einfach mit Montagekleber umranden.",
-              bad2: "Durchdringung ignorieren, trocknet von selbst.",
-              explain: "Jede Durchdringung braucht eine fachgerechte, regensichere Abdichtung." },
-            { cat: "First & Grat", title: "Flugschnee & Firstband", reward: 1850, penalty: 2100, repLoss: 12, repGain: 5,
-              areas: ["Hauptfirst", "Gratlinie", "Walmfirst", "Pultfirst"], layers: ["Trockenfirst", "Firstrolle", "Klammerfirst", "Mörtelfirst"],
-              desc: "Unter {layer} ({area}) liegt nach Schneefall Flugschnee. Was prüfst du?",
-              ok: "Breite und Haftung des Firstbands sowie sauberen Sitz der Firstpfannen prüfen.",
-              bad1: "Firstlüftung komplett zukleben.",
-              bad2: "Nur die äußerste Firstpfanne festschrauben.",
-              explain: "Staubfreie Klebeflächen und ausreichende Andruckkraft sind entscheidend." },
-            { cat: "Schneelast", title: "Schneerückhalt & Traufe", reward: 2250, penalty: 2650, repLoss: 18, repGain: 5,
-              areas: ["Traufzone", "Eingangsdach", "Garage", "Carport"], layers: ["Schneefanggitter", "Rundholzhalter", "Schneebalken", "Rohrhalter"],
-              desc: "Nach Nassschnee verformt sich {layer} an der {area}. Was war der Fehler?",
-              ok: "Stützenabstände, Befestigung in tragenden Teilen und Schneelastzone prüfen.",
-              bad1: "Halter nur in die Ziegel einhängen.",
-              bad2: "Schneelastberechnung bei Steildächern weglassen.",
-              explain: "Schneerückhalt muss auf Lastzone, Neigung und Unterkonstruktion abgestimmt sein." },
-            { cat: "Blitzschutz", title: "Metallanschlüsse & Erdung", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
-              areas: ["Attika-Blech", "Dachrinne", "Schornstein", "Fallrohr"], layers: ["Titanzink", "Aluminium", "Kupfer", "Edelstahl"],
-              desc: "Bei der Abnahme von {layer} an der {area} wird der Blitzschutz bemängelt. Wie reagierst du?",
-              ok: "Abstände, Trenn Funkenstrecken und Einbindung mit Fachbetrieb abstimmen.",
-              bad1: "Metallteile einfach abklemmen.",
-              bad2: "Abnahmeprotokoll ohne Prüfung unterschreiben.",
-              explain: "Metallische Dachbauteile müssen normgerecht in das Blitzschutzkonzept passen." },
-            { cat: "Abnahme & VOB", title: "Bedenkenanmeldung", reward: 2150, penalty: 2450, repLoss: 15, repGain: 5,
-              areas: ["Altbau-Sanierung", "Flachdach-Anbau", "Gaubenbau", "Dachsanierung"], layers: ["Vorgabe Bauherr", "Fremd-Dämmung", "Restfeuchte", "Altlattung"],
-              desc: "Der Auftraggeber besteht auf {layer} bei {area}, obwohl du Risiken siehst. Was tust du?",
-              ok: "Bedenken schriftlich und nachvollziehbar nach VOB/B anmelden.",
-              bad1: "Nur mündlich auf der Baustelle warnen.",
-              bad2: "Arbeit kommentarlos ausführen.",
-              explain: "Schriftliche Bedenken schützen vor Haftung bei mangelhaften Vorgaben." },
-            { cat: "Gründach", title: "Wurzelschutz & Staunässe", reward: 2200, penalty: 2550, repLoss: 16, repGain: 5,
-              areas: ["Extensivdach", "Terrassendach", "Garagen-Gründach", "Vordach"], layers: ["Dränmatte", "Schutzvlies", "Substrat", "Wurzelbahn"],
-              desc: "Auf dem Gründach ({area}) zeigen sich Durchwurzelung oder Staunässe an {layer}. Was prüfst du?",
-              ok: "Durchwurzelungsfeste Abdichtung, Schutzlage und Dränage-Abfluss prüfen.",
-              bad1: "Substrat verdichten, damit kein Wasser durchsickert.",
-              bad2: "Kontrollschächte überdecken.",
-              explain: "Begrünte Dächer brauchen geprüfte Wurzelschutz- und Dränagesysteme." },
-            { cat: "Holzschutz", title: "Holzfeuchte & Pilzbefall", reward: 2300, penalty: 2700, repLoss: 18, repGain: 5,
-              areas: ["Traufpfette", "Sparrenkopf", "Schalung", "Konterlattung"], layers: ["Kiefernholz", "Fichtenholz", "Brettschichtholz", "Lärche"],
-              desc: "An {layer} ({area}) fällt dunkle Verfärbung und Weichheit auf. Wie reagierst du?",
-              ok: "Feuchtequelle abstellen, tragende Teile prüfen und ggf. fachgerecht ersetzen.",
-              bad1: "Nur mit Holzschutzfarbe überstreichen.",
-              bad2: "Deckung wieder schließen ohne Sanierung.",
-              explain: "Tragfähigkeit und Ursache der Feuchte müssen vor dem Schließen geklärt sein." },
-            { cat: "Metalldach", title: "Kontaktkorrosion", reward: 2000, penalty: 2350, repLoss: 15, repGain: 5,
-              areas: ["Rinnenanschluss", "Falzblech", "Einfassung", "Windleitblech"], layers: ["Kupfer zu Zink", "Stahl zu Alu", "Messing zu Zink", "Mischbefestiger"],
-              desc: "An der Verbindung {layer} ({area}) bildet sich Lochfraß. Was ist die Ursache?",
-              ok: "Unverträgliche Metalle in der Wasserführung – Trennung oder Werkstoffwechsel nötig.",
-              bad1: "Mit normalem Klebeband umwickeln.",
-              bad2: "Ist bei Regenwasser normal.",
-              explain: "Edelmetall im Oberwasser kann unedlere Metalle im Unterwasser zersetzen." },
-            { cat: "Wärmeschutz", title: "Sommerlicher Wärmeschutz", reward: 1900, penalty: 2200, repLoss: 14, repGain: 5,
-              areas: ["Süd-Dachfläche", "Dachgaube", "Loggia", "Studio"], layers: ["Aufsparrendämmung", "Zwischensparren", "Außenrollladen", "Hitzeschutzglas"],
-              desc: "Im {area} wird es im Sommer extrem heiß trotz {layer}. Was hilft wirksam?",
-              ok: "Außenliegenden Sonnenschutz und ausreichende Flächenmasse/Dämmstärke prüfen.",
-              bad1: "Nur dünne Vorhänge innen aufhängen.",
-              bad2: "Dachlüftung komplett schließen.",
-              explain: "Außenliegender Sonnenschutz hält Strahlung ab, bevor sie ins Gebäude gelangt." },
-            { cat: "Schallschutz", title: "Trommelgeräusche bei Regen", reward: 1750, penalty: 2050, repLoss: 12, repGain: 5,
-              areas: ["Metalldach", "Carport-Dach", "Anbau", "Dachgaube"], layers: ["Stehfalzblech", "Trapezblech", "Antidröhn-Vlies", "Holzschalung"],
-              desc: "Bei Platzregen klagt der Kunde über Lärm am {area} ({layer}). Was ist die Lösung?",
-              ok: "Schalldämmenden Aufbau, Trennlage/Vlies und Befestigung prüfen.",
-              bad1: "Blech doppelt so stark verschrauben.",
-              bad2: "Nur innen Gipskarton ohne Dämmung anbringen.",
-              explain: "Akustische Entkopplung und Aufbaugewicht dämpfen Regentrommeln." },
-            { cat: "Brandschutz", title: "Brandüberschlag am Dach", reward: 2400, penalty: 2900, repLoss: 22, repGain: 5,
-              areas: ["Doppelhaushälfte", "Reihenhaus", "Brandwand", "Giebel"], layers: ["Dämmstoff", "Anschlussfuge", "Deckung", "Durchführung"],
-              desc: "An der Brandwand ({area}) ist {layer} nicht durchgängig ausgeführt. Was gilt?",
-              ok: "Brandschutzanforderungen (z. B. nicht brennbare Baustoffe/Fugen) strikt einhalten.",
-              bad1: "Normale Schaumstoffstreifen reichen.",
-              bad2: "Brandwand nur bis zur Lattung führen.",
-              explain: "Brandwände müssen den Überschlag über Dach und Fassade wirksam verhindern." },
-            { cat: "Gerüst & PSA", title: "Absturzsicherung", reward: 2100, penalty: 2600, repLoss: 20, repGain: 5,
-              areas: ["Traufkante", "Lichtkuppel", "Dachöffnung", "Montagefläche"], layers: ["Fangnetz", "Seitenschutz", "PSAgA-Anschlag", "Gerüstlage"],
-              desc: "An {area} fehlt die Sicherung ({layer}) vor Arbeitsbeginn. Wie entscheidest du?",
-              ok: "Arbeit stoppen, bis Schutzmaßnahme vorschriftsmäßig montiert und geprüft ist.",
-              bad1: "Nur schnell 5 Minuten decken.",
-              bad2: "Verantwortung auf den Azubi schieben.",
-              explain: "Absturzsicherung ist Pflicht vor Beginn der Dacharbeiten." },
-            { cat: "PV-Integration", title: "Unterlüftung & Brandschutz", reward: 2050, penalty: 2350, repLoss: 15, repGain: 5,
-              areas: ["Süddach", "Ost-West-Dach", "Flachdach-Aufständerung", "Indach-Anlage"], layers: ["Modulreihe", "Kabeltrasse", "Dachhaken", "Ballastierung"],
-              desc: "Bei der PV-Planung auf {area} kollidiert {layer} mit der Entwässerung. Was tun?",
-              ok: "Abstände zu Rinnen/Gullys wahren und Wartungswege einplanen.",
-              bad1: "Module über den Notablauf legen.",
-              bad2: "Kabel lose auf der Bahn liegen lassen.",
-              explain: "PV-Anlagen dürfen Entwässerung und Wartbarkeit nicht blockieren." },
-            { cat: "Feuchtemessung", title: "Baufeuchte vor Abdichtung", reward: 2200, penalty: 2500, repLoss: 16, repGain: 5,
-              areas: ["Estrich-Dach", "Betondecke", "Leichtbeton", "Ausgleichsschicht"], layers: ["CM-Messung", "Haftzugprüfung", "Primer", "Dampfsperre"],
-              desc: "Vor dem Verlegen auf {area} ist {layer} noch nicht dokumentiert. Was machst du?",
-              ok: "Messung/Prüfung nachholen und protokollieren, bevor abgedichtet wird.",
-              bad1: "Mit Heißluft kurz trocknen und starten.",
-              bad2: "Protokoll nachträglich schätzen.",
-              explain: "Dokumentierte Untergrundprüfung verhindert spätere Haftungsstreitigkeiten." },
-            { cat: "Wartung", title: "Laub & Moos auf Flächen", reward: 1750, penalty: 2000, repLoss: 12, repGain: 5,
-              areas: ["Nordseite", "Baumlage", "Kehlbereich", "Rinneneinlauf"], layers: ["Moosbelag", "Laubfang", "Rinnenkiesel", "Ablaufkorb"],
-              desc: "Auf {area} hat sich {layer} stark angesammelt. Welche Maßnahme passt?",
-              ok: "Schonend reinigen, Abläufe frei machen und Wartungsintervall empfehlen.",
-              bad1: "Mit Hochdruck direkt unter die Ziegel spritzen.",
-              bad2: "Mit Chemikalien ohne Rücksicht auf Regenwasser behandeln.",
-              explain: "Schonende Reinigung schützt Deckung und Entwässerung." },
-            { cat: "Detail / Traufe", title: "Tropfkante & Rücklauf", reward: 1950, penalty: 2250, repLoss: 15, repGain: 5,
-              areas: ["Traufblech", "Stirnbrett", "Rinnenwulst", "Unterspannbahn"], layers: ["Tropfkante", "Haftblech", "Folie", "Dichtband"],
-              desc: "Wasser läuft an {area} zurück auf die Untersicht ({layer}). Was fehlt?",
-              ok: "Saubere Abtropfkante und korrekte Führung der Unterspannbahn in die Rinne.",
-              bad1: "Rinne nach innen kippen.",
-              bad2: "Folie vor der Traufe abschneiden.",
-              explain: "Kapillarbrechende Kanten verhindern Rücklauf an der Untersicht." },
-            { cat: "Mängelanzeige", title: "Dokumentation & Fristen", reward: 2000, penalty: 2300, repLoss: 15, repGain: 5,
-              areas: ["Gewährleistung", "Abnahmeprotokoll", "Vorleistung", "Nachunternehmer"], layers: ["Fotodoku", "Mängelrüge", "Fristsetzung", "Beweissicherung"],
-              desc: "Ein Schaden an {area} betrifft eine Vorleistung ({layer}). Wie sicherst du den Betrieb?",
-              ok: "Fotos, Datum und schriftliche Mängelrüge mit Frist sauber dokumentieren.",
-              bad1: "Nur anrufen und abwarten.",
-              bad2: "Sofort ohne Freigabe auf eigene Kosten beheben.",
-              explain: "Saubere Dokumentation ist im Streitfall entscheidend." }
-        ];
-
-        function generateDetectiveCases(targetCount = 100000) {
-            const out = [...DD_CASES];
-            let n = 1;
-            while (out.length < targetCount) {
-                const sc = DD_SCENARIOS[n % DD_SCENARIOS.length];
-                const area = sc.areas[n % sc.areas.length];
-                const layer = sc.layers[Math.floor(n / sc.areas.length) % sc.layers.length];
-                const desc = "„" + sc.desc.replace("{area}", area).replace("{layer}", layer) + "“";
-                out.push({
-                    id: `dd-gen-${n}`,
-                    cat: sc.cat,
-                    title: `${sc.title} · ${area}`,
-                    reward: sc.reward,
-                    penalty: sc.penalty,
-                    repLoss: sc.repLoss,
-                    repGain: sc.repGain,
-                    desc,
-                    options: [
-                        { text: sc.ok, ok: true },
-                        { text: sc.bad1, ok: false },
-                        { text: sc.bad2, ok: false }
-                    ],
-                    explain: sc.explain
-                });
-                n++;
+        // Echter Fall-Baukasten ohne Wort-Tausch-Schablonen (kein "Material A -> Material B")
+        const DD_BLUEPRINTS = [
+            {
+                key: "flachdach-blasen", cat: "Flachdach", title: "Blasen unter der Abdichtung", reward: 2100, penalty: 2400, repLoss: 18, repGain: 5,
+                situations: [
+                    "Auf einem Garagen-Flachdach wölben sich nach Mittagshitze mehrere pralle Kissen.",
+                    "Bei der Begehung einer Pausenraum-Decke knistern Blasen unter der Sonne."
+                ],
+                checks: ["CM-Feuchtemessung & Dampfsperr-Anschluss prüfen", "Oberlage einfach mit Fassadenfarbe streichen", "Randprofile entfernen, damit Luft entweicht"],
+                explain: "Eingeschlossene Feuchte oder Luft dehnt sich bei Wärme aus; Ursache ist der Schichtenaufbau."
+            },
+            {
+                key: "kehle-rueckstau", cat: "Steildach", title: "Feuchte im Kehlenbereich", reward: 2200, penalty: 2300, repLoss: 15, repGain: 5,
+                situations: [
+                    "Nach starkem Regen tropft es an der Innenverkleidung einer flach geneigten Kehle.",
+                    "Bei böigem Seitenwind drückt Wasser an der Kehlen-Einbindung ins Dachgeschoss."
+                ],
+                checks: ["Seitenüberdeckung, Wasserfalz & Zusatzmaßnahmen prüfen", "Rinne im Hof durch ein größeres Fallrohr ersetzen", "Kehlenblech mit Bauschaum komplett füllen"],
+                explain: "In Kehlen konzentriert sich der Abfluss; bei flacher Neigung zählen Überdeckung und Zusatzabdichtung."
+            },
+            {
+                key: "bauphysik-tauwasser", cat: "Bauphysik", title: "Tauwasser am Sparrenfeld", reward: 2400, penalty: 2700, repLoss: 20, repGain: 5,
+                situations: [
+                    "Nach der ersten Frostperiode sind Sparrenköpfe innen feucht, obwohl es von außen nicht regnet.",
+                    "Beim Öffnen der Innenverkleidung perlen Tropfen an der kalten Seite der Dämmebene."
+                ],
+                checks: ["Luftdichtheit der Dampfbremse & sd-Werte prüfen", "Dachziegel gegen dunklere Variante tauschen", "Sparren mit Klarlack versiegeln"],
+                explain: "Konvektion feuchter Raumluft an kalte Zonen erzeugt Tauwasser – nicht die Ziegelfarbe."
+            },
+            {
+                key: "kamin-nute", cat: "Anschlüsse", title: "Leckage am Schornstein", reward: 1950, penalty: 2200, repLoss: 15, repGain: 5,
+                situations: [
+                    "Bei Regen aus West läuft ein schmaler Wasserfilm an der Kaminwange herunter.",
+                    "Nach dem Gewitter zeigt sich an der Decke neben dem Schornstein ein gelber Rand."
+                ],
+                checks: ["Nuten-Einbindung, Kappleiste & Überlappung prüfen", "Kamin auf halbe Höhe kürzen", "Fuge nur mit Acryl abziehen"],
+                explain: "Überlappungen müssen in Fließrichtung liegen und sauber in der Nut sitzen."
+            },
+            {
+                key: "windsog-rand", cat: "Sturmsicherung", title: "Abgehobene Randbereiche", reward: 2150, penalty: 2500, repLoss: 20, repGain: 5,
+                situations: [
+                    "Nach einer Sturmfront fehlen genau im Eck- und Ortgangbereich mehrere Decksteine.",
+                    "Bei der Sturmprüfung klappern die äußeren Reihen, während die Fläche ruhig liegt."
+                ],
+                checks: ["Windsog-Verklammerung in Rand- & Eckzonen prüfen", "Klammern am Ortgang komplett entfernen", "Nur die Firstpfannen schwerer beschweren"],
+                explain: "An Kanten und Ecken wirken die höchsten Windsogkräfte."
+            },
+            {
+                key: "schiefer-frost", cat: "Schiefer", title: "Frostsprengung an Decksteinen", reward: 2200, penalty: 2450, repLoss: 16, repGain: 5,
+                situations: [
+                    "Nach strengem Frost platzen an einer steilen Wandfläche dünne Schalen ab.",
+                    "Im Frühjahr liegen kleine Steinabsplitterungen auf dem Gesims."
+                ],
+                checks: ["Überdeckung, Hinterlüftung & Befestigung prüfen", "Steine mit Silikonpunkten aufkleben", "Nagelköpfe weglassen"],
+                explain: "Eingedrungene Feuchte sprengt bei Frost; Überdeckung und Luftzirkulation sind entscheidend."
+            },
+            {
+                key: "fenster-laibung", cat: "Dachfenster", title: "Beschlag & Tropfen am Rahmen", reward: 1900, penalty: 2150, repLoss: 15, repGain: 5,
+                situations: [
+                    "Morgens steht Wasser auf der inneren Fensterbank, obwohl das Dach dicht ist.",
+                    "Am unteren Glasfalz bildet sich bei Minusgraden ein Eisrand."
+                ],
+                checks: ["Laibungsführung, Dampfbrems-Anschluss & Raumklima prüfen", "Eindeckrahmen kopfüber einbauen", "Dampfsperre am Fenster abschneiden"],
+                explain: "Warme Raumluft muss an den Rahmen geführt werden, und die Dampfbremse braucht lückenlosen Anschluss."
+            },
+            {
+                key: "traufe-ruecklauf", cat: "Entwässerung", title: "Wasser hinter der Traufkante", reward: 2000, penalty: 2250, repLoss: 15, repGain: 5,
+                situations: [
+                    "An der Stirnseite tropft es auf das Holz, obwohl die Rinne frei ist.",
+                    "Nach Landregen zeigt die Untersicht dunkle Laufspuren."
+                ],
+                checks: ["Tropfkante & Führung der Unterspannbahn prüfen", "Rinne nach innen neigen", "Rinneneisen auf doppelten Abstand setzen"],
+                explain: "Ohne saubere Tropfkante und korrekte Bahnführung zieht Wasser zurück."
+            },
+            {
+                key: "first-flugschnee", cat: "First & Grat", title: "Schnee unter dem First", reward: 1850, penalty: 2100, repLoss: 12, repGain: 5,
+                situations: [
+                    "Nach Schneetreiben liegt feiner Schnee auf der Dämmung direkt unter dem First.",
+                    "Im Dachboden rieselt beim Windstoß trockener Pulverschnee."
+                ],
+                checks: ["Firstband-Breite, Klebefläche & Sitz prüfen", "Firstlüftung komplett zukleben", "Nur die Ecksteine verschrauben"],
+                explain: "Staubfreie Klebeflächen und passender Anpressdruck sichern den Schlagregenschutz."
+            },
+            {
+                key: "schneelast-gitter", cat: "Schneelast", title: "Verformter Schneerückhalt", reward: 2300, penalty: 2700, repLoss: 20, repGain: 5,
+                situations: [
+                    "Nach Nassschnee biegen sich Halter nach vorn und ziehen an der Traufe.",
+                    "Bei der Frühjahrskontrolle sind Stützen aus der Lattung gerissen."
+                ],
+                checks: ["Stützenabstände, Lastzone & Sparrenanbindung prüfen", "Halter nur in Decksteine einhängen", "Schneelastberechnung weglassen"],
+                explain: "Schneerückhalt braucht tragfähige Verankerung passend zur Schneelastzone."
+            },
+            {
+                key: "vob-bedenken", cat: "Abnahme & VOB", title: "Riskante Bauherrn-Vorgabe", reward: 2150, penalty: 2450, repLoss: 16, repGain: 5,
+                situations: [
+                    "Der Auftraggeber verlangt einen Aufbau, der nach Fachregel Mängel provoziert.",
+                    "Vor Ort wird eine Abkürzung gefordert, die keine Normdeckung erfüllt."
+                ],
+                checks: ["Bedenken schriftlich nach VOB/B anmelden", "Nur mündlich warnen & ausführen", "Ohne Vermerk unterschreiben"],
+                explain: "Schriftliche Bedenken schützen vor Haftung, wenn Vorgaben mangelhaft sind."
+            },
+            {
+                key: "psa-sicherung", cat: "Arbeitsschutz", title: "Fehlende Absturzsicherung", reward: 2250, penalty: 2800, repLoss: 22, repGain: 5,
+                situations: [
+                    "Vor Arbeitsbeginn fehlt an der Absturzkante der Seitenschutz.",
+                    "Eine Lichtkuppel ist ungesichert, obwohl die Kolonne dort vorbei muss."
+                ],
+                checks: ["Arbeit stoppen & Sicherung vorschriftsmäßig erstellen", "Kurz für 5 Minuten decken", "Verantwortung delegieren"],
+                explain: "Absturzsicherung ist zwingende Voraussetzung vor Arbeitsbeginn."
             }
-            return out;
-        }
+        ];
 
-        const DD_POOL = generateDetectiveCases(100000);
-        const DD_BY_ID = new Map(DD_POOL.map(c => [c.id, c]));
         let ddSeen = loadSeen(KEYS.ddSeen);
-        let ddQueue = [];
+        let ddRecentKeys = [];
         let ddRound = 0, ddCap = 10000, ddRep = 100, ddAnswered = false, ddCurrent = null;
 
-        function getDetectiveTopicKey(c) {
-            const baseCat = (c.cat || "").split("/")[0].trim();
-            const titleHead = (c.title || "").split("·")[0].trim();
-            return `${baseCat}::${titleHead}`;
-        }
+        function ddBuildUniqueCase() {
+            const seenSet = new Set(ddSeen.slice(-400));
+            const blockedKeys = new Set(ddRecentKeys.slice(-6));
+            let chosen = null;
 
-        function ddRefillQueue() {
-            const idCooldown = 300;
-            const topicCooldown = 40;
-            const blockedIds = new Set(ddSeen.slice(-idCooldown));
-            const recentTopics = ddSeen
-                .slice(-160)
-                .map(id => {
-                    const found = DD_BY_ID.get(id);
-                    return found ? getDetectiveTopicKey(found) : null;
-                })
-                .filter(Boolean);
-            const blockedTopics = new Set(recentTopics.slice(-topicCooldown));
+            for (let attempt = 0; attempt < 60; attempt++) {
+                const pool = DD_BLUEPRINTS.filter(b => attempt > 30 || !blockedKeys.has(b.key));
+                const bp = pool[randInt(0, pool.length - 1)];
+                const sIdx = randInt(0, bp.situations.length - 1);
+                const sig = `${bp.key}#${sIdx}`;
+                if (seenSet.has(sig) && attempt < 50) continue;
 
-            const prime = shuffleArray(
-                DD_POOL.filter(c => !blockedIds.has(c.id) && !blockedTopics.has(getDetectiveTopicKey(c)))
-            );
-            const secondary = shuffleArray(
-                DD_POOL.filter(c => !blockedIds.has(c.id) && blockedTopics.has(getDetectiveTopicKey(c)))
-            );
-            const fallback = shuffleArray(DD_POOL.filter(c => blockedIds.has(c.id)));
-
-            ddQueue = [...prime, ...secondary, ...fallback];
+                const [okText, bad1, bad2] = bp.checks;
+                chosen = {
+                    id: sig,
+                    key: bp.key,
+                    cat: bp.cat,
+                    title: bp.title,
+                    reward: bp.reward,
+                    penalty: bp.penalty,
+                    repLoss: bp.repLoss,
+                    repGain: bp.repGain,
+                    desc: `„${bp.situations[sIdx]}“`,
+                    options: [
+                        { text: okText, ok: true },
+                        { text: bad1, ok: false },
+                        { text: bad2, ok: false }
+                    ],
+                    explain: bp.explain
+                };
+                break;
+            }
+            return chosen;
         }
 
         function ddUpdateHUD() {
@@ -902,23 +558,20 @@
             document.getElementById("dd-rep").textContent = ddRep + " %";
             document.getElementById("dd-progress").textContent = "#" + Math.max(1, ddRound);
         }
-
         function ddStart() {
             ddRound = 0; ddCap = 10000; ddRep = 100; ddAnswered = false;
             document.getElementById("dd-end").classList.add("hidden");
             document.getElementById("dd-play").classList.remove("hidden");
-            ddRefillQueue();
             ddNext();
         }
-
         function ddNext() {
-            if (ddQueue.length === 0) ddRefillQueue();
-            ddCurrent = ddQueue.pop();
+            ddCurrent = ddBuildUniqueCase();
             ddRound++;
             ddAnswered = false;
 
             ddSeen = [...ddSeen.filter(id => id !== ddCurrent.id), ddCurrent.id].slice(-600);
             saveSeen(KEYS.ddSeen, ddSeen, 600);
+            ddRecentKeys = [...ddRecentKeys, ddCurrent.key].slice(-6);
 
             document.getElementById("dd-category").textContent = ddCurrent.cat;
             document.getElementById("dd-reward").textContent = "+" + euro(ddCurrent.reward);
@@ -927,10 +580,9 @@
             document.getElementById("dd-desc").textContent = ddCurrent.desc;
             document.getElementById("dd-feedback").classList.add("hidden");
 
-            const mixedOptions = shuffleArray(ddCurrent.options);
             const list = document.getElementById("dd-options");
             list.innerHTML = "";
-            mixedOptions.forEach((opt, i) => {
+            shuffleArray(ddCurrent.options).forEach((opt, i) => {
                 const btn = document.createElement("button");
                 btn.className = "opt-btn";
                 btn.innerHTML = `<span class="letter">${String.fromCharCode(65 + i)}</span><span>${opt.text}</span>`;
@@ -939,40 +591,31 @@
             });
             ddUpdateHUD();
         }
-
         function ddSelect(isOk, clickedBtn, list) {
             if (ddAnswered) return;
             ddAnswered = true;
-
             [...list.querySelectorAll(".opt-btn")].forEach((b) => {
                 b.disabled = true;
                 if (b === clickedBtn) b.classList.add(isOk ? "correct" : "wrong");
                 else b.classList.add("dimmed");
             });
-
             const fb = document.getElementById("dd-feedback");
             const head = document.getElementById("dd-fb-head");
             if (isOk) {
-                ddCap += ddCurrent.reward;
-                ddRep = Math.min(100, ddRep + ddCurrent.repGain);
-                fb.className = "feedback-box ok";
-                head.textContent = `✅ Richtig! +${euro(ddCurrent.reward)}`;
+                ddCap += ddCurrent.reward; ddRep = Math.min(100, ddRep + ddCurrent.repGain);
+                fb.className = "feedback-box ok"; head.textContent = `✅ Richtig! +${euro(ddCurrent.reward)}`;
             } else {
-                ddCap -= ddCurrent.penalty;
-                ddRep = Math.max(0, ddRep - ddCurrent.repLoss);
-                fb.className = "feedback-box bad";
-                head.textContent = `❌ Reklamation! -${euro(ddCurrent.penalty)} · Ruf -${ddCurrent.repLoss} %`;
+                ddCap -= ddCurrent.penalty; ddRep = Math.max(0, ddRep - ddCurrent.repLoss);
+                fb.className = "feedback-box bad"; head.textContent = `❌ Reklamation! -${euro(ddCurrent.penalty)} · Ruf -${ddCurrent.repLoss} %`;
             }
             document.getElementById("dd-fb-text").textContent = ddCurrent.explain;
             fb.classList.remove("hidden");
             ddUpdateHUD();
         }
-
         function ddFinish() {
             const prevBest = localStorage.getItem(KEYS.detective);
             if (prevBest === null || ddCap > Number(prevBest)) localStorage.setItem(KEYS.detective, String(ddCap));
             const best = Number(localStorage.getItem(KEYS.detective));
-
             document.getElementById("dd-play").classList.add("hidden");
             document.getElementById("dd-end").classList.remove("hidden");
             document.getElementById("dd-end-cap").textContent = euro(ddCap);
@@ -980,114 +623,59 @@
             document.getElementById("dd-end-best").textContent = euro(best);
             document.getElementById("dd-end-emoji").textContent = ddCap >= 15000 ? "🏆" : (ddCap >= 10000 ? "🛠️" : "⚠️");
             document.getElementById("dd-end-title").textContent = `${ddRound} Fälle bearbeitet`;
-            document.getElementById("dd-end-desc").textContent = "100.000-Fälle-Pool, 24 Szenario-Gruppen & strenge Verlaufssperre aktiv.";
+            document.getElementById("dd-end-desc").textContent = "Freier Fall-Generator ohne Material-Austausch-Klone aktiv.";
         }
 
-        const TYC_CARDS = [
-            { id: "tyc-01", cat: "Kalkulation", avatar: "🧑‍💼", name: "Herr Schulze", role: "Bauherr", text: "„Die Konkurrenz ist 15 % günstiger. Ziehen Sie mit!“",
-              left: { lbl: "15 % Rabatt geben", eff: { konto: -18, ruf: 8, team: -6, recht: 0 }, note: "Marge weg!" },
-              right: { lbl: "Festpreis begründen", eff: { konto: 6, ruf: 6, team: 4, recht: 4 }, note: "Sauber kalkuliert." } },
-            { id: "tyc-02", cat: "Arbeitssicherheit", avatar: "👷", name: "Dennis", role: "Vorarbeiter", text: "„Am Giebel fehlt noch Seitenschutz. Kurz ohne?“",
-              left: { lbl: "Kurz ohne", eff: { konto: 8, ruf: -6, team: -10, recht: -24 }, note: "BG-Risiko!" },
-              right: { lbl: "Gerüst erst fertig", eff: { konto: -8, ruf: 8, team: 12, recht: 16 }, note: "Sicherheit zuerst." } },
-            { id: "tyc-03", cat: "VOB & Nachtrag", avatar: "📄", name: "Architekt Weber", role: "Bauleitung", text: "„Kamin gleich mitmachen, Preis später.“",
-              left: { lbl: "Ohne Nachtrag", eff: { konto: -16, ruf: 4, team: -4, recht: -16 }, note: "Kostenrisiko." },
-              right: { lbl: "Schriftlicher Nachtrag", eff: { konto: 10, ruf: 2, team: 2, recht: 14 }, note: "Nach VOB/B." } },
-            { id: "tyc-04", cat: "ZVDH-Fachregel", avatar: "🧱", name: "Frau Krüger", role: "Bauherrin", text: "„14° Dachneigung – den Ziegel will ich trotzdem ohne Unterdach.“",
-              left: { lbl: "Nachgeben", eff: { konto: 8, ruf: -14, team: -4, recht: -22 }, note: "Haftungsrisiko bei Unterschreitung." },
-              right: { lbl: "Bedenken schriftlich", eff: { konto: -4, ruf: 10, team: 4, recht: 18 }, note: "Sauber nach VOB/B." } },
-            { id: "tyc-05", cat: "Wetter & Sturm", avatar: "⛈️", name: "Wetter-App", role: "Starkregen", text: "„Dach ist halb offen, Gewitterfront in 2 Stunden.“",
-              left: { lbl: "Planen sparen", eff: { konto: 6, ruf: -20, team: -8, recht: -18 }, note: "Wasserschaden droht." },
-              right: { lbl: "Notabdichtung ziehen", eff: { konto: -10, ruf: 14, team: -4, recht: 14 }, note: "Schaden abgewendet." } },
-            { id: "tyc-06", cat: "Ausbildung", avatar: "🧰", name: "Lukas", role: "Azubi", text: "„Mir sind 6 Schieferplatten beim Zuschnitt gebrochen.“",
-              left: { lbl: "Anschreien", eff: { konto: 2, ruf: -4, team: -18, recht: -4 }, note: "Moral im Keller." },
-              right: { lbl: "Kurz zeigen & üben", eff: { konto: -6, ruf: 4, team: 14, recht: 6 }, note: "Team wächst." } },
-            { id: "tyc-07", cat: "Material", avatar: "📦", name: "Baustoffhandel", role: "Lieferung", text: "„Eure Rinnen kommen 2 Wochen später als geplant.“",
-              left: { lbl: "Schweigen", eff: { konto: 0, ruf: -16, team: -6, recht: -10 }, note: "Vertrauen sinkt." },
-              right: { lbl: "Kunde informieren", eff: { konto: -4, ruf: 12, team: 4, recht: 10 }, note: "Transparent gelöst." } },
-            { id: "tyc-08", cat: "Gewährleistung", avatar: "💧", name: "Hausverwaltung", role: "Mangel", text: "„Auf dem Flachdach steht nach Regen Wasser!“",
-              left: { lbl: "Sofort neu decken", eff: { konto: -20, ruf: 6, team: -6, recht: -4 }, note: "Teurer Schnellschuss." },
-              right: { lbl: "Gefälle prüfen", eff: { konto: 4, ruf: 4, team: 4, recht: 14 }, note: "Fakten zuerst." } },
-            { id: "tyc-09", cat: "Hitze", avatar: "🥵", name: "Kolonne Nord", role: "34 °C", text: "„Auf dem Blechdach hält es heute keiner lange aus.“",
-              left: { lbl: "Durchziehen", eff: { konto: 10, ruf: 4, team: -20, recht: -10 }, note: "Kreislauf- & Fehlergefahr." },
-              right: { lbl: "Pausen & Wasser", eff: { konto: -6, ruf: 6, team: 16, recht: 10 }, note: "Gesundheit geschützt." } },
-            { id: "tyc-10", cat: "Steuern & Recht", avatar: "🤝", name: "Subunternehmer", role: "Nachunternehmer", text: "„Lass die Freistellungsbescheinigung weg, geht schneller.“",
-              left: { lbl: "Ohne Nachweis", eff: { konto: 8, ruf: 0, team: -4, recht: -24 }, note: "Haftungsfalle." },
-              right: { lbl: "Nachweis fordern", eff: { konto: -4, ruf: 4, team: 2, recht: 16 }, note: "Rechtssicher." } },
-            { id: "tyc-11", cat: "Bewertungen", avatar: "📱", name: "Portal", role: "1 Stern", text: "„Lieferwagen hat die Einfahrt blockiert!“",
-              left: { lbl: "Kontern", eff: { konto: 0, ruf: -18, team: -4, recht: -6 }, note: "Eskaliert online." },
-              right: { lbl: "Sachlich antworten", eff: { konto: 0, ruf: 14, team: 4, recht: 4 }, note: "Deeskaliert." } }
+        // Tycoon: reiner Generator ohne feste Kartenliste
+        const TYC_ACTORS = [
+            { avatar: "👷", name: "Dennis", role: "Vorarbeiter" },
+            { avatar: "🧰", name: "Lukas", role: "Azubi" },
+            { avatar: "🧑‍💼", name: "Herr Schulze", role: "Bauherr" },
+            { avatar: "📐", name: "Architekt Weber", role: "Bauleitung" },
+            { avatar: "🛡️", name: "BG-Prüfer", role: "Arbeitsschutz" },
+            { avatar: "📦", name: "Disposition", role: "Baustoffhandel" },
+            { avatar: "🏢", name: "Hausverwaltung", role: "Auftraggeber" },
+            { avatar: "⛈️", name: "Wetterdienst", role: "Unwetterwarnung" }
         ];
-
-        const TYC_TEMPLATES = [
-            {
-                cat: "Kalkulation", avatar: "📊", name: "Kalkulations-Check", role: "Angebot",
-                contexts: ["Schieferdach", "Flachdach-Sanierung", "Gaubenverkleidung", "Dachrinnen-Erneuerung", "Fassadenbekleidung", "Kaltdach-Ausbau"],
-                make(ctx, n) {
-                    return {
-                        id: `tyc-gen-calc-${n}`, cat: this.cat, avatar: this.avatar, name: this.name, role: ctx,
-                        text: `„Beim Projekt ${ctx} fehlen 8 % Gemeinkosten. Wie gehst du ins Gespräch?“`,
-                        left: { lbl: "Auf eigene Kappe", eff: { konto: -16, ruf: 4, team: -4, recht: 0 }, note: "Verlust schmälert die Reserve." },
-                        right: { lbl: "Sauber nachkalkulieren", eff: { konto: 10, ruf: 4, team: 2, recht: 6 }, note: "Klare Marge statt Bauchgefühl." }
-                    };
-                }
-            },
-            {
-                cat: "VOB & Nachtrag", avatar: "📑", name: "Bauleitung", role: "Baubesprechung",
-                contexts: ["Kaminanschluss", "Sparrenaufsparrendämmung", "Attika-Abdichtung", "Dachfenster-Wechsel", "Kehle-Sanierung", "Schneefang-Nachrüstung"],
-                make(ctx, n) {
-                    return {
-                        id: `tyc-gen-vob-${n}`, cat: this.cat, avatar: this.avatar, name: this.name, role: ctx,
-                        text: `„Bei ${ctx} zeigt sich morsches Holz. Sofort weiterbauen oder klären?“`,
-                        left: { lbl: "Sofort weiter", eff: { konto: 4, ruf: -10, team: -6, recht: -20 }, note: "Haftung bei verdeckten Mängeln." },
-                        right: { lbl: "Bedenken & Nachtrag", eff: { konto: 6, ruf: 8, team: 2, recht: 16 }, note: "Nach VOB sauber dokumentiert." }
-                    };
-                }
-            },
-            {
-                cat: "Team & Schicht", avatar: "👷‍♂️", name: "Kolonnenführer", role: "Tagesstart",
-                contexts: ["Frühschicht", "Sturm-Nachbereitung", "Montage-Woche", "Schiefer-Tag", "Flachdach-Tag", "Gerüst-Abbau"],
-                make(ctx, n) {
-                    return {
-                        id: `tyc-gen-team-${n}`, cat: this.cat, avatar: this.avatar, name: this.name, role: ctx,
-                        text: `„In der ${ctx} ist ein Geselle krank. Wie teilst du die Baustellen auf?“`,
-                        left: { lbl: "Alle parallel hetzen", eff: { konto: 8, ruf: -6, team: -18, recht: -8 }, note: "Fehler- & Unfallrisiko steigt." },
-                        right: { lbl: "Priorität setzen", eff: { konto: -4, ruf: 6, team: 12, recht: 8 }, note: "Fokus hält Qualität oben." }
-                    };
-                }
-            },
-            {
-                cat: "Kundenservice", avatar: "🏠", name: "Eigentümer", role: "Abnahme",
-                contexts: ["Neubau-Dach", "Sanierung", "Carport", "Fassade", "Dachstudio", "Gartenhaus"],
-                make(ctx, n) {
-                    return {
-                        id: `tyc-gen-cust-${n}`, cat: this.cat, avatar: this.avatar, name: this.name, role: ctx,
-                        text: `„Bei der Abnahme (${ctx}) will der Kunde noch eine Kleinigkeit extra.“`,
-                        left: { lbl: "Genervt abblocken", eff: { konto: 2, ruf: -16, team: 0, recht: -4 }, note: "Schlechte Mundpropaganda." },
-                        right: { lbl: "Kulanz prüfen & notieren", eff: { konto: -5, ruf: 12, team: 2, recht: 6 }, note: "Vertrauen zahlt sich aus." }
-                    };
-                }
-            }
+        const TYC_TOPICS = [
+            { cat: "Kalkulation", trigger: "Knappe Marge im Angebot", leftLbl: "Rabatt geben", rightLbl: "Festpreis begründen", leftEff: [-16, 6, -4, 0], rightEff: [9, 5, 3, 4], noteL: "Reserve schrumpft.", noteR: "Sauber kalkuliert." },
+            { cat: "Arbeitsschutz", trigger: "Fehlende Absturzsicherung", leftLbl: "Kurz ohne", rightLbl: "Erst sichern", leftEff: [7, -8, -12, -22], rightEff: [-8, 8, 12, 16], noteL: "BG- & Unfallrisiko.", noteR: "Schutz zuerst." },
+            { cat: "VOB & Nachtrag", trigger: "Zusatzwunsch ohne Auftrag", leftLbl: "Ohne Nachtrag", rightLbl: "Schriftlich klären", leftEff: [-15, 4, -3, -15], rightEff: [10, 3, 2, 14], noteL: "Unbezahlte Mehrarbeit.", noteR: "Nach VOB/B." },
+            { cat: "Fachregel", trigger: "Abweichung von Vorgaben", leftLbl: "Nachgeben", rightLbl: "Bedenken melden", leftEff: [6, -14, -4, -22], rightEff: [-4, 10, 4, 18], noteL: "Haftungsrisiko.", noteR: "Schriftlich gewarnt." },
+            { cat: "Wetter", trigger: "Gewitter bei offener Fläche", leftLbl: "Planen sparen", rightLbl: "Notabdichtung", leftEff: [5, -20, -8, -18], rightEff: [-10, 14, -4, 14], noteL: "Wasserschaden droht.", noteR: "Fläche gesichert." },
+            { cat: "Team", trigger: "Krankheitsfall in der Schicht", leftLbl: "Tempo erzwingen", rightLbl: "Priorität setzen", leftEff: [8, -6, -18, -8], rightEff: [-5, 6, 14, 7], noteL: "Fehlerquote steigt.", noteR: "Team bleibt stabil." }
         ];
-
-        function generateTycoonPool() {
-            const out = [...TYC_CARDS];
-            let n = 1;
-            for (const tpl of TYC_TEMPLATES) {
-                for (const ctx of tpl.contexts) out.push(tpl.make(ctx, n++));
-            }
-            return out;
-        }
-
-        const TYC_POOL = generateTycoonPool();
         const TYC_GO = {
             konto: { low: ["💸", "Pleite!", "Konto leer."], high: ["🏝️", "Cash-Stau!", "Führung vernachlässigt."] },
             ruf: { low: ["📉", "Ruf ruiniert!", "Keine Empfehlungen."], high: ["🤯", "Überrannt!", "Komplett überlastet."] },
             team: { low: ["🚪", "Team weg!", "Niemand mehr da."], high: ["🎉", "Zu locker!", "Baustelle steht."] },
             recht: { low: ["🚨", "Baustopp!", "Behörden-Alarm."], high: ["📚", "Paragrafen-Reiter!", "Kein Auftrag mehr."] }
         };
-        let tycState = { konto: 50, ruf: 50, team: 50, recht: 50 }, tycRounds = 0, tycSeen = loadSeen(KEYS.tycSeen), tycRemaining = [], tycCard = null;
+        let tycState = { konto: 50, ruf: 50, team: 50, recht: 50 }, tycRounds = 0, tycSeen = loadSeen(KEYS.tycSeen), tycRecentCats = [], tycCard = null;
 
+        function randDelta(base) {
+            if (base === 0) return 0;
+            const d = randInt(-2, 2);
+            return base > 0 ? Math.max(1, base + d) : Math.min(-1, base + d);
+        }
+        function tycGenerateUniqueCard() {
+            const seenSet = new Set(tycSeen.slice(-300));
+            const blockedCats = new Set(tycRecentCats.slice(-3));
+            for (let i = 0; i < 60; i++) {
+                const actor = TYC_ACTORS[randInt(0, TYC_ACTORS.length - 1)];
+                const pool = TYC_TOPICS.filter(t => i > 30 || !blockedCats.has(t.cat));
+                const topic = pool[randInt(0, pool.length - 1)];
+                const sig = `${topic.cat}|${actor.role}`;
+                if (seenSet.has(sig) && i < 50) continue;
+                const toEff = (arr) => ({ konto: randDelta(arr[0]), ruf: randDelta(arr[1]), team: randDelta(arr[2]), recht: randDelta(arr[3]) });
+                return {
+                    id: sig, cat: topic.cat, avatar: actor.avatar, name: actor.name, role: actor.role,
+                    text: `„${topic.trigger} – wie entscheidest du?“`,
+                    left: { lbl: topic.leftLbl, eff: toEff(topic.leftEff), note: topic.noteL },
+                    right: { lbl: topic.rightLbl, eff: toEff(topic.rightEff), note: topic.noteR }
+                };
+            }
+        }
         function tycUpdateBars() {
             const best = Number(localStorage.getItem(KEYS.tycoon) || 0);
             document.getElementById("tyc-round").textContent = tycRounds;
@@ -1101,23 +689,17 @@
                 document.getElementById("tyc-val-" + k).textContent = v + "%";
             });
         }
-        function tycRefillQueue() {
-            const recent = new Set(tycSeen.slice(-Math.min(28, Math.floor(TYC_POOL.length * 0.8))));
-            const fresh = shuffleArray(TYC_POOL.filter(c => !recent.has(c.id)));
-            const rest = shuffleArray(TYC_POOL.filter(c => recent.has(c.id)));
-            tycRemaining = [...fresh, ...rest];
-        }
         function tycStart() {
-            tycState = { konto: 50, ruf: 50, team: 50, recht: 50 }; tycRounds = 0; tycRefillQueue();
+            tycState = { konto: 50, ruf: 50, team: 50, recht: 50 }; tycRounds = 0;
             document.getElementById("tyc-end").classList.add("hidden");
             document.getElementById("tyc-play").classList.remove("hidden");
             tycUpdateBars(); tycDraw();
         }
         function tycDraw() {
-            if (tycRemaining.length === 0) tycRefillQueue();
-            tycCard = tycRemaining.pop();
-            tycSeen = [...tycSeen.filter(id => id !== tycCard.id), tycCard.id].slice(-200);
-            saveSeen(KEYS.tycSeen, tycSeen, 200);
+            tycCard = tycGenerateUniqueCard();
+            tycSeen = [...tycSeen.filter(id => id !== tycCard.id), tycCard.id].slice(-400);
+            saveSeen(KEYS.tycSeen, tycSeen, 400);
+            tycRecentCats = [...tycRecentCats, tycCard.cat].slice(-3);
             document.getElementById("tyc-cat").textContent = tycCard.cat;
             document.getElementById("tyc-round-pill").textContent = "Runde " + (tycRounds + 1);
             document.getElementById("tyc-avatar").textContent = tycCard.avatar;
@@ -1176,8 +758,8 @@
             document.getElementById("tyc-go-best").textContent = Number(localStorage.getItem(KEYS.tycoon) || 0);
         }
 
+        // Aufmaß-Speedrun
         let amSeen = loadSeen(KEYS.amSeen);
-
         function generateCalcQuestion() {
             const type = randInt(0, 8);
             if (type === 0) {
@@ -1216,7 +798,6 @@
             const l = randInt(9, 17, 1), ans = l + 1;
             return { id: `am-8-${l}`, cat: "First + Überstand", q: `First L=${l} m + je 0,5 m Überstand?`, ans, opts: shuffleArray([ans, l, l + 0.5, ans + 1]), u: "m", f: `${l} + 1 = ${ans} m`, svg: `<svg viewBox="0 0 320 140"><line x1="50" y1="70" x2="270" y2="70" stroke="#f97316" stroke-width="5"/><text x="160" y="48" fill="#fb923c" font-size="14" font-weight="800" text-anchor="middle">First ${l}m + 2×0,5m</text></svg>` };
         }
-
         let amTimer = null, amNextTimeout = null, amTime = AM_QUESTION_SECONDS, amQuestionNum = 0, amScore = 0, amCombo = 1, amCorrect = 0, amQ = null, amLocked = false;
         function amShowStart() {
             clearInterval(amTimer); clearTimeout(amNextTimeout);
@@ -1245,102 +826,58 @@
             amLoadQ();
         }
         function amStartQuestionTimer() {
-            clearInterval(amTimer);
-            amTime = AM_QUESTION_SECONDS;
-            amUpdateHUD();
-            amTimer = setInterval(() => {
-                amTime--;
-                amUpdateHUD();
-                if (amTime <= 0) {
-                    clearInterval(amTimer);
-                    amTimeoutQuestion();
-                }
-            }, 1000);
+            clearInterval(amTimer); amTime = AM_QUESTION_SECONDS; amUpdateHUD();
+            amTimer = setInterval(() => { amTime--; amUpdateHUD(); if (amTime <= 0) { clearInterval(amTimer); amTimeoutQuestion(); } }, 1000);
         }
         function amLoadQ() {
-            if (AM_MAX_QUESTIONS > 0 && amQuestionNum >= AM_MAX_QUESTIONS) {
-                amEnd();
-                return;
-            }
-            amQuestionNum++;
-            amLocked = false;
+            if (AM_MAX_QUESTIONS > 0 && amQuestionNum >= AM_MAX_QUESTIONS) { amEnd(); return; }
+            amQuestionNum++; amLocked = false;
             const recent = new Set(amSeen.slice(-15));
             let candidate = generateCalcQuestion();
             for (let tries = 0; tries < 6 && recent.has(candidate.id); tries++) candidate = generateCalcQuestion();
-            amQ = candidate;
-            amSeen.push(amQ.id);
-            saveSeen(KEYS.amSeen, amSeen, 120);
+            amQ = candidate; amSeen.push(amQ.id); saveSeen(KEYS.amSeen, amSeen, 120);
             document.getElementById("am-cat").textContent = `${amQ.cat} · ${AM_MAX_QUESTIONS > 0 ? `${amQuestionNum}/${AM_MAX_QUESTIONS}` : `#${amQuestionNum}`}`;
             document.getElementById("am-svg").innerHTML = amQ.svg;
             document.getElementById("am-question").textContent = amQ.q;
             document.getElementById("am-feedback").className = "am-feedback";
             document.getElementById("am-feedback").textContent = `Du hast ${AM_QUESTION_SECONDS}s für diese Aufgabe`;
             document.querySelectorAll("#am-options .am-btn").forEach((btn, i) => {
-                const v = amQ.opts[i];
-                btn.dataset.val = v;
-                btn.textContent = `${fmt(v, v % 1 ? 1 : 0)} ${amQ.u}`;
-                btn.className = "am-btn";
-                btn.disabled = false;
-                btn.onclick = () => amAnswer(btn);
+                const v = amQ.opts[i]; btn.dataset.val = v; btn.textContent = `${fmt(v, v % 1 ? 1 : 0)} ${amQ.u}`;
+                btn.className = "am-btn"; btn.disabled = false; btn.onclick = () => amAnswer(btn);
             });
             amStartQuestionTimer();
         }
         function amTimeoutQuestion() {
-            if (amLocked) return;
-            amLocked = true;
-            document.querySelectorAll("#am-options .am-btn").forEach(b => {
-                b.disabled = true;
-                if (Number(b.dataset.val) === amQ.ans) b.classList.add("correct");
-                else b.classList.add("dimmed");
-            });
+            if (amLocked) return; amLocked = true;
+            document.querySelectorAll("#am-options .am-btn").forEach(b => { b.disabled = true; if (Number(b.dataset.val) === amQ.ans) b.classList.add("correct"); else b.classList.add("dimmed"); });
             amCombo = 1;
-            const fb = document.getElementById("am-feedback");
-            fb.className = "am-feedback bad";
-            fb.textContent = `⏱ Zeit abgelaufen · ${amQ.f}`;
-            amUpdateHUD();
-            amNextTimeout = setTimeout(() => amLoadQ(), 1200);
+            const fb = document.getElementById("am-feedback"); fb.className = "am-feedback bad"; fb.textContent = `⏱ Zeit abgelaufen · ${amQ.f}`;
+            amUpdateHUD(); amNextTimeout = setTimeout(() => amLoadQ(), 1200);
         }
         function amAnswer(btn) {
-            if (amLocked) return;
-            amLocked = true;
-            clearInterval(amTimer);
+            if (amLocked) return; amLocked = true; clearInterval(amTimer);
             const ok = Number(btn.dataset.val) === amQ.ans;
-            document.querySelectorAll("#am-options .am-btn").forEach(b => {
-                b.disabled = true;
-                if (Number(b.dataset.val) === amQ.ans) b.classList.add("correct");
-                else if (b === btn) b.classList.add("wrong");
-                else b.classList.add("dimmed");
-            });
+            document.querySelectorAll("#am-options .am-btn").forEach(b => { b.disabled = true; if (Number(b.dataset.val) === amQ.ans) b.classList.add("correct"); else if (b === btn) b.classList.add("wrong"); else b.classList.add("dimmed"); });
             const fb = document.getElementById("am-feedback");
-            if (ok) {
-                const gain = 100 * amCombo; amScore += gain; amCorrect++; amCombo++;
-                fb.className = "am-feedback ok"; fb.textContent = `✓ +${gain} Pkt · ${amQ.f}`;
-            } else {
-                amCombo = 1; fb.className = "am-feedback bad"; fb.textContent = `✗ ${amQ.f}`;
-            }
-            amUpdateHUD();
-            amNextTimeout = setTimeout(() => amLoadQ(), 900);
+            if (ok) { const gain = 100 * amCombo; amScore += gain; amCorrect++; amCombo++; fb.className = "am-feedback ok"; fb.textContent = `✓ +${gain} Pkt · ${amQ.f}`; }
+            else { amCombo = 1; fb.className = "am-feedback bad"; fb.textContent = `✗ ${amQ.f}`; }
+            amUpdateHUD(); amNextTimeout = setTimeout(() => amLoadQ(), 900);
         }
         function amSkipFeedback() { if (amLocked) { clearTimeout(amNextTimeout); amLoadQ(); } }
         function amEnd() {
             clearInterval(amTimer); clearTimeout(amNextTimeout);
             const prevBest = Number(localStorage.getItem(KEYS.aufmass) || 0);
             if (amScore > prevBest) localStorage.setItem(KEYS.aufmass, String(amScore));
-            document.getElementById("am-play").classList.add("hidden");
-            document.getElementById("am-end").classList.remove("hidden");
-            document.getElementById("am-end-score").textContent = amScore;
-            document.getElementById("am-end-correct").textContent = amCorrect;
+            document.getElementById("am-play").classList.add("hidden"); document.getElementById("am-end").classList.remove("hidden");
+            document.getElementById("am-end-score").textContent = amScore; document.getElementById("am-end-correct").textContent = amCorrect;
             document.getElementById("am-end-best").textContent = Number(localStorage.getItem(KEYS.aufmass) || 0);
             document.getElementById("am-end-desc").textContent = `${amCorrect} von ${amQuestionNum} Aufgaben richtig gelöst.`;
         }
-
         updateHubBadges();
     </script>
     <script>
         if ("serviceWorker" in navigator) {
-            window.addEventListener("load", () => {
-                navigator.serviceWorker.register("./sw.js").catch(() => {});
-            });
+            window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
         }
     </script>
 </body>
