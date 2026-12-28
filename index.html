@@ -2005,6 +2005,73 @@ const DD_CASES = [
             { id: "n-08", cat: "Flachdach", q: "Was ist bei einem Notüberlauf vor allem entscheidend?",
               opts: ["Freier Querschnitt & richtige Höhe", "Doppelte Kiesauflast", "Verklebung mit Bitumen", "Höherlegung um 25 cm"], ans: 0 }
         ];
+        // Wiederholungssperre + leichte Fehler-Gewichtung für den Fachregel-Sprint
+        const NORM_STORAGE_KEY = "dd_norm_cycle_v1";
+
+        function loadNormState() {
+            try {
+                const raw = localStorage.getItem(NORM_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return {
+                    seenIds: Array.isArray(parsed.seenIds) ? parsed.seenIds : [],
+                    wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : []
+                };
+            } catch {
+                return { seenIds: [], wrongIds: [] };
+            }
+        }
+
+        function saveNormState(state) {
+            try {
+                localStorage.setItem(NORM_STORAGE_KEY, JSON.stringify(state));
+            } catch {
+                // Ignorieren, falls Speicher blockiert ist
+            }
+        }
+
+        function pickNextNormQuestion(excludeId = null) {
+            const allIds = NORM_QUESTIONS.map(q => q.id);
+            const state = loadNormState();
+
+            // Alle Fragen durch? Dann neuen Zyklus starten
+            let remaining = allIds.filter(id => !state.seenIds.includes(id));
+            if (remaining.length === 0) {
+                state.seenIds = [];
+                remaining = [...allIds];
+            }
+
+            // Direkt aufeinanderfolgende Wiederholung vermeiden, wenn möglich
+            const candidates = excludeId && remaining.length > 1
+                ? remaining.filter(id => id !== excludeId)
+                : remaining;
+
+            // Falsch beantwortete Fragen im Pool leicht bevorzugen
+            const weightedPool = [];
+            for (const id of candidates) {
+                weightedPool.push(id);
+                if (state.wrongIds.includes(id)) {
+                    weightedPool.push(id);
+                }
+            }
+
+            const chosenId = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+            if (!state.seenIds.includes(chosenId)) {
+                state.seenIds.push(chosenId);
+            }
+            saveNormState(state);
+
+            return NORM_QUESTIONS.find(q => q.id === chosenId);
+        }
+
+        function recordNormResult(questionId, isCorrect) {
+            const state = loadNormState();
+            if (isCorrect) {
+                state.wrongIds = state.wrongIds.filter(id => id !== questionId);
+            } else if (!state.wrongIds.includes(questionId)) {
+                state.wrongIds.push(questionId);
+            }
+            saveNormState(state);
+        }
         let normTimer = null, normNextTimeout = null, normTime = NORM_SECONDS, normNum = 0, normScore = 0, normCombo = 1, normCorrect = 0, normLocked = false, normRecentCats = [];
 
         function normShowStart() {
@@ -2035,7 +2102,9 @@ const DD_CASES = [
         function normLoadQ() {
             if (normNum >= NORM_MAX) { normEnd(); return; }
             normNum++; normLocked = false;
-            const { chosen } = pickFromCycle(KEYS.normCycle, NORM_QUESTIONS, normRecentCats, 1);
+            const lastId = window._normLastId || null;
+const chosen = pickNextNormQuestion(lastId);
+window._normLastId = chosen.id;
             normRecentCats = [...normRecentCats, chosen.cat].slice(-1);
             document.getElementById("norm-cat").textContent = `${chosen.cat} · ${normNum}/${NORM_MAX}`;
             document.getElementById("norm-question").textContent = chosen.q;
@@ -2057,8 +2126,8 @@ const DD_CASES = [
                 if (normTime <= 0) { clearInterval(normTimer); normTimeout(); }
             }, 1000);
         }
-        function normTimeout() {
-            if (normLocked) return; normLocked = true; normCombo = 1;
+        function normTimeout() {if (normLocked) return; normLocked = true; normCombo = 1;
+            if (window._normLastId) recordNormResult(window._normLastId, false);
             document.querySelectorAll("#norm-options .opt-btn").forEach(b => { b.disabled = true; b.classList.add("dimmed"); });
             const fb = document.getElementById("norm-feedback");
             fb.className = "am-feedback bad"; fb.textContent = "⏱ Zeit abgelaufen";
@@ -2066,8 +2135,8 @@ const DD_CASES = [
         }
         function normAnswer(btn, ok, list) {
             if (normLocked) return; normLocked = true; clearInterval(normTimer);
-            [...list.querySelectorAll(".opt-btn")].forEach(b => {
-                b.disabled = true;
+if (window._normLastId) recordNormResult(window._normLastId, !!ok);
+```
                 if (b === btn) b.classList.add(ok ? "correct" : "wrong");
                 else b.classList.add("dimmed");
             });
