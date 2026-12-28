@@ -2136,7 +2136,6 @@ window._normLastId = chosen.id;
         function normAnswer(btn, ok, list) {
             if (normLocked) return; normLocked = true; clearInterval(normTimer);
 if (window._normLastId) recordNormResult(window._normLastId, !!ok);
-```
                 if (b === btn) b.classList.add(ok ? "correct" : "wrong");
                 else b.classList.add("dimmed");
             });
