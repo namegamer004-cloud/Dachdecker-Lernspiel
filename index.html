@@ -2136,9 +2136,11 @@ window._normLastId = chosen.id;
         function normAnswer(btn, ok, list) {
             if (normLocked) return; normLocked = true; clearInterval(normTimer);
 if (window._normLastId) recordNormResult(window._normLastId, !!ok);
-                if (b === btn) b.classList.add(ok ? "correct" : "wrong");
-                else b.classList.add("dimmed");
-            });
+              document.querySelectorAll("#norm-options .opt-btn").forEach(b => {
+  b.disabled = true;
+  if (b === btn) b.classList.add(ok ? "correct" : "wrong");
+  else b.classList.add("dimmed");
+});
             const fb = document.getElementById("norm-feedback");
             if (ok) {
                 const gain = 100 * normCombo; normScore += gain; normCorrect++; normCombo++;
