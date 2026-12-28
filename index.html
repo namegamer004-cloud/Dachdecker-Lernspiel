@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dachdeckermeister Arcade — Dach Detective (150 Fälle)</title>
+  <title>Dachdeckermeister Arcade — Dach Detective (150 Fälle + CPU)</title>
   <style>
     :root {
       --bg: #0f131a;
@@ -175,7 +175,7 @@
     <header>
       <div>
         <h1>Dach Detective</h1>
-        <div class="sub">150 unabhängige Fälle · Ermittlung, Fachregel &amp; Materialberechnung · Strikter Zyklus</div>
+        <div class="sub">150 Fälle + CPU-Nachschub · Ermittlung, Fachregel &amp; Materialberechnung · Strikter Zyklus</div>
       </div>
       <div class="hud">
         <div class="pill" id="hud-cycle">Zyklus: 1</div>
@@ -227,6 +227,7 @@
 
       <div class="actions">
         <button class="primary" id="next-btn" disabled>Nächster Fall</button>
+        <button type="button" id="cpu-generate-btn">+ CPU-Fälle erzeugen</button>
         <button type="button" id="reset-cycle-btn">Aktuellen Filter zurücksetzen</button>
       </div>
       <div class="status-note" id="storage-note"></div>
@@ -234,21 +235,22 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "dm_arcade_detective_v6_state";
+    const STORAGE_KEY = "dm_arcade_detective_v7_state";
+    const CPU_META_KEY = "dm_arcade_detective_cpu_v1";
     const LEGACY_KEYS = [
       "dd_norm_cycle_v1",
       "dm_arcade_norm_cycle_v1",
       "dm_arcade_dd_cycle_v2",
       "dm_arcade_dd_cycle_v3",
       "dm_arcade_detective_v4_state",
-      "dm_arcade_detective_v5_state"
+      "dm_arcade_detective_v5_state",
+      "dm_arcade_detective_v6_state"
     ];
 
     function makeCase(id, category, badge, title, prompt, options, answerIndex, explain, calc = null) {
       return { id, category, badge, title, prompt, options, answerIndex, explain, calc };
     }
 
-    // 1) 50 Ermittlungsfälle (Dach Detective)
     const DD_CASES = [
       makeCase("dd-01", "detective", "Ermittlung · Steildach", "Feuchtefleck unter dem First", "Dunkle Ränder direkt unter dem First auf der Schalung, Sparrenmitten trocken. Wahrscheinlichste Ursache?", ["Undichte Firstrolle oder gestörte Firstlüftung", "Zu steile Sparren", "Fehlende Rinnenheizung", "Riss im Estrich"], 0, "Punktueller Feuchteeintrag am First weist auf Firstabdichtung oder Entlüftung hin."),
       makeCase("dd-02", "detective", "Ermittlung · Flachdach", "Blasenbildung in der Abdichtung", "Nach Hitze wölbt sich die Bitumenbahn an mehreren Stellen. Was liegt nahe?", ["Eingeschlossene Restfeuchte unter der Bahn", "Zu hohes Gefälle", "Fehlende Fallrohrschelle", "Zu helle Kiesfarbe"], 0, "Feuchtigkeit unter der Bahn dehnt sich bei Wärme aus und drückt Blasen auf."),
@@ -302,7 +304,6 @@
       makeCase("dd-50", "detective", "Ermittlung · Steildach", "Wassertropfen an der Konterlatte", "Feuchte Tropfen an den Lattenflanken. Ursache?", ["Kondensat an kalter Fläche / Leckage", "Zu hoher Gully", "Fehlender Kies", "Zu steile Rinne"], 0, "Sowohl Lecks als auch Taupunktunterschreitung kommen infrage.")
     ];
 
-    // 2) 50 Fachregel-Fälle (Normen & Regeln)
     const NORM_CASES = [
       makeCase("n-01", "norm", "Fachregel · Entwässerung", "Tropfkante an der Traufe", "Warum ist eine Tropfkante an der Traufe wichtig?", ["Verhindert kapillaren Rücklauf", "Ersetzt das Rinnengefälle", "Spart Rinnenheizung", "Erhöht Schneelast"], 0, "Sie reißt den Wasserfilm ab, damit kein Wasser zurückzieht."),
       makeCase("n-02", "norm", "Fachregel · Korrosion", "Kupfer auf Aluminium", "Was droht bei Ablaufwasser von Kupfer auf ungeschütztes Alu?", ["Kontaktkorrosion / Lochfraß", "Bessere Patina", "Kein Effekt", "Verzinkung"], 0, "Kupferionen lösen galvanische Korrosion auf Aluminium aus."),
@@ -356,7 +357,6 @@
       makeCase("n-50", "norm", "Fachregel · Bauphysik", "Wärmebrücke", "Folge einer Wärmebrücke?", ["Lokaler Temperaturabfall / Tauwasser", "Bessere Dämmung", "Kein Effekt", "Mehr Licht"], 0, "An Wärmebrücken kondensiert Raumfeuchte bevorzugt.")
     ];
 
-    // 3) 50 Materialberechnungs-Fälle (alle mathematisch geprüft)
     const MATERIAL_CASES = [
       makeCase("mat-01", "material", "Materialberechnung · Blech", "Traufblech bestellen", "Basis 29,0 m, +10 %, auf 0,5 m runden.", ["29,0 m", "32,0 m", "35,0 m", "26,5 m"], 1, "29 × 1,10 = 31,9 → 32,0 m.", { unit: "m" }),
       makeCase("mat-02", "material", "Materialberechnung · Bahn", "Unterspannbahn", "Basis 84 m², +15 %, auf 1 m² runden.", ["90 m²", "94 m²", "97 m²", "105 m²"], 2, "84 × 1,15 = 96,6 → 97 m².", { unit: "m²" }),
@@ -413,6 +413,182 @@
     const ALL_CASES = [...DD_CASES, ...NORM_CASES, ...MATERIAL_CASES];
     const FILTERS = ["all", "detective", "norm", "material"];
 
+    function normalizeFingerprint(c) {
+      const raw = `${c.category}|${c.title}|${c.prompt}`
+        .toLowerCase()
+        .replace(/[^a-z0-9äöüß]+/g, " ")
+        .trim();
+      let h = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function roundUpToStep(value, step) {
+      if (!step || step <= 0) return value;
+      const factor = 1e6;
+      return Math.ceil((value * factor) / (step * factor)) * step;
+    }
+
+    function formatUnitValue(val, unit, step) {
+      const decimals = step < 1 ? 1 : 0;
+      return `${Number(val).toFixed(decimals).replace(".", ",")} ${unit}`;
+    }
+
+    function generateMaterialCase(seedIndex, existingFingerprints) {
+      const templates = [
+        { area: "Blech", item: "Traufblech", unit: "m", min: 12, max: 40, stepBase: 0.5, pcts: [5, 10, 15], roundStep: 0.5 },
+        { area: "Bahn", item: "Unterspannbahn", unit: "m²", min: 45, max: 180, stepBase: 1, pcts: [10, 12, 15], roundStep: 1 },
+        { area: "Befestigung", item: "Dämmstoffdübel", unit: "Stk.", min: 80, max: 400, stepBase: 10, pcts: [10, 15], roundStep: 10 },
+        { area: "Entwässerung", item: "Hängedachrinne", unit: "m", min: 10, max: 36, stepBase: 1, pcts: [5, 10], roundStep: 1 },
+        { area: "Abdichtung", item: "Bitumen-Schweißbahn", unit: "m²", min: 60, max: 220, stepBase: 5, pcts: [10, 12, 15], roundStep: 5 },
+        { area: "Kies", item: "Schutzschicht Kies", unit: "m²", min: 30, max: 140, stepBase: 5, pcts: [10, 15], roundStep: 5 }
+      ];
+
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const t = templates[(seedIndex + attempt) % templates.length];
+        const steps = Math.floor((t.max - t.min) / t.stepBase);
+        const base = t.min + Math.floor(Math.random() * (steps + 1)) * t.stepBase;
+        const pct = t.pcts[Math.floor(Math.random() * t.pcts.length)];
+        const raw = base * (1 + pct / 100);
+        const target = roundUpToStep(raw, t.roundStep);
+
+        const distractorVals = new Set([target]);
+        for (const o of [-2, -1, 1, 2, 3].map(x => x * t.roundStep)) {
+          distractorVals.add(Math.max(t.roundStep, roundUpToStep(target + o, t.roundStep)));
+          if (distractorVals.size >= 4) break;
+        }
+
+        const vals = Array.from(distractorVals).sort((a, b) => a - b);
+        const caseObj = makeCase(
+          `cpu-mat-${Date.now().toString(36)}-${seedIndex}-${attempt}`,
+          "material",
+          `CPU-Fall · Materialberechnung · ${t.area}`,
+          `${t.item} (CPU-Variante)`,
+          `Basis ${formatUnitValue(base, t.unit, t.roundStep)}, Zuschlag ${pct} %, auf ${formatUnitValue(t.roundStep, t.unit, t.roundStep)} aufrunden.`,
+          vals.map(v => formatUnitValue(v, t.unit, t.roundStep)),
+          vals.indexOf(target),
+          `${formatUnitValue(base, t.unit, t.roundStep)} × ${(1 + pct / 100).toFixed(2).replace(".", ",")} = ${raw.toFixed(2).replace(".", ",")} ${t.unit} → ${formatUnitValue(target, t.unit, t.roundStep)}.`,
+          { unit: t.unit }
+        );
+
+        const fp = normalizeFingerprint(caseObj);
+        if (!existingFingerprints.has(fp)) {
+          existingFingerprints.add(fp);
+          return caseObj;
+        }
+      }
+      return null;
+    }
+
+    function generateDetectiveOrNormCase(category, seedIndex, existingFingerprints) {
+      const isNorm = category === "norm";
+      const zones = isNorm
+        ? ["Traufanschluss", "Ortgangverwahrung", "Kehlblech", "Notüberlauf", "Dampfsperrebene"]
+        : ["Firstbereich", "Kaminwange", "Dachflächenfenster", "Attikahochzug", "Sparrenkopfzone"];
+      const causes = isNorm
+        ? [
+            "Normgerechte Überdeckung und Zusatzmaßnahme einhalten",
+            "Kapillaren Rücklauf durch Tropfkante unterbrechen",
+            "Metallverträglichkeit und Ausdehnungsspiel prüfen"
+          ]
+        : [
+            "Undichte Anschluss- bzw. Lüftungsebene bei Schlagregen",
+            "Konvektion/Tauwasser durch fehlende Luftdichtheit",
+            "Stauende Feuchte durch mangelhafte Entwässerung"
+          ];
+      const wrongs = [
+        "Dachneigung pauschal auf 60° erhöhen",
+        "Fallrohrdurchmesser auf 5 mm reduzieren",
+        "Dampfsperre durch Putzschicht ersetzen"
+      ];
+
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const zone = zones[(seedIndex + attempt) % zones.length];
+        const right = causes[attempt % causes.length];
+        const caseObj = makeCase(
+          `cpu-${category}-${Date.now().toString(36)}-${seedIndex}-${attempt}`,
+          category,
+          isNorm ? "CPU-Fall · Fachregel" : "CPU-Fall · Ermittlung",
+          `${zone} prüfen`,
+          isNorm
+            ? `Welche Fachregel-Maßnahme ist im Bereich „${zone}“ vorrangig zu beachten?`
+            : `Auffälligkeit im Bereich „${zone}“: Was gehört zur plausiblen Ursachenprüfung?`,
+          [right, ...wrongs],
+          0,
+          `CPU-Prüfung (${zone}): ${right}.`
+        );
+
+        const fp = normalizeFingerprint(caseObj);
+        if (!existingFingerprints.has(fp)) {
+          existingFingerprints.add(fp);
+          return caseObj;
+        }
+      }
+      return null;
+    }
+
+    class DetectiveCpuCurator {
+      constructor(casesRef, storageKey = CPU_META_KEY) {
+        this.casesRef = casesRef;
+        this.storageKey = storageKey;
+        this.fingerprints = new Set(casesRef.map(normalizeFingerprint));
+        this.generatedCases = this.loadGenerated();
+        for (const c of this.generatedCases) {
+          if (!this.casesRef.some(x => x.id === c.id)) this.casesRef.push(c);
+          this.fingerprints.add(normalizeFingerprint(c));
+        }
+      }
+
+      loadGenerated() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      saveGenerated() {
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(this.generatedCases.slice(-300)));
+        } catch (_) {}
+      }
+
+      ensureFreshSupply(filter, poolState, minBuffer = 12) {
+        const pool = filter === "all"
+          ? this.casesRef
+          : this.casesRef.filter(c => c.category === filter);
+        const usedSet = new Set(poolState.usedIds);
+        const unusedCount = pool.filter(c => !usedSet.has(c.id)).length;
+        if (unusedCount >= minBuffer) return 0;
+
+        const targetCat = filter === "all"
+          ? ["material", "norm", "detective"][this.generatedCases.length % 3]
+          : filter;
+
+        let added = 0;
+        const needed = Math.max(5, minBuffer - unusedCount);
+        for (let i = 0; i < needed; i++) {
+          const idx = this.generatedCases.length + i;
+          const created = targetCat === "material"
+            ? generateMaterialCase(idx, this.fingerprints)
+            : generateDetectiveOrNormCase(targetCat, idx, this.fingerprints);
+          if (created) {
+            this.casesRef.push(created);
+            this.generatedCases.push(created);
+            added += 1;
+          }
+        }
+        if (added > 0) this.saveGenerated();
+        return added;
+      }
+    }
+
+    const cpuCurator = new DetectiveCpuCurator(ALL_CASES);
     let storageAvailable = true;
 
     function cleanupLegacyKeys() {
@@ -506,25 +682,27 @@
       options: document.getElementById("options"),
       feedback: document.getElementById("feedback"),
       nextBtn: document.getElementById("next-btn"),
+      cpuBtn: document.getElementById("cpu-generate-btn"),
       resetBtn: document.getElementById("reset-cycle-btn"),
       storageNote: document.getElementById("storage-note")
     };
-
-    function updateFilterLabels() {
-      document.getElementById("filter-all").textContent = `Alle Fälle (${ALL_CASES.length})`;
-      document.getElementById("filter-detective").textContent = `Ermittlung (${DD_CASES.length})`;
-      document.getElementById("filter-norm").textContent = `Fachregel (${NORM_CASES.length})`;
-      document.getElementById("filter-material").textContent = `Materialberechnung (${MATERIAL_CASES.length})`;
-    }
 
     function getPoolCases(filter) {
       if (filter === "all") return ALL_CASES;
       return ALL_CASES.filter(c => c.category === filter);
     }
 
+    function updateFilterLabels() {
+      document.getElementById("filter-all").textContent = `Alle Fälle (${ALL_CASES.length})`;
+      document.getElementById("filter-detective").textContent = `Ermittlung (${getPoolCases("detective").length})`;
+      document.getElementById("filter-norm").textContent = `Fachregel (${getPoolCases("norm").length})`;
+      document.getElementById("filter-material").textContent = `Materialberechnung (${getPoolCases("material").length})`;
+    }
+
     function ensurePoolQueue(filter) {
-      const poolCases = getPoolCases(filter);
       const poolState = state.pools[filter];
+      cpuCurator.ensureFreshSupply(filter, poolState, 12);
+      const poolCases = getPoolCases(filter);
       const validIds = new Set(poolCases.map(c => c.id));
       poolState.usedIds = poolState.usedIds.filter(id => validIds.has(id));
 
@@ -550,7 +728,7 @@
       el.score.textContent = `Punkte: ${state.score}`;
       el.streak.textContent = `Serie: ${state.streak}`;
       el.storageNote.textContent = storageAvailable
-        ? `Speicher aktiv (${STORAGE_KEY}) · Gesperrt im Filter: ${poolState.usedIds.length} / ${poolCases.length}`
+        ? `Speicher aktiv (${STORAGE_KEY}) · CPU-Fälle gesamt: ${cpuCurator.generatedCases.length}`
         : "Hinweis: Browser-Speicher eingeschränkt – Zyklus läuft im Arbeitsspeicher weiter.";
     }
 
@@ -609,18 +787,20 @@
         el.options.appendChild(btn);
       });
 
+      updateFilterLabels();
       updateHud();
     }
 
-    function markUsedAcrossPools(caseId) {
+    function markUsedAcrossPools(caseObj) {
+      cpuCurator.fingerprints.add(normalizeFingerprint(caseObj));
       for (const f of FILTERS) {
         const poolCases = getPoolCases(f);
-        if (!poolCases.some(c => c.id === caseId)) continue;
+        if (!poolCases.some(c => c.id === caseObj.id)) continue;
         const poolState = state.pools[f];
-        if (!poolState.usedIds.includes(caseId)) {
-          poolState.usedIds.push(caseId);
+        if (!poolState.usedIds.includes(caseObj.id)) {
+          poolState.usedIds.push(caseObj.id);
         }
-        queues[f] = queues[f].filter(c => c.id !== caseId);
+        queues[f] = queues[f].filter(c => c.id !== caseObj.id);
       }
     }
 
@@ -637,7 +817,7 @@
         else btn.classList.add("dimmed");
       });
 
-      markUsedAcrossPools(currentCase.id);
+      markUsedAcrossPools(currentCase);
 
       if (isCorrect) {
         state.streak += 1;
@@ -670,6 +850,18 @@
     });
     el.calcClearBtn.addEventListener("click", resetCalcInputs);
     el.nextBtn.addEventListener("click", renderCase);
+
+    el.cpuBtn.addEventListener("click", () => {
+      const poolState = state.pools[activeFilter];
+      const currentCount = getPoolCases(activeFilter).length;
+      const added = cpuCurator.ensureFreshSupply(activeFilter, poolState, currentCount + 10);
+      updateFilterLabels();
+      ensurePoolQueue(activeFilter);
+      updateHud();
+      el.storageNote.textContent = added > 0
+        ? `CPU hat ${added} neue Fälle ergänzt.`
+        : "CPU-Pool aktuell bereits voll.";
+    });
 
     el.resetBtn.addEventListener("click", () => {
       state.pools[activeFilter] = {
