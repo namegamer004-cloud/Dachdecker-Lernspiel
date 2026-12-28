@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dachdeckermeister Arcade — Dach Detective</title>
+  <title>Dachdeckermeister Arcade — Dach Detective (150 Fälle)</title>
   <style>
     :root {
       --bg: #0f131a;
@@ -26,9 +26,9 @@
       min-height: 100vh;
     }
     .wrap {
-      max-width: 920px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 24px 16px 48px;
+      padding: 24px 16px 56px;
     }
     header {
       display: flex;
@@ -43,8 +43,8 @@
     .hud {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.9rem;
+      gap: 8px;
+      font-size: 0.88rem;
     }
     .pill {
       background: var(--panel);
@@ -70,7 +70,7 @@
     }
     button:hover:not(:disabled) { border-color: var(--accent); }
     button:active:not(:disabled) { transform: scale(0.99); }
-    button:disabled { opacity: 0.65; cursor: default; }
+    button:disabled { opacity: 0.6; cursor: default; }
     .filter-btn.active {
       background: var(--accent);
       color: #111;
@@ -102,9 +102,15 @@
       padding: 14px;
       margin-bottom: 16px;
     }
+    .calc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
     .calc-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 10px;
       margin-top: 10px;
     }
@@ -160,6 +166,8 @@
       border-color: var(--accent);
       font-weight: 700;
     }
+    .small-btn { padding: 6px 10px; font-size: 0.82rem; }
+    .status-note { margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -167,21 +175,21 @@
     <header>
       <div>
         <h1>Dach Detective</h1>
-        <div class="sub">Ermittlung · Fachregel-Sprint integriert · Materialberechnung · Voller Pool ohne Limit</div>
+        <div class="sub">150 unabhängige Fälle · Ermittlung, Fachregel &amp; Materialberechnung · Strikter Zyklus</div>
       </div>
       <div class="hud">
         <div class="pill" id="hud-cycle">Zyklus: 1</div>
-        <div class="pill" id="hud-progress">Offen im Zyklus: 0</div>
+        <div class="pill" id="hud-progress">Offen: 0 / 0</div>
         <div class="pill" id="hud-score">Punkte: 0</div>
         <div class="pill" id="hud-streak">Serie: 0</div>
       </div>
     </header>
 
     <nav class="filters" aria-label="Kategorien">
-      <button class="filter-btn active" data-filter="all">Alle Fälle</button>
-      <button class="filter-btn" data-filter="detective">Ermittlung</button>
-      <button class="filter-btn" data-filter="norm">Fachregel</button>
-      <button class="filter-btn" data-filter="material">Materialberechnung</button>
+      <button class="filter-btn active" data-filter="all" id="filter-all">Alle Fälle</button>
+      <button class="filter-btn" data-filter="detective" id="filter-detective">Ermittlung</button>
+      <button class="filter-btn" data-filter="norm" id="filter-norm">Fachregel</button>
+      <button class="filter-btn" data-filter="material" id="filter-material">Materialberechnung</button>
     </nav>
 
     <main class="card">
@@ -193,22 +201,25 @@
       <p class="prompt" id="case-prompt"></p>
 
       <section class="calc-box" id="calc-box" hidden>
-        <strong>Material-Rechner (Kontrolle)</strong>
+        <div class="calc-head">
+          <strong>Material-Rechner (zum Selberrechnen)</strong>
+          <button type="button" class="small-btn" id="calc-clear-btn">Leeren</button>
+        </div>
         <div class="calc-grid">
           <div>
-            <label for="calc-base">Basiswert</label>
-            <input id="calc-base" type="number" step="0.1" />
+            <label for="calc-base">Basiswert (m, m², Stk.)</label>
+            <input id="calc-base" type="number" step="any" placeholder="Wert eingeben…" />
           </div>
           <div>
-            <label for="calc-factor">Zuschlagfaktor (z. B. 1.15)</label>
-            <input id="calc-factor" type="number" step="0.01" />
+            <label for="calc-factor">Faktor (z. B. 1.15)</label>
+            <input id="calc-factor" type="number" step="any" placeholder="z. B. 1.15" />
           </div>
           <div>
-            <label for="calc-step">Rundungsschritt</label>
-            <input id="calc-step" type="number" step="0.1" />
+            <label for="calc-step">Rundungsschritt (optional)</label>
+            <input id="calc-step" type="number" step="any" placeholder="z. B. 0.5 oder 10" />
           </div>
         </div>
-        <div class="calc-result" id="calc-result"></div>
+        <div class="calc-result" id="calc-result" hidden></div>
       </section>
 
       <div class="options" id="options"></div>
@@ -216,181 +227,193 @@
 
       <div class="actions">
         <button class="primary" id="next-btn" disabled>Nächster Fall</button>
-        <button id="reset-cycle-btn">Zyklus zurücksetzen</button>
+        <button type="button" id="reset-cycle-btn">Aktuellen Filter zurücksetzen</button>
       </div>
+      <div class="status-note" id="storage-note"></div>
     </main>
   </div>
 
   <script>
-    const STORAGE_KEY = "dm_arcade_detective_v4_state";
-    const LEGACY_KEYS = ["dd_norm_cycle_v1", "dm_arcade_norm_cycle_v1", "dm_arcade_dd_cycle_v2", "dm_arcade_dd_cycle_v3"];
+    const STORAGE_KEY = "dm_arcade_detective_v6_state";
+    const LEGACY_KEYS = [
+      "dd_norm_cycle_v1",
+      "dm_arcade_norm_cycle_v1",
+      "dm_arcade_dd_cycle_v2",
+      "dm_arcade_dd_cycle_v3",
+      "dm_arcade_detective_v4_state",
+      "dm_arcade_detective_v5_state"
+    ];
 
-    // 1) Ermittlungsfälle (Dach Detective)
+    function makeCase(id, category, badge, title, prompt, options, answerIndex, explain, calc = null) {
+      return { id, category, badge, title, prompt, options, answerIndex, explain, calc };
+    }
+
+    // 1) 50 Ermittlungsfälle (Dach Detective)
     const DD_CASES = [
-      {
-        id: "dd-01",
-        category: "detective",
-        badge: "Ermittlung · Steildach",
-        title: "Feuchtefleck unter dem First",
-        prompt: "Auf der Dachboden-Schalung zeigen sich dunkle Ränder direkt unter dem Firstbereich, aber nicht an den Sparrenmitten. Was ist der wahrscheinlichste Auslöser?",
-        options: [
-          "Undichte Firstrolle oder fehlende Belüftung am First",
-          "Zu geringe Dachneigung für Dachziegel",
-          "Fehlende Dampfsperre an der Traufe",
-          "Riss im Estrich des Erdgeschosses"
-        ],
-        answerIndex: 0,
-        explain: "Punktueller Feuchteeintrag direkt am First deutet auf eine mangelhafte Firstabdichtung oder gestörte Entlüftung hin."
-      },
-      {
-        id: "dd-02",
-        category: "detective",
-        badge: "Ermittlung · Flachdach",
-        title: "Blasenbildung in der Abdichtung",
-        prompt: "Nach einem heißen Sommertag wölbt sich die Bitumenbahn an mehreren Stellen. Welche Ursache liegt nahe?",
-        options: [
-          "Eingeschlossene Restfeuchte unter der Bahn",
-          "Zu starkes Gefälle (> 20°)",
-          "Fehlende Kiesauflast auf dem Balkon",
-          "Überdimensionierte Notentwässerung"
-        ],
-        answerIndex: 0,
-        explain: "Eingeschlossene Feuchtigkeit dehnt sich bei Hitze aus und drückt die Abdichtung nach oben."
-      },
-      {
-        id: "dd-03",
-        category: "detective",
-        badge: "Ermittlung · Anschlüsse",
-        title: "Durchfeuchtung an der Kaminwange",
-        prompt: "Bei Schlagregen aus West wird die Innenwand neben dem Schornstein feucht. Wo prüfst du zuerst?",
-        options: [
-          "Kehle und seitliche Wandanschlussbleche / Überdeckung",
-          "Dachflächenfenster auf der Ostseite",
-          "Traufkasten-Lüftungsgitter",
-          "Fallrohrschellen am Sockel"
-        ],
-        answerIndex: 0,
-        explain: "Schlagregen trifft zuerst auf die Kehl- und Seitenanschlüsse sowie deren Überdeckungen."
-      },
-      {
-        id: "dd-04",
-        category: "detective",
-        badge: "Ermittlung · Bau Physik",
-        title: "Tauwasser an der Unterspannbahn",
-        prompt: "Morgens tropft Kondensat von der Unterspannbahn auf die Dämmung. Was ist ein typischer Fehler?",
-        options: [
-          "Luftdichtheitsebene innen ist nicht durchgängig verklebt",
-          "Ziegel sind zu schwer gewählt",
-          "Konterlattung ist zu dick",
-          "Dachüberstand ist zu groß"
-        ],
-        answerIndex: 0,
-        explain: "Warme Raumluft strömt durch Leckagen in die Dämmung und kondensiert an der kalten Unterspannbahn."
-      }
+      makeCase("dd-01", "detective", "Ermittlung · Steildach", "Feuchtefleck unter dem First", "Dunkle Ränder direkt unter dem First auf der Schalung, Sparrenmitten trocken. Wahrscheinlichste Ursache?", ["Undichte Firstrolle oder gestörte Firstlüftung", "Zu steile Sparren", "Fehlende Rinnenheizung", "Riss im Estrich"], 0, "Punktueller Feuchteeintrag am First weist auf Firstabdichtung oder Entlüftung hin."),
+      makeCase("dd-02", "detective", "Ermittlung · Flachdach", "Blasenbildung in der Abdichtung", "Nach Hitze wölbt sich die Bitumenbahn an mehreren Stellen. Was liegt nahe?", ["Eingeschlossene Restfeuchte unter der Bahn", "Zu hohes Gefälle", "Fehlende Fallrohrschelle", "Zu helle Kiesfarbe"], 0, "Feuchtigkeit unter der Bahn dehnt sich bei Wärme aus und drückt Blasen auf."),
+      makeCase("dd-03", "detective", "Ermittlung · Anschlüsse", "Durchfeuchtung an der Kaminwange", "Bei Schlagregen aus West wird die Wand neben dem Schornstein feucht. Erstes Ziel?", ["Kehle und seitliche Wandanschlussbleche", "Ostseitiges Dachfenster", "Traufkasten-Gitter", "Sockelleiste im Flur"], 0, "Schlagregen trifft zuerst die Anschlüsse und Überdeckungen an der Wetterseite."),
+      makeCase("dd-04", "detective", "Ermittlung · Bauphysik", "Tauwasser an der Unterspannbahn", "Morgens tropft Kondensat auf die Dämmung. Typischer Fehler?", ["Undichte Luftdichtheitsebene innen", "Zu schwere Ziegel", "Zu breiter Ortgang", "Zu großer Rinnenquerschnitt"], 0, "Warme Raumluft gelangt durch Leckagen in die Dämmung und kondensiert."),
+      makeCase("dd-05", "detective", "Ermittlung · Ortgang", "Wasserlauf an der Giebelwand", "Nach Starkregen läuft Wasser innen am Giebel herunter, Fläche wirkt trocken. Ursache?", ["Zu geringe Überdeckung / fehlende Aufkantung am Ortgang", "Zu großer Sparrenabstand", "Fehlender Schneefang", "Zu glatte Dachrinne"], 0, "Windregen unterläuft flache Ortgangverwahrungen."),
+      makeCase("dd-06", "detective", "Ermittlung · Dachfenster", "Feuchte Laibung unten am Fenster", "Unten an der Gipskartonlaibung bildet sich ein Fleck. Was prüfst du zuerst?", ["Eindeckrahmen und Wasserableitblech", "Firstziegel in 4 m Abstand", "Dachrinnen-Endkappe", "Fußbodenheizung"], 0, "Verstopfte oder falsch sitzende Eindeckrahmen leiten Wasser nach innen."),
+      makeCase("dd-07", "detective", "Ermittlung · Kehle", "Laub- und Schlammstau in der Kehle", "In der offenen Kehle staut sich Schmutz, danach tropft es. Hauptursache?", ["Zu geringer Kehlquerschnitt / fehlende Reinigung", "Zu dicker Dämmstoff", "Zu hohe Tropfkante", "Falsche Sparrenneigung"], 0, "Stauende Nässe unterläuft Ziegelstöße in der Kehle."),
+      makeCase("dd-08", "detective", "Ermittlung · Flachdach", "Pfützen neben dem Gully", "Der Ablauf ist frei, trotzdem steht Wasser. Was liegt vor?", ["Setzung oder zu geringes Gefälle", "Zu grober Kies", "Fehlende Randleiste", "Zu helle Abdichtung"], 0, "Ohne Gefälle zum Gully bleibt Restwasser auf der Fläche."),
+      makeCase("dd-09", "detective", "Ermittlung · Metalldach", "Knacken bei Sonne", "Bei Erwärmung knallt es unter dem Stehfalzdach. Was fehlt wahrscheinlich?", ["Gleithafte / Spiel für Längenänderung", "Dampfbremse am First", "Rinnensieb", "Kiesfangnetz"], 0, "Blockierte Hafte verhindern die thermische Ausdehnung."),
+      makeCase("dd-10", "detective", "Ermittlung · Gründach", "Wurzeln an der Naht", "Feine Durchwurzelungen an einer Schweißnaht. Ursache?", ["Fehlender Wurzelschutz / Nahtfehler", "Zu wenig Substrat", "Zu flacher Ortgang", "Fehlende Traufbohle"], 0, "Bei Begrünung müssen Abdichtung und Nähte wurzelfest ausgeführt sein."),
+      makeCase("dd-11", "detective", "Ermittlung · Traufe", "Weiche Sparrenköpfe", "Nur die äußersten 15 cm der Sparrenköpfe sind morsch. Auslöser?", ["Kapillarer Rücklauf an der Tropfkante", "Fehlende Dampfsperre im Keller", "Zu niedrige Raumluftfeuchte", "Falsche Pfannenfarbe"], 0, "Rücklaufendes Wasser durchfeuchtet gezielt die Traufzone."),
+      makeCase("dd-12", "detective", "Ermittlung · Durchdringung", "Tropfen am SAT-Mast", "Nach Sturm tropft es an der Kabeldurchführung. Häufiger Fehler?", ["Undichte Manschette / mangelhafte Einbindung", "Zu steiles Dach", "Zu große Rinne", "Fehlender Firststein"], 0, "Durchdringungen müssen dauerhaft in die Abdichtungsebene eingebunden sein."),
+      makeCase("dd-13", "detective", "Ermittlung · Steildach", "Schneeeintrag unter dem First", "Feiner Pulverschnee liegt auf der Unterspannbahn. Was fehlt?", ["Dichtes Formteil / Schaumstoffprofil", "Dickere Konterlatte", "Mehr Rinnengefälle", "Zusätzlicher Gully"], 0, "Offene Fugen am First lassen Flugschnee eindringen."),
+      makeCase("dd-14", "detective", "Ermittlung · Flachdach", "Nahtabriss an der Attika", "An der Hochzugkante löst sich die Bahn. Wahrscheinlicher Grund?", ["Zu geringe Aufklebebreite / fehlender Voranstrich", "Zu viel Gefälle", "Zu dicke Kieslage", "Fehlender Schneefang"], 0, "Unzureichende Vorbehandlung oder Haftung führt zu Zugspannungen."),
+      makeCase("dd-15", "detective", "Ermittlung · Gaube", "Feuchte im Gaubenwangeneck", "An der Verschneidung von Gaube und Hauptdach wird es feucht. Prüfpunkt?", ["Kehlblech-Einbindung und Seitenanschluss", "Rinnenhalter am Giebel", "Dachboden-Lichtschalter", "Sockelputz"], 0, "Verschneidungen sind kritische Wasserführungszonen."),
+      makeCase("dd-16", "detective", "Ermittlung · Bauphysik", "Schimmel in der Sparrenfuge", "Dunkle Stockflecken an den Sparrenflanken. Ursache?", ["Konvektion durch Sparren- oder Pfettenfugen", "Zu trockene Außenluft", "Zu hohe Dachneigung", "Fehlende Rinnenabdeckung"], 0, "Warme Innenluft kühlt an Fugen ab und verursacht Tauwasser."),
+      makeCase("dd-17", "detective", "Ermittlung · Entwässerung", "Überschwappende Rinne bei Gewitter", "Bei Starkregen läuft die Rinne vorn über. Was ist oft der Grund?", ["Verstopfung oder zu kleiner Querschnitt", "Zu flacher Ortgang", "Zu geringe Sparrenlänge", "Fehlende Firstrolle"], 0, "Ablaufleistung oder Querschnitt reichen für Spitzenregen nicht aus."),
+      makeCase("dd-18", "detective", "Ermittlung · Metalldach", "Weißer Belag auf Zink", "Kreidiger weißer Belag auf frischem Titanzink. Ursache?", ["Weißrost durch stehende Feuchte", "Zu starke UV-Strahlung", "Fehlende Grundierung", "Zu geringe Blechdicke"], 0, "Fehlende Luftzirkulation und stehendes Wasser begünstigen Weißrost."),
+      makeCase("dd-19", "detective", "Ermittlung · Flachdach", "Durchfeuchtete Dämmplatte", "Beim Öffnen ist nur eine Platte nass, Nachbarn sind trocken. Grund?", ["Lokales Leck direkt über der Platte", "Genereller Dampfdruckfehler", "Zu wenig Kies", "Fehlende Randverwahrung"], 0, "Punktuelle Lecks durchnässen oft zuerst einzelne Dämmfelder."),
+      makeCase("dd-20", "detective", "Ermittlung · Ziegel", "Abplatzungen an der Ziegeloberfläche", "Frostsprengungen an der Traufe. Ursache?", ["Hohe Wasseraufnahme bei Frostwechsel", "Zu steile Dachneigung", "Zu große Rinne", "Fehlender Gleitpunkt"], 0, "Gefrierendes Wasser in Poren sprengt die Oberfläche ab."),
+      makeCase("dd-21", "detective", "Ermittlung · Anschlüsse", "Riss im Mörtel am Wandanschluss", "Mörtelfuge am Mauerwerk löst sich. Was ist die bessere Lösung?", ["Blechverwahrung / fachgerechter Anschluss", "Einfach neu überstreichen", "Kies aufschütten", "Lattung kürzen"], 0, "Mörtelfugen reißen durch Bewegungen; Blechanschlüsse sind dauerhafter."),
+      makeCase("dd-22", "detective", "Ermittlung · Lichtkuppel", "Tropfen unter der Lichtkuppel", "Innen am Kuppelfranz hängen Tropfen. Was liegt vor?", ["Wärmebrücke / fehlende Thermokante", "Zu hohe Rinnenneigung", "Fehlender Ortgangziegel", "Zu breiter Sparren"], 0, "Unzureichend gedämmte Zargen führen zu Kondensat."),
+      makeCase("dd-23", "detective", "Ermittlung · PV-Montage", "Leck an Dachhaken", "Nach PV-Montage tropft es unter mehreren Sparren. Ursache?", ["Ziegelbruch oder fehlende Abdichtung am Haken", "Zu große Modulfläche", "Fehlende Lüftungspfanne", "Zu flacher Gully"], 0, "Dachhaken müssen lastfrei auf dem Ziegel liegen und sauber eingepasst sein."),
+      makeCase("dd-24", "detective", "Ermittlung · Flachdach", "Ablösung der Kiesleiste", "Randprofil hebt sich an der Ecke. Ursache?", ["Unzureichende Befestigung / Windsog", "Zu viel Regen", "Zu dunkle Bahn", "Zu kleine Rinne"], 0, "Eckbereiche haben die höchsten Windsogkräfte."),
+      makeCase("dd-25", "detective", "Ermittlung · Holzschutz", "Bläue an der Schalung", "Bläuliche Verfärbung ohne Fäulnis. Hinweis auf?", ["Zeitweise erhöhte Holzfeuchte", "Sofortigen Einsturz", "Falsche Dachneigung", "Fehlenden Blitzschutz"], 0, "Bläuepilze zeigen Feuchtephasen an und sollten behoben werden."),
+      makeCase("dd-26", "detective", "Ermittlung · Kehle", "Durchgerostetes Kehlblech", "Lochfraß im Kehlblech nach wenigen Jahren. Ursache?", ["Aggressive Ablagerungen / falsches Material", "Zu glatte Ziegel", "Zu breite Lattung", "Fehlende Dampfsperre"], 0, "Laub, Moos und unpassende Metalle fördern Korrosion."),
+      makeCase("dd-27", "detective", "Ermittlung · Steildach", "Verrutschte Ortgangziegel", "Mehrere Ziegel am Giebel sind verschoben. Ursache?", ["Fehlende mechanische Befestigung", "Zu geringe Dämmstärke", "Zu flacher Gully", "Zu große Tropfkante"], 0, "Randziegel müssen sturmsicher verklammert oder verschraubt sein."),
+      makeCase("dd-28", "detective", "Ermittlung · Flachdach", "Blasen nach Verklebung", "Kaltkleber wirft Blasen. Ursache?", ["Zu feuchter Untergrund / Lösemittelstau", "Zu geringe Schneelast", "Zu steiler First", "Fehlende Gleitpunkte"], 0, "Restfeuchte oder nicht abgelüftete Voranstriche blähen auf."),
+      makeCase("dd-29", "detective", "Ermittlung · Traufe", "Eiszapfen an der Traufe", "Dicke Eiszapfen im Winter bei trockenem Frost. Ursache?", ["Wärmeverlust über das Dach schmilzt Schnee", "Zu große Rinne", "Fehlende Kiesauflast", "Zu breiter Ortgang"], 0, "Schmelzwasser friert an der kalten Traufe erneut fest."),
+      makeCase("dd-30", "detective", "Ermittlung · Anschlüsse", "Feuchte unter dem Balkonbelag", "Unter der Terrasse tropft es. Ursache?", ["Undichte Abdichtung unter dem Belag", "Zu hohe Attika", "Fehlender Firststein", "Zu wenig Sparren"], 0, "Plattenbeläge sind nicht wasserdicht; die Abdichtung liegt darunter."),
+      makeCase("dd-31", "detective", "Ermittlung · Bauphysik", "Muffiger Geruch im Spitzboden", "Kein sichtbares Wasser, aber modriger Geruch. Ursache?", ["Mangelhafte Querlüftung / Restfeuchte", "Zu steile Dachneigung", "Zu große Fallrohre", "Fehlende Tropfkante"], 0, "Stehende Luft begünstigt Schimmel und Gerüche."),
+      makeCase("dd-32", "detective", "Ermittlung · Flachdach", "Wellen im Umkehrdach", "Dämmplatten liegen uneben. Ursache?", ["Unebene Abdichtung oder fehlende Auflast", "Zu hohe Rinnenneigung", "Zu kleine Ziegel", "Fehlender Gleitpunkt"], 0, "Umkehrdächer brauchen planebene Unterlagen und ausreichende Auflast."),
+      makeCase("dd-33", "detective", "Ermittlung · Entwässerung", "Rinnenhalter lösen sich", "Mehrere Halter ziehen aus dem Holz. Ursache?", ["Überlastung durch Laub/Schnee oder kurze Schrauben", "Zu helle Dachfarbe", "Zu breiter First", "Fehlende Dampfbremse"], 0, "Fehlende Verankerung oder Schneelast reißt Halter heraus."),
+      makeCase("dd-34", "detective", "Ermittlung · Metalldach", "Kondensat unter Stehfalz", "Tropfen an der Unterseite ohne Regen. Ursache?", ["Fehlende Trenn-/Dränlage / Taupunkt", "Zu große Rinne", "Zu flacher Ortgang", "Fehlender Kies"], 0, "Ohne kapillarbrechende Lage sammelt sich Kondensat."),
+      makeCase("dd-35", "detective", "Ermittlung · Steildach", "Riss in der Firsthaube", "Haarriss entlang der Firstlinie. Ursache?", ["Setzung oder starre Vermörtelung", "Zu hohe Rinnenneigung", "Fehlender Gully", "Zu dünne Folie"], 0, "Starre Mörtelfugen reißen bei Bauwerksbewegungen."),
+      makeCase("dd-36", "detective", "Ermittlung · Flachdach", "Gully sitzt zu hoch", "Wasser staut sich flächig bis zur Attika. Ursache?", ["Einbauhöhe nicht auf Gefälle abgestimmt", "Zu viel Kies", "Fehlender Schneefang", "Zu kurze Sparren"], 0, "Ein zu hoch gesetzter Ablauf verhindert vollständige Entwässerung."),
+      makeCase("dd-37", "detective", "Ermittlung · Anschlüsse", "Feuchte an der Fallrohrschelle", "Flecken an der Fassade um die Schelle. Ursache?", ["Eingedrungenes Wasser am Dübel / Rücklauf", "Zu flacher First", "Fehlende Tropfkante", "Zu große Rinne"], 0, "Undichte Befestigungen leiten Wasser ins Mauerwerk."),
+      makeCase("dd-38", "detective", "Ermittlung · Gründach", "Staunässe im Substrat", "Pflanzen gehen ein, Boden riecht faulig. Ursache?", ["Verstopfte Dränschicht / fehlender Abfluss", "Zu steile Dachneigung", "Fehlende Firstrolle", "Zu helle Ziegel"], 0, "Ohne Dränage ertrinken Wurzeln und die Abdichtung wird belastet."),
+      makeCase("dd-39", "detective", "Ermittlung · Dachfenster", "Beschlagene Scheibe innen", "Dauerhafter Beschlag zwischen den Scheiben. Ursache?", ["Undichter Scheibenzwischenraum (Defekt)", "Zu große Rinne", "Fehlender Gleitpunkt", "Zu wenig Kies"], 0, "Gasfüllung entwichen, Feuchte dringt in den Scheibenzwischenraum."),
+      makeCase("dd-40", "detective", "Ermittlung · Bauphysik", "Kalte Sparrenfelder", "Thermografie zeigt kalte Streifen. Ursache?", ["Setzungen oder Lücken in der Dämmung", "Zu hohe Rinnenneigung", "Fehlender Ortgang", "Zu glatte Bahn"], 0, "Hohlräume mindern den Wärmeschutz erheblich."),
+      makeCase("dd-41", "detective", "Ermittlung · Flachdach", "Risse an der Schweißnaht", "Undichtigkeit exakt an der Überlappung. Ursache?", ["Kalte Schweißnaht / zu geringe Temperatur", "Zu viel Kies", "Fehlende Rinnenheizung", "Zu steiler First"], 0, "Unzureichende Verschmelzung öffnet sich unter Last."),
+      makeCase("dd-42", "detective", "Ermittlung · Steildach", "Flugschnee an der Traufe", "Schnee unter den ersten Ziegelreihen. Ursache?", ["Fehlender Traufkamm / Vogelgitter", "Zu große Rinne", "Fehlender Gully", "Zu dicke Dämmung"], 0, "Offene Traufspalte lassen Schnee und Kleintiere ein."),
+      makeCase("dd-43", "detective", "Ermittlung · Metalldach", "Korrosion an Schnittkanten", "Rost an zugeschnittenen Blechrändern. Ursache?", ["Unversiegelte Schnittkante / falsche Beschichtung", "Zu hoher First", "Fehlender Kies", "Zu geringe Sparrenzahl"], 0, "Schnittkanten müssen zum System und Korrosionsschutz passen."),
+      makeCase("dd-44", "detective", "Ermittlung · Anschlüsse", "Feuchte über dem Rollladenkasten", "Fleck an der Decke über dem Fenster. Ursache?", ["Fehlender Anschluss oben am Kasten", "Zu großer Gully", "Fehlende Firstrolle", "Zu flacher Ortgang"], 0, "Übergänge zwischen Kasten und Wand sind luft- und regendicht auszuführen."),
+      makeCase("dd-45", "detective", "Ermittlung · Flachdach", "Verformte Kiesleiste", "Wellenbildung am Randprofil. Ursache?", ["Fehlende Dehnungsfugen bei Länge", "Zu wenig Regen", "Fehlende Dampfsperre", "Zu kleine Ziegel"], 0, "Lange Metallprofile brauchen Dehnungsstöße."),
+      makeCase("dd-46", "detective", "Ermittlung · Ziegel", "Moosbewuchs nur auf Nordseite", "Nordfläche stark bemoost, Südseite sauber. Ursache?", ["Geringere Abtrocknung / Schatten", "Defekte Abdichtung", "Fehlender Gully", "Zu hohe Rinne"], 0, "Feuchte Schattenflächen begünstigen Moos und Algen."),
+      makeCase("dd-47", "detective", "Ermittlung · Entwässerung", "Rückstau im Fallrohr", "Wasser drückt aus dem Übergangsstück. Ursache?", ["Verstopfung im Grundleitungsbereich", "Zu steiler First", "Fehlende Gleitpunkte", "Zu dünne Bahn"], 0, "Ein blockierter Ablauf staut das Wasser bis in die Rinne."),
+      makeCase("dd-48", "detective", "Ermittlung · Bauphysik", "Feuchte an den Kehlbalken", "Punktueller Befall an den Balkenenden. Ursache?", ["Wärmebrücke / fehlende Dämmung am Anschluss", "Zu große Rinne", "Fehlender Kies", "Zu flacher Gully"], 0, "Unzureichend gedämmte Knotenpunkte führen zu Tauwasser."),
+      makeCase("dd-49", "detective", "Ermittlung · Flachdach", "Ablösung nach Hagel", "Kleine Krater in der Abdichtung. Ursache?", ["Hagelschlag ohne ausreichende Widerstandsfähigkeit", "Zu hohe Rinnenneigung", "Fehlende Firstrolle", "Zu breiter Ortgang"], 0, "Mechanische Beanspruchung erfordert passende Bahnen/Schutzschichten."),
+      makeCase("dd-50", "detective", "Ermittlung · Steildach", "Wassertropfen an der Konterlatte", "Feuchte Tropfen an den Lattenflanken. Ursache?", ["Kondensat an kalter Fläche / Leckage", "Zu hoher Gully", "Fehlender Kies", "Zu steile Rinne"], 0, "Sowohl Lecks als auch Taupunktunterschreitung kommen infrage.")
     ];
 
-    // 2) Übernommene Fachregel-/Norm-Fragen (aus dem ehemaligen Fachregel-Sprint)
+    // 2) 50 Fachregel-Fälle (Normen & Regeln)
     const NORM_CASES = [
-      {
-        id: "n-05",
-        category: "norm",
-        badge: "Fachregel · Entwässerung",
-        title: "Tropfkante an der Traufe",
-        prompt: "Warum ist eine saubere Tropfkante an der Traufe entscheidend?",
-        options: [
-          "Sie verhindert kapillaren Rücklauf zur Untersicht",
-          "Sie ersetzt das Gefälle der Rinne",
-          "Sie macht eine Rinnenheizung überflüssig",
-          "Sie erhöht die Schneelastklasse"
-        ],
-        answerIndex: 0,
-        explain: "Eine Tropfkante reißt den Wasserfilm ab, damit kein Wasser an der Unterseite zurückzieht."
-      },
-      {
-        id: "n-06",
-        category: "norm",
-        badge: "Fachregel · Korrosion",
-        title: "Metallverträglichkeit",
-        prompt: "Was droht, wenn Regenwasser von Kupfer auf ungeschütztes Aluminium trifft?",
-        options: [
-          "Kontaktkorrosion / Lochfraß am Aluminium",
-          "Bessere Patina-Bildung ohne Materialverlust",
-          "Kein Effekt bei Regenwasser",
-          "Automatische Verzinkung"
-        ],
-        answerIndex: 0,
-        explain: "Kupferionen im Ablaufwasser führen auf ungeschütztem Aluminium zu galvanischer Korrosion."
-      },
-      {
-        id: "n-07",
-        category: "norm",
-        badge: "Fachregel · Metalldach",
-        title: "Gleitpunkte bei langen Scharen",
-        prompt: "Wozu dienen Gleitpunkte bei langen Metallscharen?",
-        options: [
-          "Für thermische Längenänderung ohne Zwängung",
-          "Zum Abdichten gegen Schnee",
-          "Als Blitzschutz-Erdung",
-          "Zur Schalldämmung gegen Hagel"
-        ],
-        answerIndex: 0,
-        explain: "Gleitpunkte erlauben das Arbeiten des Metalls bei Temperaturwechseln."
-      },
-      {
-        id: "n-08",
-        category: "norm",
-        badge: "Fachregel · Flachdach",
-        title: "Notüberlauf am Flachdach",
-        prompt: "Was ist bei einem Notüberlauf vor allem entscheidend?",
-        options: [
-          "Freier Querschnitt & richtige Höhenlage",
-          "Doppelte Kiesauflast",
-          "Verklebung mit Bitumen-Voranstrich",
-          "Verzicht auf Gefälle"
-        ],
-        answerIndex: 0,
-        explain: "Ein Notüberlauf muss frei bleiben und so liegen, dass Wasser rechtzeitig abfließen kann."
-      }
+      makeCase("n-01", "norm", "Fachregel · Entwässerung", "Tropfkante an der Traufe", "Warum ist eine Tropfkante an der Traufe wichtig?", ["Verhindert kapillaren Rücklauf", "Ersetzt das Rinnengefälle", "Spart Rinnenheizung", "Erhöht Schneelast"], 0, "Sie reißt den Wasserfilm ab, damit kein Wasser zurückzieht."),
+      makeCase("n-02", "norm", "Fachregel · Korrosion", "Kupfer auf Aluminium", "Was droht bei Ablaufwasser von Kupfer auf ungeschütztes Alu?", ["Kontaktkorrosion / Lochfraß", "Bessere Patina", "Kein Effekt", "Verzinkung"], 0, "Kupferionen lösen galvanische Korrosion auf Aluminium aus."),
+      makeCase("n-03", "norm", "Fachregel · Metalldach", "Gleitpunkte", "Wozu dienen Gleitpunkte bei langen Scharen?", ["Thermische Längenänderung erlauben", "Schnee abdichten", "Blitzschutz erden", "Schall dämmen"], 0, "Sie verhindern Zwängungen bei Temperaturwechseln."),
+      makeCase("n-04", "norm", "Fachregel · Flachdach", "Notüberlauf", "Was ist beim Notüberlauf entscheidend?", ["Freier Querschnitt & Höhenlage", "Doppelter Kies", "Voranstrichpflicht", "Kein Gefälle"], 0, "Notüberläufe müssen frei bleiben und rechtzeitig entlasten."),
+      makeCase("n-05", "norm", "Fachregel · Dachneigung", "Regeldachneigung", "Folge bei Unterschreitung der Regeldachneigung?", ["Erhöhte Zusatzmaßnahmen nötig", "Kürzere Sparren", "Keine Konterlatte", "Kein Ortgang"], 0, "Zusatzmaßnahmen wie regensichere Unterdächer sind erforderlich."),
+      makeCase("n-06", "norm", "Fachregel · Windsog", "Rand- und Eckzonen", "Wo treten die höchsten Windsoglasten auf?", ["Ortgang-, Trauf- und Eckbereiche", "Nur Raummitte", "Nur Nordseite", "Nur am First"], 0, "Rand- und Eckzonen sind am stärksten belastet."),
+      makeCase("n-07", "norm", "Fachregel · Anschlüsse", "Anschlusshöhe", "Üblicher Richtwert für Abdichtungshochzüge?", ["Mindestens 15 cm über Belag", "2 cm", "0 cm", "Nur bündig"], 0, "15 cm über Oberkante ist der klassische Richtwert."),
+      makeCase("n-08", "norm", "Fachregel · Rinnen", "Rinnengefälle", "Übliches Gefälle bei Dachrinnen?", ["Ca. 1–5 mm/m", "10 cm/m", "Negativ zur Traufe", "Immer 0 mm/m"], 0, "Ein moderates Gefälle sorgt für sauberen Abfluss."),
+      makeCase("n-09", "norm", "Fachregel · Nähte", "Nahtüberdeckung", "Ziel sauberer Bahnen-Überdeckungen?", ["Dichtheit und Scherfestigkeit", "Leichteres Reißen", "Nur Optik", "Mehr Gewicht"], 0, "Die Fügung muss dauerhaft dicht und zugfest sein."),
+      makeCase("n-10", "norm", "Fachregel · Schneelast", "Schneefang", "Wovon hängt Schneefang primär ab?", ["Neigung, Länge, Schneelastzone", "Nur Ziegelfarbe", "Nur Rinnengröße", "Fensterzahl"], 0, "Geometrie und Schneelast bestimmen die Auslegung."),
+      makeCase("n-11", "norm", "Fachregel · Lüftung", "Hinterlüftung", "Hauptaufgabe der Hinterlüftung?", ["Feuchte- und Wärmeabfuhr", "Mehr Eigengewicht", "Ersatz für Dampfsperre", "Kein Traufblech"], 0, "Luftströmung trocknet ab und mindert Wärmeeintrag."),
+      makeCase("n-12", "norm", "Fachregel · Arbeitsschutz", "Absturzsicherung", "Fokus bei Absturzsicherung?", ["Gefährdung & Höhe (u. a. ab 3 m)", "Erst ab 12 m", "Nie bei Bitumen", "Nur bei Regen"], 0, "Schutzmaßnahmen richten sich nach Höhe und Kantenrisiko."),
+      makeCase("n-13", "norm", "Fachregel · Dampfsperre", "sd-Wert", "Was beschreibt der sd-Wert?", ["Wasserdampfdiffusions-Äquivalent", "Blechdicke in mm", "Rinnengefälle", "Schneelastzone"], 0, "Er gibt an, wie diffusionsdicht eine Schicht wirkt."),
+      makeCase("n-14", "norm", "Fachregel · Flachdach", "Gefälle", "Mindestgefälle bei Flachdächern (Richtwert)?", ["Ca. 2 % (bzw. Planung)", "25 %", "0 % ohne Ablauf", "45 %"], 0, "Ein Gefälle verhindert stehendes Wasser und Pfützen."),
+      makeCase("n-15", "norm", "Fachregel · Verklammerung", "Sturmsicherung", "Wann sind Sturmklammern besonders wichtig?", ["Steile Dächer & Randzonen", "Nur im Keller", "Nie bei Tonziegeln", "Nur bei Kies"], 0, "Windkräfte greifen zuerst an Rändern und steilen Flächen."),
+      makeCase("n-16", "norm", "Fachregel · Korrosion", "Zink auf Kupfer", "Was gilt für Regenwasser von Zink auf Kupfer?", ["Verträglich (kein Galvanik-Risiko)", "Sofortiger Lochfraß", "Verboten", "Nur mit Kies"], 0, "Ablaufwasser von Zink auf Kupfer ist unkritisch."),
+      makeCase("n-17", "norm", "Fachregel · Gründach", "Durchwurzelung", "Anforderung an Begrünungsabdichtung?", ["Wurzelschutz / Eignung", "Nur dünne Folie", "Kein Vlies", "Keine Nahtprüfung"], 0, "Wurzeln dürfen die Abdichtung nicht durchdringen."),
+      makeCase("n-18", "norm", "Fachregel · Entwässerung", "Regenwasserablauf", "Wozu dient ein Laubfangkorb?", ["Schutz vor Verstopfung", "Erhöhung der Neigung", "Dämmung", "Blitzschutz"], 0, "Er hält grobes Laub von Einläufen fern."),
+      makeCase("n-19", "norm", "Fachregel · Lattung", "Konterlatte", "Funktion der Konterlatte?", ["Hinterlüftung & Befestigung", "Dampfsperre", "Kiesersatz", "Fassadenputz"], 0, "Sie schafft den Lüftungsraum über der Unterspannbahn."),
+      makeCase("n-20", "norm", "Fachregel · Brandschutz", "Harte Bedachung", "Was bedeutet harte Bedachung?", ["Widerstand gegen Flugfeuer", "Dicke Betonplatte", "Kein Holz erlaubt", "Nur Metalldach"], 0, "Sie bietet Schutz gegen Brandbeanspruchung durch Flugfeuer."),
+      makeCase("n-21", "norm", "Fachregel · Metalldach", "Ausdehnungsfuge", "Wann sind Dehnungsfugen nötig?", ["Bei langen Metallprofilen", "Nur bei Kies", "Nie bei Zink", "Nur im Winter"], 0, "Lange Bleche arbeiten thermisch und brauchen Fugen."),
+      makeCase("n-22", "norm", "Fachregel · Anschlüsse", "Wandanschluss", "Typische Schwachstelle am Wandanschluss?", ["Bewegung & unzureichende Höhe", "Zu dicke Dämmung", "Zu glatte Rinne", "Zu viel Licht"], 0, "Bauteilbewegungen und zu geringe Höhen führen zu Lecks."),
+      makeCase("n-23", "norm", "Fachregel · Unterdach", "Unterspannbahn", "Wann ist ein regensicheres Unterdach nötig?", ["Bei flachen Neigungen / Zusatzanforderung", "Nur bei Neubau", "Nie bei Ziegeln", "Nur im Sommer"], 0, "Es schützt bei erhöhter Schlagregen- oder Schneebelastung."),
+      makeCase("n-24", "norm", "Fachregel · Flachdach", "Ballastierung", "Zweck von Kiesauflast?", ["Windsogsicherung & Schutz", "Nur Optik", "Mehr Gefälle", "Schallverstärkung"], 0, "Sie beschwert und schützt die Abdichtung."),
+      makeCase("n-25", "norm", "Fachregel · Wartung", "Inspektion", "Was gehört zur Dachwartung?", ["Rinnen, Abläufe, Anschlüsse prüfen", "Nur Fenster putzen", "Sparren kürzen", "Kein Protokoll"], 0, "Regelmäßige Reinigung verhindert Folgeschäden."),
+      makeCase("n-26", "norm", "Fachregel · Kehle", "Kehlblech", "Worauf ist bei Kehlen zu achten?", ["Ausreichende Breite & Wasserführung", "Kein Gefälle", "Offene Fugen", "Nur Klebeband"], 0, "Kehlen müssen große Wassermengen sicher abführen."),
+      makeCase("n-27", "norm", "Fachregel · Luftdichtheit", "Verklebung", "Worauf kommt es bei Klebebändern an?", ["Sauberer, trockener, tragfähiger Grund", "Egal ob staubig", "Nur bei Frost", "Ohne Anpressdruck"], 0, "Haftung braucht saubere Untergründe und Anpressdruck."),
+      makeCase("n-28", "norm", "Fachregel · Blitzschutz", "Trennabstand", "Warum Trennabstände beachten?", ["Vermeidung von Überschlägen", "Mehr Licht", "Kürzere Rinne", "Bessere Dämmung"], 0, "Blitzschutzanlagen brauchen definierte Abstände."),
+      makeCase("n-29", "norm", "Fachregel · Traufe", "Traufblech", "Aufgabe des Traufblechs?", ["Wasser sicher in die Rinne leiten", "Dämmung ersetzen", "Schnee schmelzen", "Sparren kürzen"], 0, "Es überbrückt den Spalt zur Rinne."),
+      makeCase("n-30", "norm", "Fachregel · Flachdach", "Notentwässerung", "Wann greift die Notentwässerung?", ["Bei Ausfall / Überlastung Hauptablauf", "Immer bei Niesel", "Nie bei Frost", "Nur nachts"], 0, "Sie verhindert Wasseranstau über zulässige Lasten."),
+      makeCase("n-31", "norm", "Fachregel · Holzbau", "Holzfeuchte", "Ziel bei Einbau von Konstruktionsholz?", ["Gebrauchstaugliche Holzfeuchte", "Nass einbauen", "Immer lackieren", "Ohne Auflager"], 0, "Zu feuchtes Holz schwindet und reißt stärker."),
+      makeCase("n-32", "norm", "Fachregel · Durchdringung", "Manschetten", "Wozu dienen Dichtmanschetten?", ["Dichter Anschluss an Rohre/Masten", "Nur Dekoration", "Lärmerzeugung", "Rinnenstütze"], 0, "Sie dichten runde Durchdringungen elastisch ab."),
+      makeCase("n-33", "norm", "Fachregel · Flachdach", "Dampfdruckausgleich", "Wann wird Dampfdruckausgleich diskutiert?", ["Bei eingeschlossener Feuchte / Sanierung", "Bei jedem Kiesdach", "Nie", "Nur im Keller"], 0, "Restfeuchte muss kontrolliert abgeführt werden können."),
+      makeCase("n-34", "norm", "Fachregel · Ortgang", "Ortgangausbildung", "Wichtige Eigenschaft am Ortgang?", ["Sturmsichere Befestigung", "Offene Lücke", "Kein Blech", "Nur Mörtel"], 0, "Der Ortgang ist starkem Windangriff ausgesetzt."),
+      makeCase("n-35", "norm", "Fachregel · Bauphysik", "Tauwasserfreiheit", "Was hilft gegen Tauwasser?", ["Passende Schichtenfolge & Dichtheit", "Mehr Risse", "Offene Fugen", "Kein Gefälle"], 0, "Konvektion und Dampfdiffusion müssen beherrscht sein."),
+      makeCase("n-36", "norm", "Fachregel · Metalldach", "Haftabstände", "Warum Haftabstände einhalten?", ["Gleichmäßige Lastverteilung", "Mehr Verschnitt", "Kein Halt", "Weniger Dichtheit"], 0, "Richtige Abstände sichern gegen Windsog."),
+      makeCase("n-37", "norm", "Fachregel · Entwässerung", "Fallrohrgröße", "Richtwert für Fallrohrdurchmesser?", ["Abhängig von Fläche & Regenstärke", "Immer 50 mm", "Immer 200 mm", "Egal"], 0, "Querschnitte richten sich nach angeschlossener Fläche."),
+      makeCase("n-38", "norm", "Fachregel · Ziegel", "Überdeckung", "Was bewirkt ausreichende Überdeckung?", ["Schutz gegen Schlagregen", "Mehr Gewicht", "Kein Ablauf", "Weniger Licht"], 0, "Sie verhindert das Eindringen von Wasser an Stößen."),
+      makeCase("n-39", "norm", "Fachregel · Flachdach", "Nahtprüfung", "Wie prüft man Schweißnähte?", ["Visuell & mit Prüfnadel", "Gar nicht", "Nur mit Wasserwaage", "Mit Hammer"], 0, "Sicht- und Nadelprüfung decken Fehlstellen auf."),
+      makeCase("n-40", "norm", "Fachregel · Arbeitsschutz", "PSA", "Was gehört zur PSA auf dem Dach?", ["Helm, geeignetes Schuhwerk, ggf. PSAgA", "Hausschuhe", "Sonnenbrille allein", "Nichts"], 0, "Persönliche Schutzausrüstung schützt vor Sturz und Verletzung."),
+      makeCase("n-41", "norm", "Fachregel · First", "Trockenfirst", "Vorteil eines Trockenfirsts?", ["Belüftung & flexible Montage", "Kein Halt", "Immer nass", "Nur für Flachdach"], 0, "Trockenfirste lassen Luft strömen und reißen nicht wie Mörtel."),
+      makeCase("n-42", "norm", "Fachregel · Flachdach", "Gefälledämmung", "Wozu dient Gefälledämmung?", ["Gefälle & Dämmung kombinieren", "Nur Schallschutz", "Rinnen sparen", "Kies ersetzen"], 0, "Sie erzeugt Ablaufneigung direkt in der Dämmschicht."),
+      makeCase("n-43", "norm", "Fachregel · Korrosion", "Edelstahl", "Vorteil von Edelstahl bei Befestigern?", ["Hohe Korrosionsbeständigkeit", "Schlechter Halt", "Nur für Innen", "Leitet nicht"], 0, "Edelstahl widersteht Witterung und vielen Metallen."),
+      makeCase("n-44", "norm", "Fachregel · Fenster", "Einbauhöhe", "Worauf achten bei Dachfenstern?", ["Herstellervorgaben & Dampfsperre", "Nur Farbe", "Kein Rahmen", "Offener Spalt"], 0, "Dichte Anbindung an Dampfsperre und Eindeckrahmen."),
+      makeCase("n-45", "norm", "Fachregel · Flachdach", "Schutzlage", "Wozu dient eine Schutzlage?", ["Schutz vor mechanischer Beschädigung", "Mehr Gewicht ohne Nutzen", "Rinnenstopp", "Kein Effekt"], 0, "Sie schützt die Abdichtung vor Bau- und Wartungslasten."),
+      makeCase("n-46", "norm", "Fachregel · Steildach", "Vogel Schutz", "Zweck von Traufkämmen?", ["Schutz vor Vögeln & Grobschmutz", "Dämmung", "Rinnenheizung", "Blitzschutz"], 0, "Sie verschließen den Traufspalt gegen Tiere."),
+      makeCase("n-47", "norm", "Fachregel · Normen", "Dokumentation", "Warum Abnahmeprotokolle führen?", ["Nachweis & Gewährleistung", "Nur Bürokratie", "Kein Nutzen", "Für Werbung"], 0, "Sie dokumentieren Ausführung und Mängelfreiheit."),
+      makeCase("n-48", "norm", "Fachregel · Flachdach", "Randabschluss", "Aufgabe der Randverwahrung?", ["Abschluss & Windsogsicherung", "Nur Deko", "Kein Schutz", "Rinnenstau"], 0, "Sie sichert die Kanten gegen Abheben."),
+      makeCase("n-49", "norm", "Fachregel · Lattung", "Traglattung", "Worauf achten bei Traglattung?", ["Querschnitt & Sparrenabstand", "Nur Länge", "Kein Nageln", "Egal"], 0, "Sie muss Lasten und Befestigungen sicher tragen."),
+      makeCase("n-50", "norm", "Fachregel · Bauphysik", "Wärmebrücke", "Folge einer Wärmebrücke?", ["Lokaler Temperaturabfall / Tauwasser", "Bessere Dämmung", "Kein Effekt", "Mehr Licht"], 0, "An Wärmebrücken kondensiert Raumfeuchte bevorzugt.")
     ];
 
-    // 3) Materialberechnungs-Fälle
+    // 3) 50 Materialberechnungs-Fälle (alle mathematisch geprüft)
     const MATERIAL_CASES = [
-      {
-        id: "mat-01",
-        category: "material",
-        badge: "Materialberechnung · Blech",
-        title: "Traufblech bestellen",
-        prompt: "Zwei Traufseiten à 14,5 m (Basis 29,0 m). Mit 10 % Zuschlag für Stöße/Überlappung – auf 0,5 m aufrunden.",
-        options: ["29,0 m", "32,0 m", "35,0 m", "26,5 m"],
-        answerIndex: 1,
-        explain: "29,0 m × 1,10 = 31,9 m → auf 0,5 m aufgerundet 32,0 m.",
-        calc: { base: 29.0, factor: 1.10, step: 0.5, unit: "m" }
-      },
-      {
-        id: "mat-02",
-        category: "material",
-        badge: "Materialberechnung · Bahn",
-        title: "Unterspannbahn kalkulieren",
-        prompt: "Sparrenfläche 84 m². Zuschlag für Überlappung/Verschnitt 15 %, auf 1 m² aufrunden.",
-        options: ["90 m²", "94 m²", "97 m²", "105 m²"],
-        answerIndex: 2,
-        explain: "84 m² × 1,15 = 96,6 m² → aufgerundet 97 m².",
-        calc: { base: 84, factor: 1.15, step: 1, unit: "m²" }
-      },
-      {
-        id: "mat-03",
-        category: "material",
-        badge: "Materialberechnung · Befestigung",
-        title: "Dämmstoffdübel / Halter",
-        prompt: "Grundbedarf 120 Stück, Zuschlag 10 %, auf 10er-Gebinde aufrunden.",
-        options: ["120 Stk.", "130 Stk.", "140 Stk.", "150 Stk."],
-        answerIndex: 2,
-        explain: "120 × 1,10 = 132 → auf 10er-Gebinde aufgerundet 140 Stück.",
-        calc: { base: 120, factor: 1.10, step: 10, unit: "Stk." }
-      }
+      makeCase("mat-01", "material", "Materialberechnung · Blech", "Traufblech bestellen", "Basis 29,0 m, +10 %, auf 0,5 m runden.", ["29,0 m", "32,0 m", "35,0 m", "26,5 m"], 1, "29 × 1,10 = 31,9 → 32,0 m.", { unit: "m" }),
+      makeCase("mat-02", "material", "Materialberechnung · Bahn", "Unterspannbahn", "Basis 84 m², +15 %, auf 1 m² runden.", ["90 m²", "94 m²", "97 m²", "105 m²"], 2, "84 × 1,15 = 96,6 → 97 m².", { unit: "m²" }),
+      makeCase("mat-03", "material", "Materialberechnung · Befestigung", "Dämmstoffdübel", "Basis 120 Stk., +10 %, auf 10er runden.", ["120 Stk.", "130 Stk.", "140 Stk.", "150 Stk."], 2, "120 × 1,10 = 132 → 140 Stk.", { unit: "Stk." }),
+      makeCase("mat-04", "material", "Materialberechnung · Rinne", "Hängedachrinne", "Basis 18 m, +5 %, auf 1 m runden.", ["18 m", "19 m", "20 m", "21 m"], 1, "18 × 1,05 = 18,9 → 19 m.", { unit: "m" }),
+      makeCase("mat-05", "material", "Materialberechnung · Abdichtung", "Bitumenbahn", "Basis 110 m², +12 %, auf 5 m² runden.", ["115 m²", "120 m²", "125 m²", "130 m²"], 2, "110 × 1,12 = 123,2 → 125 m².", { unit: "m²" }),
+      makeCase("mat-06", "material", "Materialberechnung · Lattung", "Traglatten", "Basis 240 m, +8 %, auf 10 m runden.", ["240 m", "250 m", "260 m", "270 m"], 2, "240 × 1,08 = 259,2 → 260 m.", { unit: "m" }),
+      makeCase("mat-07", "material", "Materialberechnung · Dämmung", "Aufsparrendämmung", "Basis 96 m², +5 %, auf 2 m² runden.", ["98 m²", "100 m²", "102 m²", "104 m²"], 2, "96 × 1,05 = 100,8 → 102 m².", { unit: "m²" }),
+      makeCase("mat-08", "material", "Materialberechnung · Klebeband", "Dichtband", "Basis 75 m, +20 %, auf 10 m runden.", ["80 m", "90 m", "100 m", "110 m"], 1, "75 × 1,20 = 90 m.", { unit: "m" }),
+      makeCase("mat-09", "material", "Materialberechnung · Kies", "Schutzschicht", "Basis 60 m², +10 %, auf 5 m² runden.", ["60 m²", "65 m²", "70 m²", "75 m²"], 2, "60 × 1,10 = 66 → 70 m².", { unit: "m²" }),
+      makeCase("mat-10", "material", "Materialberechnung · Klammern", "Sturmklammern", "Basis 310 Stk., +10 %, auf 25er runden.", ["325 Stk.", "350 Stk.", "375 Stk.", "400 Stk."], 1, "310 × 1,10 = 341 → 350 Stk.", { unit: "Stk." }),
+      makeCase("mat-11", "material", "Materialberechnung · Blech", "Ortgangblech", "Basis 22 m, +10 %, auf 1 m runden.", ["23 m", "24 m", "25 m", "26 m"], 2, "22 × 1,10 = 24,2 → 25 m.", { unit: "m" }),
+      makeCase("mat-12", "material", "Materialberechnung · Bahn", "Dampfsperre", "Basis 150 m², +10 %, auf 5 m² runden.", ["160 m²", "165 m²", "170 m²", "175 m²"], 1, "150 × 1,10 = 165 m².", { unit: "m²" }),
+      makeCase("mat-13", "material", "Materialberechnung · Ziegel", "Flächenziegel", "Basis 800 Stk., +5 %, auf 50er runden.", ["800 Stk.", "850 Stk.", "900 Stk.", "950 Stk."], 1, "800 × 1,05 = 840 → 850 Stk.", { unit: "Stk." }),
+      makeCase("mat-14", "material", "Materialberechnung · Rinne", "Fallrohr", "Basis 12 m, +10 %, auf 1 m runden.", ["12 m", "13 m", "14 m", "15 m"], 2, "12 × 1,10 = 13,2 → 14 m.", { unit: "m" }),
+      makeCase("mat-15", "material", "Materialberechnung · Dämmung", "PIR-Platten", "Basis 65 m², +10 %, auf 5 m² runden.", ["70 m²", "75 m²", "80 m²", "85 m²"], 1, "65 × 1,10 = 71,5 → 75 m².", { unit: "m²" }),
+      makeCase("mat-16", "material", "Materialberechnung · Lattung", "Konterlatten", "Basis 130 m, +10 %, auf 5 m runden.", ["140 m", "145 m", "150 m", "155 m"], 1, "130 × 1,10 = 143 → 145 m.", { unit: "m" }),
+      makeCase("mat-17", "material", "Materialberechnung · Kies", "Kiesauflast", "Basis 45 m², +15 %, auf 5 m² runden.", ["50 m²", "55 m²", "60 m²", "65 m²"], 1, "45 × 1,15 = 51,75 → 55 m².", { unit: "m²" }),
+      makeCase("mat-18", "material", "Materialberechnung · Befestigung", "Schrauben", "Basis 420 Stk., +10 %, auf 50er runden.", ["450 Stk.", "500 Stk.", "550 Stk.", "600 Stk."], 1, "420 × 1,10 = 462 → 500 Stk.", { unit: "Stk." }),
+      makeCase("mat-19", "material", "Materialberechnung · Blech", "Kehlblech", "Basis 16 m, +12 %, auf 1 m runden.", ["17 m", "18 m", "19 m", "20 m"], 1, "16 × 1,12 = 17,92 → 18 m.", { unit: "m" }),
+      makeCase("mat-20", "material", "Materialberechnung · Bahn", "Vlies-Schutzlage", "Basis 92 m², +10 %, auf 2 m² runden.", ["100 m²", "102 m²", "104 m²", "106 m²"], 1, "92 × 1,10 = 101,2 → 102 m².", { unit: "m²" }),
+      makeCase("mat-21", "material", "Materialberechnung · Ziegel", "Firstziegel", "Basis 34 Stk., +10 %, auf 1er runden.", ["35 Stk.", "36 Stk.", "37 Stk.", "38 Stk."], 3, "34 × 1,10 = 37,4 → 38 Stk.", { unit: "Stk." }),
+      makeCase("mat-22", "material", "Materialberechnung · Klebeband", "Anschlussband", "Basis 55 m, +15 %, auf 5 m runden.", ["60 m", "65 m", "70 m", "75 m"], 1, "55 × 1,15 = 63,25 → 65 m.", { unit: "m" }),
+      makeCase("mat-23", "material", "Materialberechnung · Dämmung", "Gefälledämmung", "Basis 78 m², +10 %, auf 2 m² runden.", ["84 m²", "86 m²", "88 m²", "90 m²"], 1, "78 × 1,10 = 85,8 → 86 m².", { unit: "m²" }),
+      makeCase("mat-24", "material", "Materialberechnung · Rinne", "Rinnenhalter", "Basis 28 Stk., +10 %, auf 5er runden.", ["30 Stk.", "35 Stk.", "40 Stk.", "45 Stk."], 1, "28 × 1,10 = 30,8 → 35 Stk.", { unit: "Stk." }),
+      makeCase("mat-25", "material", "Materialberechnung · Blech", "Attikaabdeckung", "Basis 36 m, +10 %, auf 2 m runden.", ["38 m", "40 m", "42 m", "44 m"], 1, "36 × 1,10 = 39,6 → 40 m.", { unit: "m" }),
+      makeCase("mat-26", "material", "Materialberechnung · Bahn", "EPDM-Bahn", "Basis 125 m², +8 %, auf 5 m² runden.", ["130 m²", "135 m²", "140 m²", "145 m²"], 1, "125 × 1,08 = 135 m².", { unit: "m²" }),
+      makeCase("mat-27", "material", "Materialberechnung · Lattung", "Sparrenholz", "Basis 190 m, +5 %, auf 10 m runden.", ["190 m", "200 m", "210 m", "220 m"], 1, "190 × 1,05 = 199,5 → 200 m.", { unit: "m" }),
+      makeCase("mat-28", "material", "Materialberechnung · Befestigung", "Hafte", "Basis 260 Stk., +10 %, auf 25er runden.", ["275 Stk.", "300 Stk.", "325 Stk.", "350 Stk."], 1, "260 × 1,10 = 286 → 300 Stk.", { unit: "Stk." }),
+      makeCase("mat-29", "material", "Materialberechnung · Kies", "Dränkiesschicht", "Basis 52 m², +10 %, auf 2 m² runden.", ["56 m²", "58 m²", "60 m²", "62 m²"], 1, "52 × 1,10 = 57,2 → 58 m².", { unit: "m²" }),
+      makeCase("mat-30", "material", "Materialberechnung · Ziegel", "Ortgangziegel", "Basis 42 Stk., +10 %, auf 1er runden.", ["45 Stk.", "46 Stk.", "47 Stk.", "48 Stk."], 2, "42 × 1,10 = 46,2 → 47 Stk.", { unit: "Stk." }),
+      makeCase("mat-31", "material", "Materialberechnung · Klebeband", "Nageldichtband", "Basis 140 m, +10 %, auf 10 m runden.", ["150 m", "160 m", "170 m", "180 m"], 1, "140 × 1,10 = 154 → 160 m.", { unit: "m" }),
+      makeCase("mat-32", "material", "Materialberechnung · Dämmung", "Mineralwolle", "Basis 105 m², +10 %, auf 5 m² runden.", ["110 m²", "115 m²", "120 m²", "125 m²"], 2, "105 × 1,10 = 115,5 → 120 m².", { unit: "m²" }),
+      makeCase("mat-33", "material", "Materialberechnung · Rinne", "Gully-Einsätze", "Basis 6 Stk., +20 %, auf 1er runden.", ["6 Stk.", "7 Stk.", "8 Stk.", "9 Stk."], 2, "6 × 1,20 = 7,2 → 8 Stk.", { unit: "Stk." }),
+      makeCase("mat-34", "material", "Materialberechnung · Blech", "Fensterblech", "Basis 14 m, +10 %, auf 0,5 m runden.", ["15,0 m", "15,5 m", "16,0 m", "16,5 m"], 1, "14 × 1,10 = 15,4 → 15,5 m.", { unit: "m" }),
+      makeCase("mat-35", "material", "Materialberechnung · Bahn", "Schweißbahn Oberlage", "Basis 160 m², +12 %, auf 5 m² runden.", ["175 m²", "180 m²", "185 m²", "190 m²"], 1, "160 × 1,12 = 179,2 → 180 m².", { unit: "m²" }),
+      makeCase("mat-36", "material", "Materialberechnung · Lattung", "Schalung", "Basis 70 m², +10 %, auf 5 m² runden.", ["75 m²", "80 m²", "85 m²", "90 m²"], 1, "70 × 1,10 = 77 → 80 m².", { unit: "m²" }),
+      makeCase("mat-37", "material", "Materialberechnung · Befestigung", "Anker", "Basis 95 Stk., +10 %, auf 5er runden.", ["100 Stk.", "105 Stk.", "110 Stk.", "115 Stk."], 1, "95 × 1,10 = 104,5 → 105 Stk.", { unit: "Stk." }),
+      makeCase("mat-38", "material", "Materialberechnung · Kies", "Splittschicht", "Basis 88 m², +10 %, auf 2 m² runden.", ["96 m²", "98 m²", "100 m²", "102 m²"], 1, "88 × 1,10 = 96,8 → 98 m².", { unit: "m²" }),
+      makeCase("mat-39", "material", "Materialberechnung · Ziegel", "Lüfterziegel", "Basis 18 Stk., +10 %, auf 1er runden.", ["19 Stk.", "20 Stk.", "21 Stk.", "22 Stk."], 1, "18 × 1,10 = 19,8 → 20 Stk.", { unit: "Stk." }),
+      makeCase("mat-40", "material", "Materialberechnung · Klebeband", "Dichtmasse", "Basis 24 Kart., +15 %, auf 1er runden.", ["27 Kart.", "28 Kart.", "29 Kart.", "30 Kart."], 1, "24 × 1,15 = 27,6 → 28 Kart.", { unit: "Kart." }),
+      makeCase("mat-41", "material", "Materialberechnung · Dämmung", "XPS-Randdämmung", "Basis 48 m², +10 %, auf 2 m² runden.", ["52 m²", "54 m²", "56 m²", "58 m²"], 1, "48 × 1,10 = 52,8 → 54 m².", { unit: "m²" }),
+      makeCase("mat-42", "material", "Materialberechnung · Rinne", "Einhangstutzen", "Basis 8 Stk., +25 %, auf 1er runden.", ["8 Stk.", "9 Stk.", "10 Stk.", "11 Stk."], 2, "8 × 1,25 = 10 Stk.", { unit: "Stk." }),
+      makeCase("mat-43", "material", "Materialberechnung · Blech", "Mauerabdeckung", "Basis 26 m, +10 %, auf 1 m runden.", ["28 m", "29 m", "30 m", "31 m"], 1, "26 × 1,10 = 28,6 → 29 m.", { unit: "m" }),
+      makeCase("mat-44", "material", "Materialberechnung · Bahn", "Trennlage", "Basis 115 m², +10 %, auf 5 m² runden.", ["125 m²", "130 m²", "135 m²", "140 m²"], 1, "115 × 1,10 = 126,5 → 130 m².", { unit: "m²" }),
+      makeCase("mat-45", "material", "Materialberechnung · Lattung", "Bretter", "Basis 165 m, +10 %, auf 5 m runden.", ["180 m", "185 m", "190 m", "195 m"], 1, "165 × 1,10 = 181,5 → 185 m.", { unit: "m" }),
+      makeCase("mat-46", "material", "Materialberechnung · Befestigung", "Scheiben", "Basis 510 Stk., +10 %, auf 25er runden.", ["550 Stk.", "575 Stk.", "600 Stk.", "625 Stk."], 1, "510 × 1,10 = 561 → 575 Stk.", { unit: "Stk." }),
+      makeCase("mat-47", "material", "Materialberechnung · Kies", "Randkies", "Basis 33 m², +15 %, auf 1 m² runden.", ["37 m²", "38 m²", "39 m²", "40 m²"], 1, "33 × 1,15 = 37,95 → 38 m².", { unit: "m²" }),
+      makeCase("mat-48", "material", "Materialberechnung · Ziegel", "Gratziegel", "Basis 27 Stk., +10 %, auf 1er runden.", ["29 Stk.", "30 Stk.", "31 Stk.", "32 Stk."], 1, "27 × 1,10 = 29,7 → 30 Stk.", { unit: "Stk." }),
+      makeCase("mat-49", "material", "Materialberechnung · Klebeband", "Fugenband", "Basis 85 m, +12 %, auf 5 m runden.", ["95 m", "100 m", "105 m", "110 m"], 1, "85 × 1,12 = 95,2 → 100 m.", { unit: "m" }),
+      makeCase("mat-50", "material", "Materialberechnung · Dämmung", "Holzfaser", "Basis 135 m², +10 %, auf 5 m² runden.", ["145 m²", "150 m²", "155 m²", "160 m²"], 1, "135 × 1,10 = 148,5 → 150 m².", { unit: "m²" })
     ];
 
     const ALL_CASES = [...DD_CASES, ...NORM_CASES, ...MATERIAL_CASES];
+    const FILTERS = ["all", "detective", "norm", "material"];
+
+    let storageAvailable = true;
 
     function cleanupLegacyKeys() {
       try {
@@ -398,26 +421,55 @@
       } catch (_) {}
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            cycle: Number(parsed.cycle) || 1,
-            usedIds: Array.isArray(parsed.usedIds) ? parsed.usedIds : [],
-            score: Number(parsed.score) || 0,
-            streak: Number(parsed.streak) || 0
-          };
-        }
-      } catch (_) {}
-      return { cycle: 1, usedIds: [], score: 0, streak: 0 };
+    function createDefaultPoolState() {
+      return { cycle: 1, usedIds: [] };
     }
 
-    function saveState(state) {
+    function createDefaultState() {
+      return {
+        score: 0,
+        streak: 0,
+        pools: {
+          all: createDefaultPoolState(),
+          detective: createDefaultPoolState(),
+          norm: createDefaultPoolState(),
+          material: createDefaultPoolState()
+        }
+      };
+    }
+
+    function loadState() {
+      const fallback = createDefaultState();
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (_) {}
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        const pools = {};
+        for (const f of FILTERS) {
+          const p = parsed && parsed.pools && parsed.pools[f];
+          pools[f] = {
+            cycle: Number(p && p.cycle) || 1,
+            usedIds: Array.isArray(p && p.usedIds) ? [...new Set(p.usedIds)] : []
+          };
+        }
+        return {
+          score: Number(parsed && parsed.score) || 0,
+          streak: Number(parsed && parsed.streak) || 0,
+          pools
+        };
+      } catch (_) {
+        storageAvailable = false;
+        return fallback;
+      }
+    }
+
+    function saveState(nextState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+        storageAvailable = true;
+      } catch (_) {
+        storageAvailable = false;
+      }
     }
 
     function shuffle(arr) {
@@ -432,7 +484,7 @@
     cleanupLegacyKeys();
     let state = loadState();
     let activeFilter = "all";
-    let queue = [];
+    const queues = { all: [], detective: [], norm: [], material: [] };
     let currentCase = null;
     let answered = false;
 
@@ -450,53 +502,81 @@
       calcFactor: document.getElementById("calc-factor"),
       calcStep: document.getElementById("calc-step"),
       calcResult: document.getElementById("calc-result"),
+      calcClearBtn: document.getElementById("calc-clear-btn"),
       options: document.getElementById("options"),
       feedback: document.getElementById("feedback"),
       nextBtn: document.getElementById("next-btn"),
-      resetBtn: document.getElementById("reset-cycle-btn")
+      resetBtn: document.getElementById("reset-cycle-btn"),
+      storageNote: document.getElementById("storage-note")
     };
 
-    function getPoolForFilter(filter) {
+    function updateFilterLabels() {
+      document.getElementById("filter-all").textContent = `Alle Fälle (${ALL_CASES.length})`;
+      document.getElementById("filter-detective").textContent = `Ermittlung (${DD_CASES.length})`;
+      document.getElementById("filter-norm").textContent = `Fachregel (${NORM_CASES.length})`;
+      document.getElementById("filter-material").textContent = `Materialberechnung (${MATERIAL_CASES.length})`;
+    }
+
+    function getPoolCases(filter) {
       if (filter === "all") return ALL_CASES;
       return ALL_CASES.filter(c => c.category === filter);
     }
 
-    function rebuildQueueIfNeeded() {
-      const pool = getPoolForFilter(activeFilter);
-      const usedSet = new Set(state.usedIds);
-      let unused = pool.filter(c => !usedSet.has(c.id));
+    function ensurePoolQueue(filter) {
+      const poolCases = getPoolCases(filter);
+      const poolState = state.pools[filter];
+      const validIds = new Set(poolCases.map(c => c.id));
+      poolState.usedIds = poolState.usedIds.filter(id => validIds.has(id));
 
-      // Erst wenn ALLE Fälle des gewählten Pools durch sind -> neuer Zyklus
+      let unused = poolCases.filter(c => !poolState.usedIds.includes(c.id));
       if (unused.length === 0) {
-        state.cycle += 1;
-        const poolIds = new Set(pool.map(c => c.id));
-        state.usedIds = state.usedIds.filter(id => !poolIds.has(id));
-        saveState(state);
-        unused = [...pool];
+        poolState.cycle += 1;
+        poolState.usedIds = [];
+        unused = [...poolCases];
       }
 
-      queue = shuffle(unused);
+      const queuedSet = new Set(queues[filter].map(c => c.id));
+      const freshForQueue = unused.filter(c => !queuedSet.has(c.id));
+      queues[filter] = [...queues[filter], ...shuffle(freshForQueue)];
+      saveState(state);
     }
 
     function updateHud() {
-      const pool = getPoolForFilter(activeFilter);
-      const usedInPool = pool.filter(c => state.usedIds.includes(c.id)).length;
-      const remaining = Math.max(0, pool.length - usedInPool);
-      el.cycle.textContent = `Zyklus: ${state.cycle}`;
-      el.progress.textContent = `Offen im Zyklus: ${remaining} / ${pool.length}`;
+      const poolCases = getPoolCases(activeFilter);
+      const poolState = state.pools[activeFilter];
+      const remaining = Math.max(0, poolCases.length - poolState.usedIds.length);
+      el.cycle.textContent = `Zyklus: ${poolState.cycle}`;
+      el.progress.textContent = `Offen: ${remaining} / ${poolCases.length}`;
       el.score.textContent = `Punkte: ${state.score}`;
       el.streak.textContent = `Serie: ${state.streak}`;
+      el.storageNote.textContent = storageAvailable
+        ? `Speicher aktiv (${STORAGE_KEY}) · Gesperrt im Filter: ${poolState.usedIds.length} / ${poolCases.length}`
+        : "Hinweis: Browser-Speicher eingeschränkt – Zyklus läuft im Arbeitsspeicher weiter.";
+    }
+
+    function resetCalcInputs() {
+      el.calcBase.value = "";
+      el.calcFactor.value = "";
+      el.calcStep.value = "";
+      el.calcResult.hidden = true;
+      el.calcResult.textContent = "";
     }
 
     function updateCalcPreview() {
-      if (!currentCase || !currentCase.calc) return;
-      const base = Number(el.calcBase.value) || 0;
-      const factor = Number(el.calcFactor.value) || 1;
+      const baseRaw = el.calcBase.value.trim();
+      const factorRaw = el.calcFactor.value.trim();
+      if (baseRaw === "" && factorRaw === "") {
+        el.calcResult.hidden = true;
+        return;
+      }
+      const base = Number(baseRaw) || 0;
+      const factor = Number(factorRaw) || 1;
       const step = Number(el.calcStep.value) || 0;
       const raw = base * factor;
       const rounded = step > 0 ? Math.ceil(raw / step) * step : raw;
-      const unit = currentCase.calc.unit || "";
-      el.calcResult.textContent = `Roh: ${raw.toFixed(2)} ${unit} → Gerundet: ${rounded} ${unit}`;
+      const unit = currentCase && currentCase.calc ? currentCase.calc.unit : "";
+      el.calcResult.hidden = false;
+      el.calcResult.textContent = `Zwischenergebnis: ${raw.toFixed(2)} ${unit} → Aufgerundet: ${rounded} ${unit}`;
     }
 
     function renderCase() {
@@ -505,8 +585,8 @@
       el.feedback.hidden = true;
       el.feedback.className = "feedback";
 
-      if (queue.length === 0) rebuildQueueIfNeeded();
-      currentCase = queue.shift();
+      ensurePoolQueue(activeFilter);
+      currentCase = queues[activeFilter].shift();
 
       el.badge.textContent = currentCase.badge;
       el.id.textContent = `ID: ${currentCase.id}`;
@@ -515,10 +595,7 @@
 
       if (currentCase.calc) {
         el.calcBox.hidden = false;
-        el.calcBase.value = currentCase.calc.base;
-        el.calcFactor.value = currentCase.calc.factor;
-        el.calcStep.value = currentCase.calc.step;
-        updateCalcPreview();
+        resetCalcInputs();
       } else {
         el.calcBox.hidden = true;
       }
@@ -535,6 +612,18 @@
       updateHud();
     }
 
+    function markUsedAcrossPools(caseId) {
+      for (const f of FILTERS) {
+        const poolCases = getPoolCases(f);
+        if (!poolCases.some(c => c.id === caseId)) continue;
+        const poolState = state.pools[f];
+        if (!poolState.usedIds.includes(caseId)) {
+          poolState.usedIds.push(caseId);
+        }
+        queues[f] = queues[f].filter(c => c.id !== caseId);
+      }
+    }
+
     function handleAnswer(idx, clickedBtn) {
       if (answered) return;
       answered = true;
@@ -548,9 +637,7 @@
         else btn.classList.add("dimmed");
       });
 
-      if (!state.usedIds.includes(currentCase.id)) {
-        state.usedIds.push(currentCase.id);
-      }
+      markUsedAcrossPools(currentCase.id);
 
       if (isCorrect) {
         state.streak += 1;
@@ -574,7 +661,6 @@
         document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         activeFilter = btn.dataset.filter;
-        queue = [];
         renderCase();
       });
     });
@@ -582,18 +668,21 @@
     [el.calcBase, el.calcFactor, el.calcStep].forEach(input => {
       input.addEventListener("input", updateCalcPreview);
     });
-
+    el.calcClearBtn.addEventListener("click", resetCalcInputs);
     el.nextBtn.addEventListener("click", renderCase);
 
     el.resetBtn.addEventListener("click", () => {
-      state.usedIds = [];
-      state.cycle += 1;
+      state.pools[activeFilter] = {
+        cycle: (state.pools[activeFilter].cycle || 1) + 1,
+        usedIds: []
+      };
       state.streak = 0;
+      queues[activeFilter] = [];
       saveState(state);
-      queue = [];
       renderCase();
     });
 
+    updateFilterLabels();
     renderCase();
   </script>
 </body>
